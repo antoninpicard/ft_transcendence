@@ -41,6 +41,7 @@
 		"playText": "Estrella Fugaz, Diamante Rojo o Royale: teclea la secuencia correcta y descubre tu premio.",
 		"playButton": "Jugar ahora",
 		"quoteLabel": "Frase de motivación",
+		"quote": "« {text} »",
 		"quoteOther": "Otra",
 		"securityTitle": "Tu seguridad",
 		"twoFactorStatus": "Autenticación en dos pasos: {status}",

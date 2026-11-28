@@ -1,11 +1,13 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { request } from "../api.js";
 
 const CODE_PATTERN = /^[0-9]{6}$/;
 
 const router = useRouter();
+const { t } = useI18n();
 
 const code = ref("");
 const error = ref("");
@@ -16,7 +18,7 @@ async function submitCode()
 {
 	if (!CODE_PATTERN.test(code.value))
 	{
-		error.value = "Le code fait 6 chiffres.";
+		error.value = t("common.codeFormat");
 		return;
 	}
 	error.value = "";
@@ -35,14 +37,14 @@ async function submitCode()
 
 <template>
 	<section class="auth-page">
-		<h1>Code de sécurité</h1>
-		<p>Ton compte est protégé par la double authentification. Entre le code à 6 chiffres affiché par ton application.</p>
+		<h1>{{ t("twoFactor.title") }}</h1>
+		<p>{{ t("twoFactor.intro") }}</p>
 		<form novalidate @submit.prevent="submitCode">
-			<label for="code">Code</label>
+			<label for="code">{{ t("common.code") }}</label>
 			<input id="code" v-model="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
-			<button type="submit" :disabled="loading">{{ loading ? "Vérification…" : "Valider" }}</button>
+			<button type="submit" :disabled="loading">{{ loading ? t("twoFactor.submitting") : t("twoFactor.submit") }}</button>
 			<p v-if="error" class="form-message error-message" role="alert">{{ error }}</p>
 		</form>
-		<p><RouterLink to="/login">Recommencer la connexion</RouterLink></p>
+		<p><RouterLink to="/login">{{ t("twoFactor.restart") }}</RouterLink></p>
 	</section>
 </template>

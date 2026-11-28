@@ -3,74 +3,83 @@
     <div class="game-shell">
       <div class="game-layout">
         <aside class="game-panel leaderboard">
-          <h2 class="panel-heading">🏆 Classement</h2>
-          <p class="leaderboard-kicker">Les plus chanceux du club</p>
-          <div v-for="player in leaderboard" :key="player.name" class="leader-row" :class="{ 'player-row': player.current }">
-            <span class="leader-rank">{{ player.rank }}</span><strong>{{ player.name }}</strong><span class="leader-score">{{ player.score }}</span>
+          <h2 class="panel-heading">{{ t('game.leaderboard') }}</h2>
+          <p class="leaderboard-kicker">{{ t('game.leaderboardKicker') }}</p>
+          <div v-for="player in leaderboard" :key="player.rank" class="leader-row" :class="{ 'player-row': player.current }">
+            <span class="leader-rank">{{ player.rank }}</span><strong>{{ player.current ? t('game.you') : player.name }}</strong><span class="leader-score">{{ t('game.points', { score: player.score }) }}</span>
           </div>
         </aside>
 
         <section class="game-center scratch-center">
-          <h2 class="game-title">{{ selected.name }}</h2>
+          <h2 class="game-title">{{ ticketName(selected) }}</h2>
           <div class="scratch-stage">
             <div class="scratch-ticket">
-              <img class="ticket-art ticket-size" :src="selected.image" :alt="'Ticket à gratter ' + selected.name">
+              <img class="ticket-art ticket-size" :src="selected.image" :alt="t('game.ticketAlt', { name: ticketName(selected) })">
               <div v-if="isRevealed" class="revealed-prize">
                 <strong>{{ selected.gain }}</strong>
-                <span>POINTS</span>
+                <span>{{ t('game.prizeUnit') }}</span>
               </div>
               <img
                 class="ticket-art ticket-cover"
                 :class="{ 'is-scratching': isScratching, 'is-scratched': isRevealed }"
                 :style="{ '--scratch-progress': scratchProgress + '%' }"
                 :src="selected.image"
-                :alt="'Couverture à gratter du ticket ' + selected.name"
+                :alt="t('game.coverAlt', { name: ticketName(selected) })"
               >
             </div>
           </div>
           <div v-if="!isRevealed" class="qte-panel" aria-live="polite">
-            <p class="qte-instruction">Qte2Fou</p>
+            <p class="qte-instruction">{{ t('game.qteTitle') }}</p>
             <div class="qte-sequence">
               <span v-for="(key, index) in qteSequence" :key="index" class="qte-key" :class="{ 'is-done': index < currentStep, 'is-next': index === currentStep }">{{ key }}</span>
             </div>
-            <p class="qte-feedback" :class="{ 'has-error': qteError }">{{ qteError ? 'Raté ! Recommence la séquence.' : currentStep + ' / ' + qteSequence.length + ' touches' }}</p>
+            <p class="qte-feedback" :class="{ 'has-error': qteError }">{{ qteError ? t('game.qteMissed') : t('game.qteProgress', { done: currentStep, total: qteSequence.length }) }}</p>
           </div>
         </section>
 
         <aside class="game-panel game-picker">
-          <h2 class="panel-heading">🎟 Choisir un jeu</h2>
+          <h2 class="panel-heading">{{ t('game.picker') }}</h2>
           <section v-for="group in ticketGroups" :key="group.price" class="ticket-level">
-            <h3>{{ group.price }} <span>{{ group.label }}</span></h3>
+            <h3>{{ group.price }} <span>{{ t(group.label) }}</span></h3>
             <a
               v-for="ticket in group.tickets"
-              :key="ticket.name"
+              :key="ticket.id"
               href="#"
-              :class="{ 'is-selected': selected.name === ticket.name }"
+              :class="{ 'is-selected': selected.id === ticket.id }"
               @click.prevent="selectTicket(ticket)"
             >
-              <img class="mini-ticket-art" :src="ticket.image" :alt="'Aperçu ' + ticket.name">
-              <span><strong>{{ ticket.name }}</strong><small>{{ ticket.description }}</small></span>
+              <img class="mini-ticket-art" :src="ticket.image" :alt="t('game.previewAlt', { name: ticketName(ticket) })">
+              <span><strong>{{ ticketName(ticket) }}</strong><small>{{ ticket.description }}</small></span>
             </a>
           </section>
         </aside>
       </div>
-      <p class="sample-note">Maquette visuelle uniquement — tickets, scores et gains fictifs. Aucun jeu ni paiement n'est activé.</p>
+      <p class="sample-note">{{ t('game.sampleNote') }}</p>
     </div>
   </div>
 </template>
 
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import '../game.css';
 import ticket1 from '../assets/tickets/ticket_1.JPG';
 import ticket2 from '../assets/tickets/ticket_2.JPG';
 import ticket3 from '../assets/tickets/ticket_3.JPG';
 
+const { t } = useI18n();
+
+// id: key of the ticket in game.tickets of the translation files (its name and its win message)
 const tickets = [
-  { name: 'Étoile Filante', price: '5 €', group: '5 €', qteLength: 4, image: ticket1, gain: '10', description: '', message: 'Bravo ! Vous gagnez 10 points fictifs.' },
-  { name: 'Diamant Rouge', price: '10 €', group: '10 €', qteLength: 7, image: ticket2, gain: '25', description: '', message: 'Magnifique ! Vous gagnez 25 points fictifs.' },
-  { name: 'Royale', price: '20 €', group: '20 €', qteLength: 10, image: ticket3, gain: '50', description: '', message: 'Royal ! Vous gagnez 50 points fictifs.' }
+  { id: 'shootingStar', price: '5 €', group: '5 €', qteLength: 4, image: ticket1, gain: '10', description: '' },
+  { id: 'redDiamond', price: '10 €', group: '10 €', qteLength: 7, image: ticket2, gain: '25', description: '' },
+  { id: 'royale', price: '20 €', group: '20 €', qteLength: 10, image: ticket3, gain: '50', description: '' }
 ];
+
+// Name of a ticket in the current language
+function ticketName(ticket) {
+  return t('game.tickets.' + ticket.id + '.name');
+}
 
 const selected = ref(tickets[2]);
 const isScratching = ref(false);
@@ -123,18 +132,18 @@ onMounted(() => window.addEventListener('keydown', handleQteKeydown));
 onUnmounted(() => window.removeEventListener('keydown', handleQteKeydown));
 
 const ticketGroups = computed(() => [
-  { price: '5 €', label: 'Débutant', tickets: tickets.filter(t => t.group === '5 €') },
-  { price: '10 €', label: 'Classique', tickets: tickets.filter(t => t.group === '10 €') },
-  { price: '20 €', label: 'Chaperonné', tickets: tickets.filter(t => t.group === '20 €') }
+  { price: '5 €', label: 'game.groups.beginner', tickets: tickets.filter(t => t.group === '5 €') },
+  { price: '10 €', label: 'game.groups.classic', tickets: tickets.filter(t => t.group === '10 €') },
+  { price: '20 €', label: 'game.groups.chaperoned', tickets: tickets.filter(t => t.group === '20 €') }
 ]);
 
 const leaderboard = [
-  { rank: '🥇', name: '', score: ' pts' },
-  { rank: '🥈', name: '', score: ' pts' },
-  { rank: '🥉', name: '', score: ' pts' },
-  { rank: '4', name: '', score: ' pts' },
-  { rank: '5', name: '', score: ' pts' },
-  { rank: '6', name: 'vous', score: ' pts', current: true }
+  { rank: '🥇', name: '', score: '' },
+  { rank: '🥈', name: '', score: '' },
+  { rank: '🥉', name: '', score: '' },
+  { rank: '4', name: '', score: '' },
+  { rank: '5', name: '', score: '' },
+  { rank: '6', name: '', score: '', current: true }
 ];
 </script>
 

@@ -41,6 +41,7 @@
 		"playText": "Shooting Star, Red Diamond or Royale: type the right key sequence and reveal your prize.",
 		"playButton": "Play now",
 		"quoteLabel": "Motivation quote",
+		"quote": "“{text}”",
 		"quoteOther": "Another one",
 		"securityTitle": "Your security",
 		"twoFactorStatus": "Two-factor authentication: {status}",

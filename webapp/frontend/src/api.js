@@ -1,3 +1,5 @@
+import i18n from "./i18n.js";
+
 // Call an API route and return { ok, status, data, error }: error is the API's message, status 0 if the server is unreachable
 export async function request(method, url, body)
 {
@@ -16,7 +18,7 @@ export async function request(method, url, body)
 	}
 	catch
 	{
-		return { ok: false, status: 0, data: {}, error: "Serveur injoignable." };
+		return { ok: false, status: 0, data: {}, error: i18n.global.t("common.serverUnreachable") };
 	}
 }
 

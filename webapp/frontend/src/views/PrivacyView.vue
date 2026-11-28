@@ -1,45 +1,64 @@
+<script setup>
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+
+const UPDATED = new Date(2026, 10, 25);
+// Keys of privacy.collect and privacy.security in the translation files, in display order
+const COLLECTED = ["identity", "password", "id42", "badge", "friends", "apiKeys", "sessions"];
+const SECURITY = ["https", "bruteForce", "badge"];
+
+const { t, locale } = useI18n();
+
+// Date of the last update, written the way the current language writes dates
+const updated = computed(() => UPDATED.toLocaleDateString(locale.value, { dateStyle: "long" }));
+</script>
+
 <template>
 	<article class="content-panel">
-		<h1>Privacy Policy</h1>
-		<p>Dernière mise à jour : 25 novembre 2026</p>
+		<h1>{{ t("privacy.title") }}</h1>
+		<p>{{ t("common.lastUpdate", { date: updated }) }}</p>
 
-		<p>CLB Private Club est un projet étudiant réalisé dans le cadre du cursus de l'école 42. Cette page explique quelles données nous collectons, pourquoi, et ce que tu peux en faire.</p>
+		<p>{{ t("privacy.intro") }}</p>
 
-		<h2>Données que nous collectons</h2>
+		<h2>{{ t("privacy.collectTitle") }}</h2>
 		<ul>
-			<li><strong>Pseudo et adresse email</strong> : ils identifient ton compte et te permettent de te connecter.</li>
-			<li><strong>Mot de passe</strong> : jamais stocké en clair. Nous gardons uniquement une empreinte salée (argon2id) qui ne permet pas de retrouver le mot de passe.</li>
-			<li><strong>Identifiant 42</strong> : si tu te connectes avec 42, nous récupérons ton identifiant, ton login et ton email depuis l'API de l'intra 42. Nous ne recevons jamais ton mot de passe 42.</li>
-			<li><strong>Badge NFC</strong> : si tu lies un badge, nous enregistrons une empreinte de son identifiant (HMAC-SHA-256 avec une clé secrète du serveur), jamais l'identifiant lui-même.</li>
-			<li><strong>Amis et messages</strong> : les demandes d'amis et les messages que tu échanges avec tes amis.</li>
-			<li><strong>Clés d'API</strong> : si tu en crées, nous ne gardons que leur empreinte.</li>
-			<li><strong>Sessions</strong> : la date de connexion et d'expiration de chaque session ouverte.</li>
+			<i18n-t v-for="item in COLLECTED" :key="item" keypath="privacy.item" tag="li">
+				<template #label><strong>{{ t("privacy.collect." + item + ".label") }}</strong></template>
+				<template #text>{{ t("privacy.collect." + item + ".text") }}</template>
+			</i18n-t>
 		</ul>
 
-		<h2>Pourquoi</h2>
-		<p>Ces données servent uniquement à faire fonctionner ton compte : te connecter (mot de passe, compte 42 ou badge NFC), afficher ton profil, tes amis et tes messages. Elles ne sont ni vendues, ni partagées, ni utilisées pour de la publicité.</p>
+		<h2>{{ t("privacy.whyTitle") }}</h2>
+		<p>{{ t("privacy.why") }}</p>
 
-		<h2>Cookies</h2>
+		<h2>{{ t("privacy.cookiesTitle") }}</h2>
 		<ul>
-			<li><code>sid</code> : garde ta session ouverte pendant 7 jours au plus. Il est supprimé quand tu te déconnectes.</li>
-			<li><code>oauth_state</code> : présent seulement pendant une connexion avec 42, 10 minutes au plus. Il protège cette connexion contre les attaques par falsification de requête.</li>
+			<i18n-t keypath="privacy.item" tag="li">
+				<template #label><code>sid</code></template>
+				<template #text>{{ t("privacy.cookieSid") }}</template>
+			</i18n-t>
+			<i18n-t keypath="privacy.item" tag="li">
+				<template #label><code>oauth_state</code></template>
+				<template #text>{{ t("privacy.cookieOauth") }}</template>
+			</i18n-t>
 		</ul>
-		<p>Ces cookies sont strictement nécessaires au fonctionnement du site, inaccessibles au JavaScript (<code>HttpOnly</code>) et envoyés uniquement en HTTPS (<code>Secure</code>). Aucun cookie de suivi ou de publicité.</p>
+		<i18n-t keypath="privacy.cookiesNote" tag="p">
+			<template #httpOnly><code>HttpOnly</code></template>
+			<template #secure><code>Secure</code></template>
+		</i18n-t>
 
-		<h2>Sécurité</h2>
+		<h2>{{ t("privacy.securityTitle") }}</h2>
 		<ul>
-			<li>Toutes les communications avec le serveur passent en HTTPS.</li>
-			<li>Les tentatives de connexion trop rapprochées sont bloquées pour limiter les attaques par force brute.</li>
-			<li>Un badge NFC peut être copié : il sert de raccourci de connexion, pas de preuve d'identité absolue.</li>
+			<li v-for="item in SECURITY" :key="item">{{ t("privacy.security." + item) }}</li>
 		</ul>
 
-		<h2>Services tiers</h2>
-		<p>Intra 42 (api.intra.42.fr), uniquement si tu choisis la connexion avec 42. Le site ne charge aucune ressource depuis un autre service.</p>
+		<h2>{{ t("privacy.thirdPartyTitle") }}</h2>
+		<p>{{ t("privacy.thirdParty") }}</p>
 
-		<h2>Conservation</h2>
-		<p>Tes données sont conservées tant que ton compte existe. Supprimer ton compte supprime aussi tes sessions, ton badge, tes amis et tes messages. Tu peux délier ton badge à tout moment depuis la page Paramètres, ce qui supprime son empreinte.</p>
+		<h2>{{ t("privacy.retentionTitle") }}</h2>
+		<p>{{ t("privacy.retention") }}</p>
 
-		<h2>Tes droits</h2>
-		<p>Conformément au RGPD, tu peux demander l'accès, la rectification ou la suppression de tes données en contactant l'équipe du projet.</p>
+		<h2>{{ t("privacy.rightsTitle") }}</h2>
+		<p>{{ t("privacy.rights") }}</p>
 	</article>
 </template>

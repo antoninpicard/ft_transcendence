@@ -41,6 +41,7 @@
 		"playText": "Étoile Filante, Diamant Rouge ou Royale : tape la bonne séquence de touches et découvre ton gain.",
 		"playButton": "Jouer maintenant",
 		"quoteLabel": "Phrase de motivation",
+		"quote": "« {text} »",
 		"quoteOther": "Une autre",
 		"securityTitle": "Ta sécurité",
 		"twoFactorStatus": "Double authentification : {status}",
