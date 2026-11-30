@@ -2,20 +2,23 @@
 import { ref, onMounted } from "vue";
 import { currentUser } from "../session.js";
 import { request } from "../api.js";
+import { useI18n } from "vue-i18n";
 
+// Motivation quotes: the text is the key home.quotes.<key> of the translation files
 const QUOTES = [
-	{ text: "Démissionnez. Vendez votre maison. Grattez.", author: "anpicard" },
-	{ text: "Ton badge ouvre la porte du club. Pas celle de la banque, heureusement.", author: "anpicard" },
-	{ text: "99 % des joueurs abandonnent juste avant de gagner.", author: "tmarion" },
-	{ text: "Le prochain ticket est le bon. Le suivant aussi.", author: "tmarion" },
-	{ text: "Ton banquier ne comprendrait pas. Nous, si.", author: "fdeleard" },
-	{ text: "Un ticket coûte moins cher qu'un psy. Dix, à peu près pareil.", author: "fdeleard" },
-	{ text: "Le WAF bloque les injections SQL, pas tes mauvaises décisions.", author: "allefran" },
-	{ text: "Tes secrets sont bien rangés dans Vault. Tes économies, moins.", author: "allefran" },
-	{ text: "Ajoute des amis : ils pourront te prêter de l'argent.", author: "lucnavar" },
-	{ text: "Erreur 402 : paiement requis. Continue de jouer.", author: "lucnavar" }
+	{ key: "q1", author: "anpicard" },
+	{ key: "q2", author: "anpicard" },
+	{ key: "q3", author: "tmarion" },
+	{ key: "q4", author: "tmarion" },
+	{ key: "q5", author: "fdeleard" },
+	{ key: "q6", author: "fdeleard" },
+	{ key: "q7", author: "allefran" },
+	{ key: "q8", author: "allefran" },
+	{ key: "q9", author: "lucnavar" },
+	{ key: "q10", author: "lucnavar" }
 ];
 
+const { t } = useI18n();
 const quote = ref(QUOTES[0]);
 const twoFactorOn = ref(null);
 const badgeLinked = ref(null);
@@ -40,14 +43,14 @@ async function loadSecurity()
 		badgeLinked.value = badge.data.linked;
 }
 
-// Text of a security status: "…" while loading, then the "on" or "off" text
-function statusText(value, onText, offText)
+// Text of a security status: "…" while loading, then the translated "on" or "off" text
+function statusText(value, onKey, offKey)
 {
 	if (value === null)
 		return "…";
 	if (value)
-		return onText;
-	return offText;
+		return t(onKey);
+	return t(offKey);
 }
 
 // CSS class of a security status: green when it is on
@@ -71,32 +74,32 @@ onMounted(init);
 <template>
 	<section class="home">
 		<p class="home-kicker" aria-hidden="true">♠ ♥ CLB PRIVATE CLUB ♦ ♣</p>
-		<h1 class="home-title">Bienvenue, {{ currentUser?.username }} 🍪</h1>
+		<h1 class="home-title">{{ t("home.welcome", { name: currentUser?.username }) }}</h1>
 
 		<RouterLink class="home-card home-card-play" to="/game">
 			<span class="home-card-icon" aria-hidden="true">🎟</span>
 			<div class="home-play-text">
-				<h2>Tickets à gratter</h2>
-				<p>Étoile Filante, Diamant Rouge ou Royale : tape la bonne séquence de touches et découvre ton gain.</p>
+				<h2>{{ t("home.playTitle") }}</h2>
+				<p>{{ t("home.playText") }}</p>
 			</div>
-			<span class="action-link home-play-button">Jouer maintenant</span>
+			<span class="action-link home-play-button">{{ t("home.playButton") }}</span>
 		</RouterLink>
 
 		<div class="home-row">
 			<figure class="home-card home-quote">
-				<p class="home-quote-label">Phrase de motivation</p>
-				<blockquote>« {{ quote.text }} »</blockquote>
+				<p class="home-quote-label">{{ t("home.quoteLabel") }}</p>
+				<blockquote>{{ t("home.quote", { text: t("home.quotes." + quote.key) }) }}</blockquote>
 				<figcaption>— {{ quote.author }}</figcaption>
-				<button type="button" class="secondary-button" @click="newQuote">Une autre</button>
+				<button type="button" class="secondary-button" @click="newQuote">{{ t("home.quoteOther") }}</button>
 			</figure>
 
 			<RouterLink class="home-card" to="/settings">
-				<h2>Ta sécurité</h2>
+				<h2>{{ t("home.securityTitle") }}</h2>
 				<ul class="status-list">
-					<li :class="statusClass(twoFactorOn)">Double authentification : {{ statusText(twoFactorOn, "activée", "désactivée") }}</li>
-					<li :class="statusClass(badgeLinked)">Badge NFC : {{ statusText(badgeLinked, "lié", "non lié") }}</li>
+					<li :class="statusClass(twoFactorOn)">{{ t("home.twoFactorStatus", { status: statusText(twoFactorOn, "home.twoFactorOn", "home.twoFactorOff") }) }}</li>
+					<li :class="statusClass(badgeLinked)">{{ t("home.badgeStatus", { status: statusText(badgeLinked, "home.badgeOn", "home.badgeOff") }) }}</li>
 				</ul>
-				<span class="action-link">Gérer</span>
+				<span class="action-link">{{ t("home.manage") }}</span>
 			</RouterLink>
 		</div>
 	</section>

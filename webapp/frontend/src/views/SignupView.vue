@@ -1,12 +1,14 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { request } from "../api.js";
+import { useI18n } from "vue-i18n";
+import { request, errorMessage } from "../api.js";
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_-]{3,20}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const router = useRouter();
+const { t } = useI18n();
 
 const username = ref("");
 const email = ref("");
@@ -18,13 +20,13 @@ const loading = ref(false);
 function formProblem()
 {
 	if (!USERNAME_PATTERN.test(username.value.trim()))
-		return "Pseudo invalide : 3 à 20 caractères, lettres, chiffres, _ ou -";
+		return t("signup.errors.username");
 	if (!EMAIL_PATTERN.test(email.value.trim()))
-		return "Email invalide.";
+		return t("signup.errors.email");
 	if (password.value.length < 8)
-		return "Le mot de passe doit faire au moins 8 caractères.";
+		return t("signup.errors.passwordShort");
 	if (password.value.length > 128)
-		return "Le mot de passe doit faire au plus 128 caractères.";
+		return t("signup.errors.passwordLong");
 	return "";
 }
 
@@ -41,7 +43,7 @@ async function submitSignup()
 	loading.value = false;
 	if (!response.ok)
 	{
-		error.value = response.error;
+		error.value = errorMessage(response, "signup");
 		return;
 	}
 	router.push("/home");
@@ -50,17 +52,17 @@ async function submitSignup()
 
 <template>
 	<section class="auth-page">
-		<h1>Inscription</h1>
+		<h1>{{ t("signup.title") }}</h1>
 		<form novalidate @submit.prevent="submitSignup">
-			<label for="username">Pseudo</label>
+			<label for="username">{{ t("signup.username") }}</label>
 			<input id="username" v-model="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="20" required>
-			<label for="email">Email</label>
+			<label for="email">{{ t("signup.email") }}</label>
 			<input id="email" v-model="email" name="email" type="email" autocomplete="email" required>
-			<label for="password">Mot de passe (8 caractères minimum)</label>
+			<label for="password">{{ t("signup.password") }}</label>
 			<input id="password" v-model="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
-			<button type="submit" :disabled="loading">{{ loading ? "Création…" : "Créer un compte" }}</button>
+			<button type="submit" :disabled="loading">{{ loading ? t("signup.submitting") : t("signup.submit") }}</button>
 			<p v-if="error" class="form-message error-message" role="alert">{{ error }}</p>
 		</form>
-		<p><RouterLink to="/login">Déjà un compte ? Se connecter</RouterLink></p>
+		<p><RouterLink to="/login">{{ t("signup.haveAccount") }}</RouterLink></p>
 	</section>
 </template>

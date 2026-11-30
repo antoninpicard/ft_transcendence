@@ -1,4 +1,17 @@
-// Call an API route and return { ok, status, data, error }: error is the API's message, status 0 if the server is unreachable
+import i18n from "./i18n.js";
+
+// HTTP status -> name of its message in the "errors" section of the translation files (0: server unreachable)
+const STATUS_NAMES = {
+	0: "unreachable",
+	400: "invalid",
+	401: "unauthorized",
+	403: "forbidden",
+	409: "conflict",
+	429: "tooMany",
+	503: "unavailable"
+};
+
+// Call an API route and return { ok, status, data }: status 0 if the server is unreachable
 export async function request(method, url, body)
 {
 	const options = { method };
@@ -11,13 +24,27 @@ export async function request(method, url, body)
 	{
 		const response = await fetch(url, options);
 		const data = await response.json().catch(() => ({}));
-		const error = data.error ? data.error.message : "";
-		return { ok: response.ok, status: response.status, data, error };
+		return { ok: response.ok, status: response.status, data };
 	}
 	catch
 	{
-		return { ok: false, status: 0, data: {}, error: "Serveur injoignable." };
+		return { ok: false, status: 0, data: {} };
 	}
+}
+
+// Message of a failed request in the current language, from its HTTP status only (the API writes its own
+// messages in French): errors.<context>.<name> if the page has its own text, else errors.<name>, else errors.unknown.
+// Always a message, even for a WAF block (403 with an HTML page) or an unexpected status.
+export function errorMessage(response, context)
+{
+	const { t, te } = i18n.global;
+	const name = STATUS_NAMES[response.status];
+	if (!name)
+		return t("errors.unknown");
+	const pageKey = "errors." + context + "." + name;
+	if (te(pageKey))
+		return t(pageKey);
+	return t("errors." + name);
 }
 
 // Open a WebSocket, start a badge action, and bind the socket to it with the returned code

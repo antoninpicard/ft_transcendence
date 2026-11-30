@@ -24,6 +24,7 @@ Key features:
 - Public profiles, friends and direct messages between friends.
 - A public REST API, usable by scripts with a personal API key.
 - A scratch-ticket game.
+- The whole interface in French, English or Spanish, chosen from the header.
 
 The application is served over HTTPS only, behind a Web Application Firewall
 (nginx + ModSecurity + OWASP Core Rule Set). Its secrets are stored in
@@ -178,6 +179,7 @@ Vault cannot be unsealed after a restart.
 - **Frontend:** **Vue 3** + Vue Router, built with **Vite** (`webapp/frontend/`), served
   by a small Express server (`webapp/frontend/server.js`, the `app` service). Styling
   solution: hand-written CSS with design tokens (`src/style.css`, `src/game.css`).
+  Translations: **vue-i18n** (`src/i18n.js`, `src/locales/`).
 - **Backend:** Node.js 22 with **Express 5** (`webapp/backend/`), see
   `webapp/backend/README.md`.
   - `argon2`: password hashing (argon2id, salted).
@@ -254,6 +256,7 @@ its sessions, badge, API keys, friendships and messages.
 | Direct messages | lucnavar | Messages between friends, conversation list, history paginated by cursor (`/api/messages`). |
 | Public API and API keys | lucnavar | Personal API keys for scripts, created and revoked from the session, rate limited, documented in `webapp/backend/README.md` (`/api/keys`). |
 | WAF and Vault | allefran | See the Cybersecurity module below. |
+| Languages | allefran | French, English and Spanish, language switcher in the header, choice remembered in the browser (see the module below). |
 
 ## Modules
 
@@ -267,8 +270,9 @@ its sessions, badge, API keys, friendships and messages.
 | Allow users to interact with other users (profiles, friends, chat) | Major | 2 | lucnavar |
 | Use a framework for both the frontend (Vue 3) and the backend (Express 5) | Major | 2 | all |
 | Support for additional browsers (Firefox, Edge) | Minor | 1 | all |
+| Support for multiple languages (French, English, Spanish) | Minor | 1 | allefran |
 
-**Total: 13 points** (5 Major × 2 + 3 Minor × 1).
+**Total: 14 points** (5 Major × 2 + 4 Minor × 1).
 
 ### Use a framework for both the frontend and the backend (Major, 2 points)
 
@@ -292,6 +296,36 @@ Known limitations:
 - Every browser shows a warning for the self-signed certificate of the WAF on the first
   visit; it has to be accepted once (development certificate, see `make`).
 - Safari was not tested.
+
+### Support for multiple languages (Minor, 1 point)
+
+The whole interface is available in **French**, **English** and **Spanish**, with
+**vue-i18n** (the official i18n library of Vue).
+
+- **Translations:** one file per language in `webapp/frontend/src/locales/`
+  (`fr.json`, `en.json`, `es.json`), with the same keys in all three, grouped by page
+  (`login`, `signup`, `home`, `settings`, `game`, `privacy`, `terms`...). Components
+  never contain text: they call `t("login.title")`. A word in bold or in `<code>` in
+  the middle of a sentence is a placeholder filled by the `<i18n-t>` component, so each
+  language puts it where its grammar wants it.
+- **Language switcher:** a `<select>` in the header of every page, logged in or not
+  (`src/components/LanguageSwitcher.vue`). Each language is written in its own
+  language ("Français", "English", "Español") so anyone can find theirs. The whole page
+  changes at once, without a reload, tab title included.
+- **Starting language** (`src/i18n.js`): the one chosen before (kept in `localStorage`),
+  else the language of the browser, else French. Changing the language also updates
+  `<html lang>`, so screen readers read the page with the right pronunciation.
+- **What is translated:** every page, the header and footer, form labels, status
+  messages, image `alt` texts and `aria-label`s, the tab title, the motivation
+  quotes, the game and both legal pages. Dates are written the way each language
+  writes them (`Intl`).
+
+Known limitations:
+
+- A message already on screen (such as "scan your badge") stays in the previous
+  language until the next action; everything else changes at once.
+- The names of the site and of technical items (`sid`, `HttpOnly`, "Qte2Fou") are not
+  translated.
 
 ### Cybersecurity: WAF/ModSecurity + Vault
 
@@ -615,6 +649,11 @@ built; until then, these features are used through the API (`requests/api.http`)
     The order was chosen so that the Vault data volume stays the same.
   - A fresh clone has no TLS certificate (it is ignored by Git): `make` now creates
     one, readable by the nginx user of the container.
+  - **Multiple languages module:** vue-i18n setup, French, English and Spanish
+    translations, language switcher. Challenge: texts computed in JavaScript (such as
+    statuses) do not follow a language change on their own, so the permanent ones are
+    now computed from the state (`computed`) and translated again when the language
+    changes.
 - **tmarion**: visual identity of the site (cream and chocolate theme, Georgia font,
   layout and responsive design in `src/style.css`), the scratch-ticket game page
   (`GameView.vue`, `src/game.css`, ticket images) and the first Vue version of the front.
@@ -632,6 +671,7 @@ built; until then, these features are used through the API (`requests/api.http`)
 - RFC 6238 (TOTP) and RFC 4226 (HOTP): https://www.rfc-editor.org/rfc/rfc6238
 - 42 API documentation (OAuth 2.0 web application flow): https://api.intra.42.fr/apidoc/guides/web_application_flow
 - Vue 3: https://vuejs.org/guide/ — Express 5: https://expressjs.com/
+- vue-i18n: https://vue-i18n.intlify.dev/guide/
 - MFRC522 / ESP32 Arduino core: https://docs.espressif.com/projects/arduino-esp32/
 
 ### Use of AI

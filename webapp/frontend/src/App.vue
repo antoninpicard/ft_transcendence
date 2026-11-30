@@ -1,9 +1,14 @@
 <script setup>
-import { useRouter } from "vue-router";
+import { watchEffect } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { currentUser } from "./session.js";
 import { request } from "./api.js";
+import LanguageSwitcher from "./components/LanguageSwitcher.vue";
 
 const router = useRouter();
+const route = useRoute();
+const { t } = useI18n();
 
 // Log out, forget the account and go back to the login page
 async function logout()
@@ -12,24 +17,34 @@ async function logout()
 	currentUser.value = null;
 	router.replace("/login");
 }
+
+// Tab title of the current page, in the current language: runs again on each navigation and language change
+watchEffect(() =>
+{
+	if (route.meta.title)
+		document.title = t("app.documentTitle", { page: t(route.meta.title) });
+});
 </script>
 
 <template>
 	<div class="app-shell">
 		<header class="site-header">
 			<RouterLink class="site-brand" to="/">CLB Private Club 🍪</RouterLink>
-			<nav aria-label="Navigation principale">
-				<template v-if="currentUser">
-					<RouterLink to="/home">Accueil</RouterLink>
-					<RouterLink to="/game">Jeux</RouterLink>
-					<RouterLink to="/settings">Paramètres</RouterLink>
-					<button type="button" class="secondary-button" @click="logout">Déconnexion</button>
-				</template>
-				<template v-else>
-					<RouterLink to="/login">Connexion</RouterLink>
-					<RouterLink to="/signup">Inscription</RouterLink>
-				</template>
-			</nav>
+			<div class="site-header-end">
+				<nav :aria-label="t('app.navLabel')">
+					<template v-if="currentUser">
+						<RouterLink to="/home">{{ t("app.home") }}</RouterLink>
+						<RouterLink to="/game">{{ t("app.game") }}</RouterLink>
+						<RouterLink to="/settings">{{ t("app.settings") }}</RouterLink>
+						<button type="button" class="secondary-button" @click="logout">{{ t("app.logout") }}</button>
+					</template>
+					<template v-else>
+						<RouterLink to="/login">{{ t("app.login") }}</RouterLink>
+						<RouterLink to="/signup">{{ t("app.signup") }}</RouterLink>
+					</template>
+				</nav>
+				<LanguageSwitcher />
+			</div>
 		</header>
 
 		<main>
@@ -37,8 +52,8 @@ async function logout()
 		</main>
 
 		<footer class="site-footer">
-			<RouterLink to="/privacy">Privacy Policy</RouterLink>
-			<RouterLink to="/terms">Terms of Service</RouterLink>
+			<RouterLink to="/privacy">{{ t("app.privacy") }}</RouterLink>
+			<RouterLink to="/terms">{{ t("app.terms") }}</RouterLink>
 		</footer>
 	</div>
 </template>

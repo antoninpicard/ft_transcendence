@@ -1,16 +1,12 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
-import { request, startBadgeAction } from "../api.js";
+import { useI18n } from "vue-i18n";
+import { request, startBadgeAction, errorMessage } from "../api.js";
 
-const OAUTH_ERRORS = {
-	oauth_state: "La connexion 42 a expiré, réessaie.",
-	oauth_denied: "Tu as refusé la connexion sur l'intra 42.",
-	oauth_email_taken: "L'email de ton compte 42 est déjà utilisé par un autre compte.",
-	oauth_unavailable: "La connexion 42 est indisponible pour le moment."
-};
 
 const router = useRouter();
+const { t, te } = useI18n();
 const route = useRoute();
 
 const identifier = ref("");
@@ -25,22 +21,12 @@ function formProblem()
 {
 	const trimmed = identifier.value.trim();
 	if (trimmed.length === 0)
-		return "Entre ton email ou ton pseudo.";
+		return t("login.errors.identifierEmpty");
 	if (trimmed.length > 254)
-		return "Email ou pseudo trop long.";
+		return t("login.errors.identifierTooLong");
 	if (password.value.length === 0)
-		return "Entre ton mot de passe.";
+		return t("login.errors.passwordEmpty");
 	return "";
-}
-
-// Turn a /api/auth/login status code into a message for the user
-function loginErrorMessage(status)
-{
-	if (status === 401)
-		return "Identifiant ou mot de passe incorrect.";
-	if (status === 429)
-		return "Trop de tentatives, attends un peu.";
-	return "Erreur serveur, réessaie plus tard.";
 }
 
 // After a successful first step, go to the 2FA code page if the API asks for it, otherwise go home
@@ -65,7 +51,7 @@ async function submitLogin()
 	loading.value = false;
 	if (!response.ok)
 	{
-		error.value = loginErrorMessage(response.status);
+		error.value = errorMessage(response, "login");
 		return;
 	}
 	goAfterLogin(response.data);
@@ -89,27 +75,27 @@ async function startBadgeLogin()
 			if (confirm.ok)
 				goAfterLogin(confirm.data);
 			else
-				badgeStatus.value = "Erreur de connexion.";
+				badgeStatus.value = errorMessage(confirm, "badgeLogin");
 		}
 		else if (message.status === "unknown-badge")
-			badgeStatus.value = "Ce badge n'est lié à aucun compte.";
+			badgeStatus.value = t("login.errors.unknownBadge");
 	});
 
 	if (!start.ok)
 	{
-		badgeStatus.value = start.error;
+		badgeStatus.value = errorMessage(start, "badgeLogin");
 		return;
 	}
 	badgeSocket = start.socket;
-	badgeStatus.value = "Scanne ton badge dans les 10 secondes...";
+	badgeStatus.value = t("common.scanBadge");
 }
 
-// Show why the 42 login failed when the API sent us back with ?oauth_error=...
+// Show why the 42 login failed when the API sent us back with ?oauth_error=... (only the codes of login.oauth)
 function showOauthError()
 {
-	const message = OAUTH_ERRORS[route.query.oauth_error];
-	if (message)
-		error.value = message;
+	const key = "login.oauth." + route.query.oauth_error;
+	if (typeof route.query.oauth_error === "string" && te(key))
+		error.value = t(key);
 }
 
 onMounted(showOauthError);
@@ -118,20 +104,20 @@ onUnmounted(() => badgeSocket?.close());
 
 <template>
 	<section class="auth-page">
-		<h1>Connexion</h1>
+		<h1>{{ t("login.title") }}</h1>
 		<form novalidate @submit.prevent="submitLogin">
-			<label for="identifier">Email ou pseudo</label>
+			<label for="identifier">{{ t("login.identifier") }}</label>
 			<input id="identifier" v-model="identifier" name="identifier" type="text" autocomplete="username" maxlength="254" required>
-			<label for="password">Mot de passe</label>
+			<label for="password">{{ t("login.password") }}</label>
 			<input id="password" v-model="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
-			<button type="submit" :disabled="loading">{{ loading ? "Connexion…" : "Se connecter" }}</button>
+			<button type="submit" :disabled="loading">{{ loading ? t("login.submitting") : t("login.submit") }}</button>
 			<p v-if="error" class="form-message error-message" role="alert">{{ error }}</p>
 		</form>
 
-		<p><RouterLink to="/signup">Pas de compte ? S'inscrire</RouterLink></p>
+		<p><RouterLink to="/signup">{{ t("login.noAccount") }}</RouterLink></p>
 
-		<button type="button" @click="loginWith42">Se connecter avec 42</button>
-		<button type="button" class="secondary-button" @click="startBadgeLogin">Se connecter avec mon badge</button>
+		<button type="button" @click="loginWith42">{{ t("login.with42") }}</button>
+		<button type="button" class="secondary-button" @click="startBadgeLogin">{{ t("login.withBadge") }}</button>
 		<p v-if="badgeStatus" class="form-message" role="status" aria-live="polite">{{ badgeStatus }}</p>
 	</section>
 </template>
