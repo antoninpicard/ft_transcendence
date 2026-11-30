@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { request, startBadgeAction } from "../api.js";
+import { request, startBadgeAction, errorMessage } from "../api.js";
 
 
 const router = useRouter();
@@ -29,16 +29,6 @@ function formProblem()
 	return "";
 }
 
-// Turn a /api/auth/login status code into a message for the user
-function loginErrorMessage(status)
-{
-	if (status === 401)
-		return t("login.errors.badCredentials");
-	if (status === 429)
-		return t("login.errors.tooManyAttempts");
-	return t("login.errors.server");
-}
-
 // After a successful first step, go to the 2FA code page if the API asks for it, otherwise go home
 function goAfterLogin(data)
 {
@@ -61,7 +51,7 @@ async function submitLogin()
 	loading.value = false;
 	if (!response.ok)
 	{
-		error.value = loginErrorMessage(response.status);
+		error.value = errorMessage(response, "login");
 		return;
 	}
 	goAfterLogin(response.data);
@@ -85,7 +75,7 @@ async function startBadgeLogin()
 			if (confirm.ok)
 				goAfterLogin(confirm.data);
 			else
-				badgeStatus.value = t("login.errors.badgeLogin");
+				badgeStatus.value = errorMessage(confirm, "badgeLogin");
 		}
 		else if (message.status === "unknown-badge")
 			badgeStatus.value = t("login.errors.unknownBadge");
@@ -93,7 +83,7 @@ async function startBadgeLogin()
 
 	if (!start.ok)
 	{
-		badgeStatus.value = start.error;
+		badgeStatus.value = errorMessage(start, "badgeLogin");
 		return;
 	}
 	badgeSocket = start.socket;

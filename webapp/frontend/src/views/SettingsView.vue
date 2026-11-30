@@ -1,20 +1,20 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
-import { request, startBadgeAction } from "../api.js";
+import { request, startBadgeAction, errorMessage } from "../api.js";
 import TwoFactorSettings from "../components/TwoFactorSettings.vue";
 
 const { t } = useI18n();
 const linked = ref(null);
-const badgeError = ref("");
+const badgeError = ref(null);
 const pairingStatus = ref("");
 let pairingSocket = null;
 
-// Badge status in the current language: the API error, "loading" until the first answer, then linked or not
+// Badge status in the current language: the error of the last fetch, "loading" until the first answer, then linked or not
 const badgeStatus = computed(() =>
 {
 	if (badgeError.value)
-		return badgeError.value;
+		return errorMessage(badgeError.value, "badge");
 	if (linked.value === null)
 		return t("common.loading");
 	return linked.value ? t("settings.badgeLinked") : t("settings.badgeNone");
@@ -26,10 +26,10 @@ async function refreshBadgeStatus()
 	const response = await request("GET", "/api/badge");
 	if (!response.ok)
 	{
-		badgeError.value = response.error;
+		badgeError.value = response;
 		return;
 	}
-	badgeError.value = "";
+	badgeError.value = null;
 	linked.value = response.data.linked;
 }
 
@@ -50,7 +50,7 @@ async function startPairing()
 
 	if (!start.ok)
 	{
-		pairingStatus.value = start.error;
+		pairingStatus.value = errorMessage(start, "badge");
 		return;
 	}
 	pairingSocket = start.socket;
@@ -63,7 +63,7 @@ async function unlink()
 	const response = await request("DELETE", "/api/badge");
 	if (!response.ok)
 	{
-		pairingStatus.value = response.error;
+		pairingStatus.value = errorMessage(response, "badge");
 		return;
 	}
 	pairingStatus.value = t("settings.unlinked");

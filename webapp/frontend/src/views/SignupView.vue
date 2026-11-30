@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { request } from "../api.js";
+import { request, errorMessage } from "../api.js";
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_-]{3,20}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,7 +43,7 @@ async function submitSignup()
 	loading.value = false;
 	if (!response.ok)
 	{
-		error.value = response.error;
+		error.value = errorMessage(response, "signup");
 		return;
 	}
 	router.push("/home");

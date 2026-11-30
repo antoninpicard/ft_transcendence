@@ -31,7 +31,6 @@
 		"loading": "Cargando...",
 		"code": "Código",
 		"codeFormat": "El código tiene 6 cifras.",
-		"serverUnreachable": "Servidor inaccesible.",
 		"scanBadge": "Escanea tu tarjeta en los próximos 10 segundos...",
 		"lastUpdate": "Última actualización: {date}"
 	},
@@ -77,10 +76,6 @@
 			"identifierEmpty": "Introduce tu email o tu nombre de usuario.",
 			"identifierTooLong": "Email o nombre de usuario demasiado largo.",
 			"passwordEmpty": "Introduce tu contraseña.",
-			"badCredentials": "Usuario o contraseña incorrectos.",
-			"tooManyAttempts": "Demasiados intentos, espera un poco.",
-			"server": "Error del servidor, inténtalo más tarde.",
-			"badgeLogin": "Error al iniciar sesión.",
 			"unknownBadge": "Esta tarjeta no está vinculada a ninguna cuenta."
 		},
 		"oauth": {
@@ -253,5 +248,38 @@
 		"responsible": "Incluso sin dinero real, el juego puede convertirse en un problema. Si a ti o a alguien cercano le afecta, puedes contactar con Joueurs Info Service (Francia) en el 09 74 75 13 13 (llamada sin recargo) o en joueurs-info-service.fr.",
 		"dataTitle": "Datos personales",
 		"data": "El tratamiento de tus datos se describe en nuestra {link}."
+	},
+	"errors": {
+		"unreachable": "Servidor inaccesible, comprueba tu conexión.",
+		"invalid": "Datos no válidos, revisa el formulario.",
+		"unauthorized": "Tu sesión ha caducado, vuelve a iniciar sesión.",
+		"forbidden": "El servidor ha rechazado la petición.",
+		"conflict": "Esta acción no es posible ahora, recarga la página.",
+		"tooMany": "Demasiados intentos, espera un poco.",
+		"unavailable": "Servicio no disponible por ahora, inténtalo más tarde.",
+		"unknown": "Error del servidor, inténtalo más tarde.",
+		"login": {
+			"unauthorized": "Usuario o contraseña incorrectos."
+		},
+		"signup": {
+			"conflict": "Este nombre de usuario o este email ya está en uso."
+		},
+		"twoFactorLogin": {
+			"unauthorized": "Código no válido o sesión caducada: inténtalo de nuevo o vuelve a iniciar sesión."
+		},
+		"twoFactorSettings": {
+			"invalid": "Código no válido.",
+			"conflict": "La autenticación en dos pasos ya está activada."
+		},
+		"badge": {
+			"conflict": "Ya hay una acción de tarjeta en curso, inténtalo dentro de unos segundos.",
+			"unavailable": "El lector de tarjetas no está disponible por ahora."
+		},
+		"badgeLogin": {
+			"unauthorized": "No se ha podido validar la tarjeta, escanéala de nuevo.",
+			"forbidden": "El inicio de sesión con tarjeta solo funciona desde el terminal del club.",
+			"conflict": "Ya hay una acción de tarjeta en curso, inténtalo dentro de unos segundos.",
+			"unavailable": "El inicio de sesión con tarjeta no está disponible por ahora."
+		}
 	}
 }

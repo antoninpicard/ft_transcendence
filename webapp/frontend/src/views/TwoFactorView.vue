@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { request } from "../api.js";
+import { request, errorMessage } from "../api.js";
 
 const CODE_PATTERN = /^[0-9]{6}$/;
 
@@ -27,7 +27,7 @@ async function submitCode()
 	loading.value = false;
 	if (!response.ok)
 	{
-		error.value = response.error;
+		error.value = errorMessage(response, "twoFactorLogin");
 		code.value = "";
 		return;
 	}

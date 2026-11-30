@@ -31,7 +31,6 @@
 		"loading": "Chargement...",
 		"code": "Code",
 		"codeFormat": "Le code fait 6 chiffres.",
-		"serverUnreachable": "Serveur injoignable.",
 		"scanBadge": "Scanne ton badge dans les 10 secondes...",
 		"lastUpdate": "Dernière mise à jour : {date}"
 	},
@@ -77,10 +76,6 @@
 			"identifierEmpty": "Entre ton email ou ton pseudo.",
 			"identifierTooLong": "Email ou pseudo trop long.",
 			"passwordEmpty": "Entre ton mot de passe.",
-			"badCredentials": "Identifiant ou mot de passe incorrect.",
-			"tooManyAttempts": "Trop de tentatives, attends un peu.",
-			"server": "Erreur serveur, réessaie plus tard.",
-			"badgeLogin": "Erreur de connexion.",
 			"unknownBadge": "Ce badge n'est lié à aucun compte."
 		},
 		"oauth": {
@@ -253,5 +248,38 @@
 		"responsible": "Même sans argent réel, le jeu peut devenir un problème. Si toi ou un proche êtes concernés, tu peux contacter Joueurs Info Service au 09 74 75 13 13 (appel non surtaxé) ou sur joueurs-info-service.fr.",
 		"dataTitle": "Données personnelles",
 		"data": "Le traitement de tes données est décrit dans notre {link}."
+	},
+	"errors": {
+		"unreachable": "Serveur injoignable, vérifie ta connexion.",
+		"invalid": "Données invalides, vérifie le formulaire.",
+		"unauthorized": "Ta session a expiré, reconnecte-toi.",
+		"forbidden": "Requête refusée par le serveur.",
+		"conflict": "Action impossible pour le moment, recharge la page.",
+		"tooMany": "Trop de tentatives, attends un peu.",
+		"unavailable": "Service indisponible pour le moment, réessaie plus tard.",
+		"unknown": "Erreur serveur, réessaie plus tard.",
+		"login": {
+			"unauthorized": "Identifiant ou mot de passe incorrect."
+		},
+		"signup": {
+			"conflict": "Ce pseudo ou cet email est déjà utilisé."
+		},
+		"twoFactorLogin": {
+			"unauthorized": "Code invalide ou connexion expirée : réessaie, ou recommence la connexion."
+		},
+		"twoFactorSettings": {
+			"invalid": "Code invalide.",
+			"conflict": "La double authentification est déjà activée."
+		},
+		"badge": {
+			"conflict": "Une action badge est déjà en cours, réessaie dans quelques secondes.",
+			"unavailable": "La badgeuse est indisponible pour le moment."
+		},
+		"badgeLogin": {
+			"unauthorized": "Le badge n'a pas pu être validé, scanne-le à nouveau.",
+			"forbidden": "La connexion par badge n'est possible que depuis la borne du club.",
+			"conflict": "Une action badge est déjà en cours, réessaie dans quelques secondes.",
+			"unavailable": "La connexion par badge est indisponible pour le moment."
+		}
 	}
 }

@@ -2,23 +2,23 @@
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import QRCode from "qrcode";
-import { request } from "../api.js";
+import { request, errorMessage } from "../api.js";
 
 const CODE_PATTERN = /^[0-9]{6}$/;
 
 const { t } = useI18n();
 const enabled = ref(null);
-const statusError = ref("");
+const statusError = ref(null);
 const qrImage = ref("");
 const secret = ref("");
 const code = ref("");
 const message = ref("");
 
-// 2FA status in the current language: the API error, "loading" until the first answer, then on or off
+// 2FA status in the current language: the error of the last fetch, "loading" until the first answer, then on or off
 const status = computed(() =>
 {
 	if (statusError.value)
-		return statusError.value;
+		return errorMessage(statusError.value, "twoFactorSettings");
 	if (enabled.value === null)
 		return t("common.loading");
 	return enabled.value ? t("twoFactorSettings.on") : t("twoFactorSettings.off");
@@ -30,10 +30,10 @@ async function refreshStatus()
 	const response = await request("GET", "/api/auth/2fa");
 	if (!response.ok)
 	{
-		statusError.value = response.error;
+		statusError.value = response;
 		return;
 	}
-	statusError.value = "";
+	statusError.value = null;
 	enabled.value = response.data.enabled;
 }
 
@@ -52,7 +52,7 @@ async function startSetup()
 	const response = await request("POST", "/api/auth/2fa/setup");
 	if (!response.ok)
 	{
-		message.value = response.error;
+		message.value = errorMessage(response, "twoFactorSettings");
 		return;
 	}
 	secret.value = response.data.secret;
@@ -69,7 +69,7 @@ async function confirmEnable()
 	code.value = "";
 	if (!response.ok)
 	{
-		message.value = response.error;
+		message.value = errorMessage(response, "twoFactorSettings");
 		return;
 	}
 	qrImage.value = "";
@@ -88,7 +88,7 @@ async function disable()
 	code.value = "";
 	if (!response.ok)
 	{
-		message.value = response.error;
+		message.value = errorMessage(response, "twoFactorSettings");
 		return;
 	}
 	message.value = t("twoFactorSettings.off");
