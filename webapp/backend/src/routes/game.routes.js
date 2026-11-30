@@ -3,7 +3,14 @@ import { validate } from '../middlewares/validate.js';
 import { methodNotAllowed } from '../middlewares/methodNotAllowed.js';
 import { requireAuth } from '../middlewares/requireAuth.js';
 import { requireSession } from '../middlewares/requireSession.js';
-import { duelBody, duelIdParams, revealBody, ticketBody, ticketIdParams } from '../schemas/game.schema.js';
+import {
+  duelBody,
+  duelIdParams,
+  revealBody,
+  rushTicketParams,
+  ticketBody,
+  ticketIdParams,
+} from '../schemas/game.schema.js';
 import * as controller from '../controllers/game.controller.js';
 import * as duels from '../controllers/duels.controller.js';
 
@@ -58,3 +65,20 @@ gameRouter.post(
   duels.reveal,
 );
 gameRouter.all('/duels/:id/reveal', methodNotAllowed('POST'));
+
+// Rush: the tickets of a duel, bought and revealed during its 30 seconds
+gameRouter.post(
+  '/duels/:id/tickets',
+  ...play,
+  validate({ params: duelIdParams, body: ticketBody }),
+  duels.startRushTicket,
+);
+gameRouter.all('/duels/:id/tickets', methodNotAllowed('POST'));
+
+gameRouter.post(
+  '/duels/:id/tickets/:ticketId/reveal',
+  ...play,
+  validate({ params: rushTicketParams, body: revealBody }),
+  duels.revealRushTicket,
+);
+gameRouter.all('/duels/:id/tickets/:ticketId/reveal', methodNotAllowed('POST'));

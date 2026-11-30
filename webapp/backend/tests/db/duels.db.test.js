@@ -352,3 +352,135 @@ describe('duels : socket du jeu', () => {
     assert.equal(result.duel.winnerId, a.id);
   });
 });
+
+describe('duels : rush', () => {
+  const inviteRush = (who, opponent, stake) =>
+    call('POST', '/api/game/duels', { cookie: who.cookie, body: { mode: 'rush', opponentId: opponent.id, stake } });
+  const buy = (who, id, ticket) =>
+    call('POST', `/api/game/duels/${id}/tickets`, { cookie: who.cookie, body: { ticket } });
+  const open = (who, id, play, keys = play.sequence) =>
+    call('POST', `/api/game/duels/${id}/tickets/${play.id}/reveal`, { cookie: who.cookie, body: { keys } });
+  // Skips the minimal scratching time of a ticket
+  const scratched = (playId) =>
+    query(`UPDATE duel_tickets SET created_at = now() - interval '1 minute' WHERE id = $1`, [playId]);
+  // Moves the rush past its end and its grace
+  const over = (id) => query(`UPDATE duels SET started_at = now() - interval '40 seconds' WHERE id = $1`, [id]);
+
+  async function rushing(a, b, stake = 100) {
+    const { res, json } = await inviteRush(a, b, stake);
+    assert.equal(res.status, 201);
+    assert.equal((await accept(b, json.id)).res.status, 200);
+    await startNow(json.id);
+    return json;
+  }
+
+  async function play(who, id, ticket) {
+    const { res, json } = await buy(who, id, ticket);
+    assert.equal(res.status, 201);
+    assert.match(json.sequence, /^[ASDFJKL]+$/);
+    await scratched(json.id);
+    return open(who, id, json);
+  }
+
+  it('invite avec la mise choisie, sans ticket ; les deux doivent pouvoir la couvrir', async () => {
+    const { a, b } = await friends(300, 300);
+    assert.equal((await inviteRush(a, b, 5)).res.status, 400);
+    assert.equal((await inviteRush(a, b, 400)).res.status, 400);
+    const { res, json } = await inviteRush(a, b, 200);
+    assert.equal(res.status, 201);
+    assert.equal(json.mode, 'rush');
+    assert.equal(json.ticket, null);
+    assert.equal(json.stake, 200);
+    // B's points drop below the stake before the accept: refused
+    await query(`DELETE FROM ticket_plays WHERE user_id = $1`, [b.id]);
+    await give(b, 100);
+    assert.equal((await accept(b, json.id)).res.status, 400);
+  });
+
+  it('le plus gros total en 30 s prend la mise ; les tickets du rush ne vont pas au classement', async () => {
+    const { a, b } = await friends(300, 300);
+    const duel = await rushing(a, b, 200);
+
+    const first = await play(a, duel.id, 'royale');
+    assert.equal(first.res.status, 200);
+    assert.equal(first.json.points, 50);
+    assert.deepEqual(first.json.scores, { challenger: 50, opponent: 0 });
+    assert.deepEqual((await play(a, duel.id, 'etoile-filante')).json.scores, { challenger: 60, opponent: 0 });
+    assert.deepEqual((await play(b, duel.id, 'diamant-rouge')).json.scores, { challenger: 60, opponent: 25 });
+    assert.equal((await current(b)).duel.scores.opponent, 25);
+    // Nothing paid during the rush
+    assert.equal(await score(a), 300);
+
+    assert.equal(await duelsService.finishRush(duel.id), null, 'pas avant la fin');
+    await over(duel.id);
+    const result = await duelsService.finishRush(duel.id);
+    assert.equal(result.status, 'finished');
+    assert.equal(result.winnerId, a.id);
+    assert.deepEqual(result.scores, { challenger: 60, opponent: 25 });
+    assert.equal(await score(a), 500);
+    assert.equal(await score(b), 100);
+    assert.equal(await duelsService.finishRush(duel.id), null, 'payé une seule fois');
+    assert.equal((await current(a)).duel, null);
+  });
+
+  it('égalité : personne ne paie', async () => {
+    const { a, b } = await friends(100, 100);
+    const duel = await rushing(a, b, 50);
+    await over(duel.id);
+    const finished = await duelsService.finishDueRushes();
+    const result = finished.find((d) => d.id === duel.id);
+    assert.equal(result.winnerId, null);
+    assert.deepEqual(result.scores, { challenger: 0, opponent: 0 });
+    assert.equal(await score(a), 100);
+    assert.equal(await score(b), 100);
+  });
+
+  it('refuse les tickets avant le départ et après la fin', async () => {
+    const { a, b } = await friends();
+    const { json } = await inviteRush(a, b, 50);
+    await accept(b, json.id);
+    const early = await buy(a, json.id, 'royale');
+    assert.equal(early.res.status, 400);
+
+    await startNow(json.id);
+    const { json: ticket } = await buy(a, json.id, 'royale');
+    await scratched(ticket.id);
+    await over(json.id);
+    assert.equal((await buy(a, json.id, 'royale')).json.error.message, 'Temps écoulé');
+    assert.equal((await open(a, json.id, ticket)).res.status, 409);
+  });
+
+  it('un nouveau ticket remplace celui en cours ; mauvaise séquence et inconnu refusés', async () => {
+    const { a, b } = await friends();
+    const stranger = await account();
+    const duel = await rushing(a, b);
+    const { json: old } = await buy(a, duel.id, 'royale');
+    const { json: fresh } = await buy(a, duel.id, 'etoile-filante');
+    await scratched(fresh.id);
+    assert.equal((await open(a, duel.id, old)).res.status, 404);
+    const wrong = fresh.sequence[0] === 'A' ? 'SSSS' : 'AAAA';
+    assert.equal((await open(a, duel.id, fresh, wrong)).res.status, 400);
+    assert.equal((await buy(stranger, duel.id, 'royale')).res.status, 404);
+    assert.equal((await open(a, duel.id, fresh)).res.status, 200);
+    assert.equal((await open(a, duel.id, fresh)).res.status, 409);
+  });
+
+  it('chaque mode refuse les routes de l’autre', async () => {
+    const { a, b } = await friends();
+    const duel = await rushing(a, b);
+    assert.equal((await reveal(a, duel.id, 'AAAA')).res.status, 400);
+
+    const { a: c, b: d } = await friends();
+    const race = await started(c, d, 'etoile-filante');
+    assert.equal((await buy(c, race.id, 'royale')).res.status, 400);
+  });
+
+  it("l'abandon pendant un rush donne la mise à l'autre", async () => {
+    const { a, b } = await friends(100, 100);
+    const duel = await rushing(a, b, 80);
+    const result = await duelsService.forfeitDuel(duel.id, b.id);
+    assert.equal(result.winnerId, a.id);
+    assert.equal(await score(a), 180);
+    assert.equal(await score(b), 20);
+  });
+});

@@ -36,3 +36,24 @@ export function otherPlayer(duel, userId) {
 export function isValidProgress(count) {
   return Number.isInteger(count) && count >= 0 && count <= MAX_PROGRESS;
 }
+
+// --- Rush mode: the most points in 30 seconds ---
+
+export const DUEL_MODES = Object.freeze(['race', 'rush']);
+
+export const RUSH_MS = 30_000;
+
+// A reveal sent just before the end still counts if it reaches the server within this delay;
+// the rush is scored once it is over
+export const RUSH_GRACE_MS = 1_000;
+
+// Stakes offered by the front; any whole amount between the bounds is accepted
+export const RUSH_STAKES = Object.freeze([50, 100, 200, 500]);
+export const MIN_RUSH_STAKE = 10;
+export const MAX_RUSH_STAKE = 100_000;
+
+// The player with the higher total, or null for a draw
+export function rushWinner(challengerId, opponentId, scores) {
+  if (scores.challenger === scores.opponent) return null;
+  return scores.challenger > scores.opponent ? challengerId : opponentId;
+}

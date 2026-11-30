@@ -6,6 +6,7 @@ import SignupView from "./views/SignupView.vue";
 import HomeView from "./views/HomeView.vue";
 import SettingsView from "./views/SettingsView.vue";
 import GameView from "./views/GameView.vue";
+import DuelView from "./views/DuelView.vue";
 import PrivacyView from "./views/PrivacyView.vue";
 import TermsView from "./views/TermsView.vue";
 
@@ -17,6 +18,7 @@ const routes = [
 	{ path: "/home", component: HomeView, meta: { title: "Accueil", auth: true } },
 	{ path: "/settings", component: SettingsView, meta: { title: "Paramètres", auth: true } },
 	{ path: "/game", component: GameView, meta: { title: "Jeux", auth: true } },
+	{ path: "/duels", component: DuelView, meta: { title: "Duels", auth: true } },
 	{ path: "/privacy", component: PrivacyView, meta: { title: "Privacy Policy" } },
 	{ path: "/terms", component: TermsView, meta: { title: "Terms of Service" } },
 	{ path: "/:unknown(.*)", redirect: "/login" }

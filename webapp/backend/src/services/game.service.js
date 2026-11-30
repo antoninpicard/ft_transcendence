@@ -3,9 +3,19 @@ import { PG_FOREIGN_KEY_VIOLATION } from '../db/errors.js';
 import { AppError } from '../utils/AppError.js';
 import { LEADERBOARD_SIZE, QTE_KEYS, TICKETS } from '../schemas/game.schema.js';
 import { drawSequence, findTicket, minRevealMs, TICKET_TTL_MS } from './gameRules.js';
+import { MAX_RUSH_STAKE, MIN_RUSH_STAKE, RUSH_MS, RUSH_STAKES } from './duelRules.js';
 
 export function getCatalog() {
-  return { keys: QTE_KEYS, items: TICKETS };
+  return {
+    keys: QTE_KEYS,
+    items: TICKETS,
+    duels: {
+      rushMs: RUSH_MS,
+      stakes: RUSH_STAKES,
+      minStake: MIN_RUSH_STAKE,
+      maxStake: MAX_RUSH_STAKE,
+    },
+  };
 }
 
 // Buys a ticket: the server draws its sequence and fixes its points. The points are not

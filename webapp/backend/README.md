@@ -1477,26 +1477,36 @@ polls `GET /game/leaderboard` every 10 seconds to show the tickets of the other 
 
 ### 1v1 duels
 
-Two **friends** open the same ticket: one sequence, drawn on accept, served to both at the
-same moment. **The first correct reveal wins the stake from the other player.** The stake is
-the ticket's points (`10`, `25` or `50`); a player can only stake points they have, so a
-score never goes below 0. Typos are handled by the front (a wrong key restarts the
+Two **friends** play one of two modes; **the winner takes the stake from the other player**,
+and a player can only stake points they have, so a score never goes below 0.
+
+- **`race`**: both open the same ticket, one sequence drawn on accept and served to both at
+  the same moment. The first correct reveal wins. The stake is the ticket's points (`10`,
+  `25` or `50`).
+- **`rush`**: both have **30 seconds** to open as many tickets as they can, any ticket of the
+  catalog, one at a time. The higher total wins; a tie moves no points. The challenger
+  chooses the stake (a whole number from `10` to `100000`; the front offers `50`, `100`,
+  `200`, `500` or another amount), the opponent agrees to it by accepting. **Rush tickets
+  only count inside the duel**, never on the leaderboard: only the stake moves. Typos are handled by the front (a wrong key restarts the
 sequence): the server only checks the full sequence, so they cost time, nothing else.
 
 | Route | Auth | Body | Responses |
 |---|---|---|---|
 | `GET /game/duels/current` | session | — | `200` `{ duel, invites, score }`, `401`, `403` |
-| `POST /game/duels` | session | `{ "opponentId", "ticket" }` | `201` the duel, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels` | session | `{ "mode": "race", "opponentId", "ticket" }` or `{ "mode": "rush", "opponentId", "stake" }` (no `mode`: `race`) | `201` the duel, `400`, `401`, `403`, `404`, `409`, `429` |
 | `POST /game/duels/:id/accept` | session | — | `200` the duel, `400`, `401`, `403`, `404`, `409`, `429` |
 | `POST /game/duels/:id/cancel` | session | — | `200` the duel, `401`, `403`, `404`, `409`, `429` |
-| `POST /game/duels/:id/reveal` | session | `{ "keys" }` | `200` `{ duel, leaderboard }`, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/reveal` | session | `{ "keys" }` | race: `200` `{ duel, leaderboard }`, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/tickets` | session | `{ "ticket" }` | rush: `201` `{ id, ticket, sequence }`, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/tickets/:ticketId/reveal` | session | `{ "keys" }` | rush: `200` `{ ticket, points, scores }`, `400`, `401`, `403`, `404`, `409`, `429` |
 
 Life of a duel (`status`):
 
 ```
-pending ──accept──► active ──first correct reveal──► finished   (+stake / −stake)
-   │                  ├──player gone 10 s──────────► forfeit    (the other one wins)
-   │                  └──nobody wins in 60 s───────► expired    (no points move)
+pending ──accept──► active ──race: first correct reveal──► finished   (+stake / −stake)
+   │                  ├──rush: 30 s are over────────────► finished   (higher total wins; a tie: winnerId null, no points move)
+   │                  ├──player gone 10 s───────────────► forfeit    (the other one wins)
+   │                  └──race: nobody wins in 60 s──────► expired    (no points move)
    ├──cancel (challenger) ► cancelled
    ├──cancel (opponent)   ► declined
    └──no answer in 60 s   ► expired
@@ -1517,17 +1527,31 @@ pending ──accept──► active ──first correct reveal──► finishe
   `400 Grattage trop rapide` (150 ms per key since `startsAt`), `400 Le duel n'a pas
   commencé`, `404` someone else's or expired duel, `409 Duel déjà terminé` (`details`
   holds the `winnerId`).
-- Expired invites and duels are closed by a sweep every 2 seconds (`server.js`).
+- **Rush tickets** work like solo tickets (`duel_tickets`): the server draws the sequence and
+  keeps the points secret until the reveal, one ticket in progress per player (buying
+  another replaces it, the old id then answers `404`), 150 ms per key minimum. Buying is
+  open from `startsAt` to `endsAt` (`400 Le duel n'a pas commencé` before, `409 Temps
+  écoulé` after); a reveal still counts if it reaches the server up to 1 second after
+  `endsAt`. The rush is then scored once: the reveal share-locks the duel row and the
+  scoring locks it for update, so every reveal in flight is counted. These two routes allow
+  120 calls per minute. Each mode refuses the other's routes (`400`).
+- Expired invites and races are closed, and rushes that are over are scored, by a sweep
+  every 2 seconds (`server.js`); a rush is normally scored by a timer right after its end.
+- `GET /game/catalog` also carries the rush settings:
+  `"duels": { "rushMs": 30000, "stakes": [50, 100, 200, 500], "minStake": 10, "maxStake": 100000 }`.
 
 ```json
 {
-  "id": "9c1e…", "ticket": "diamant-rouge", "stake": 25, "status": "active",
+  "id": "9c1e…", "mode": "race", "ticket": "diamant-rouge", "stake": 25, "status": "active",
   "challenger": { "id": "3f2b…", "username": "lucas" },
   "opponent": { "id": "a71d…", "username": "emma" },
   "winnerId": null, "createdAt": "…", "startsAt": "…", "finishedAt": null,
-  "sequence": "ASDFJKL", "durationMs": null, "serverNow": "…"
+  "sequence": "ASDFJKL", "durationMs": null, "endsAt": null, "scores": null, "serverNow": "…"
 }
 ```
+
+A rush has `"ticket": null`, `"sequence": null`, `endsAt` (`startsAt` + 30 s) and
+`"scores": { "challenger": 60, "opponent": 25 }` (points of the revealed tickets).
 
 **WebSocket `/ws/game`**: opened by the browser with its session cookie (`401` without a
 valid session, or from an origin outside `CORS_ORIGIN`). It only pushes; every change goes
@@ -1537,9 +1561,10 @@ through the routes above. Events, as JSON:
 |---|---|---|
 | `duel:invite` | opponent | `duel` |
 | `duel:accepted` | both | `duel` (no sequence yet) |
-| `duel:start` | both | `duelId`, `sequence`, at `startsAt` |
+| `duel:start` | both | `duelId`, `sequence` (`null` for a rush), at `startsAt` |
+| `duel:score` | both | `duelId`, `scores`, after each rush ticket revealed |
 | `duel:progress` | the other player | `duelId`, `userId`, `count` |
-| `duel:finished` | both | `duel` (`finished` or `forfeit`, with `winnerId`) |
+| `duel:finished` | both | `duel` (`finished` or `forfeit`, with `winnerId`, `null` for a draw) |
 | `duel:closed` | both | `duelId`, `status` (`declined`, `cancelled`, `expired`) |
 
 The only message a client sends is `{ "type": "progress", "count": 3 }` (keys typed so far,

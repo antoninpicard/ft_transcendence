@@ -160,7 +160,7 @@ onUnmounted(() => clearTimeout(searchTimer));
 			<li v-for="item in friends" :key="item.user.id">
 				<strong>{{ item.user.username }}</strong>
 				<span class="friends-actions">
-					<RouterLink class="action-link" :to="{ path: '/game', query: { adversaire: item.user.id } }">Défier</RouterLink>
+					<RouterLink class="action-link" :to="{ path: '/duels', query: { adversaire: item.user.id } }">Défier</RouterLink>
 					<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="remove(item.user)">Retirer</button>
 				</span>
 			</li>

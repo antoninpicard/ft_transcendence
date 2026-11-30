@@ -292,3 +292,29 @@
     font-size: 0.9rem;
   }
 }
+
+/* Key sequence panel and errors, shared by the solo game and the duels */
+.game-page .qte-panel {
+  margin: 18px auto 8px;
+  text-align: center;
+}
+.game-page .qte-instruction {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-weight: 700;
+}
+.game-page .qte-feedback {
+  margin: 12px 0 0;
+  color: var(--success-text);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.game-page .qte-feedback.has-error {
+  color: var(--danger);
+}
+.game-page .game-error {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: .85rem;
+  font-weight: 700;
+}

@@ -8,7 +8,8 @@ export async function current(req, res) {
 }
 
 export async function create(req, res) {
-  const duel = await duels.createDuel(req.user.id, req.body.opponentId, req.body.ticket);
+  const { opponentId, ...choice } = req.body;
+  const duel = await duels.createDuel(req.user.id, opponentId, choice);
   notifier(req).invited(duel);
   res.status(201).json(duel);
 }
@@ -37,4 +38,20 @@ export async function reveal(req, res) {
   const duel = await duels.revealDuel(req.user.id, req.params.id, req.body.keys);
   notifier(req).finished(duel);
   res.json({ duel, leaderboard: await getLeaderboard(req.user.id) });
+}
+
+// Rush: a ticket of the duel. Like a solo ticket, the points stay secret until the reveal.
+export async function startRushTicket(req, res) {
+  res.status(201).json(await duels.startRushTicket(req.user.id, req.params.id, req.body.ticket));
+}
+
+export async function revealRushTicket(req, res) {
+  const { duel, ...result } = await duels.revealRushTicket(
+    req.user.id,
+    req.params.id,
+    req.params.ticketId,
+    req.body.keys,
+  );
+  notifier(req).scored(duel);
+  res.json(result);
 }

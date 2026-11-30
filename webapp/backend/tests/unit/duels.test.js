@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { connect } from 'node:net';
-import { isValidProgress, MAX_PROGRESS, otherPlayer, payout, stakeOf } from '../../src/services/duelRules.js';
+import {
+  isValidProgress,
+  MAX_PROGRESS,
+  MAX_RUSH_STAKE,
+  MIN_RUSH_STAKE,
+  otherPlayer,
+  payout,
+  rushWinner,
+  stakeOf,
+} from '../../src/services/duelRules.js';
 import { findTicket } from '../../src/services/gameRules.js';
 import { createGameHub } from '../../src/realtime/gameHub.js';
 import { createDuelNotifier } from '../../src/realtime/duelNotifier.js';
@@ -72,8 +81,32 @@ describe('règles des duels', () => {
     assert.ok(!isValidProgress('3'));
   });
 
+  it('le rush revient au plus gros total, égalité sans gagnant', () => {
+    assert.equal(rushWinner(A, B, { challenger: 75, opponent: 50 }), A);
+    assert.equal(rushWinner(A, B, { challenger: 10, opponent: 35 }), B);
+    assert.equal(rushWinner(A, B, { challenger: 0, opponent: 0 }), null);
+  });
+
+  it('valide une invitation au rush avec une mise libre et bornée', () => {
+    const rush = (stake) => duelBody.safeParse({ mode: 'rush', opponentId: A, stake });
+    assert.deepEqual(rush(200).data, { mode: 'rush', opponentId: A, stake: 200 });
+    assert.ok(rush(MIN_RUSH_STAKE).success);
+    assert.ok(rush(MAX_RUSH_STAKE).success);
+    assert.ok(!rush(MIN_RUSH_STAKE - 1).success);
+    assert.ok(!rush(MAX_RUSH_STAKE + 1).success);
+    assert.ok(!rush(12.5).success);
+    assert.ok(!rush('100').success);
+    assert.ok(!duelBody.safeParse({ mode: 'rush', opponentId: A, ticket: 'royale' }).success);
+    assert.ok(!duelBody.safeParse({ mode: 'poker', opponentId: A, stake: 50 }).success);
+  });
+
   it('valide une invitation', () => {
-    assert.equal(duelBody.parse({ opponentId: A.toUpperCase(), ticket: 'royale' }).opponentId, A);
+    // Without a mode: a race, as before the rush
+    assert.deepEqual(duelBody.parse({ opponentId: A.toUpperCase(), ticket: 'royale' }), {
+      mode: 'race',
+      opponentId: A,
+      ticket: 'royale',
+    });
     assert.ok(!duelBody.safeParse({ opponentId: 'x', ticket: 'royale' }).success);
     assert.ok(!duelBody.safeParse({ opponentId: A, ticket: 'jackpot' }).success);
   });
@@ -221,6 +254,48 @@ describe('notifications des duels', () => {
     assert.deepEqual(a.sent.map((e) => e.type), ['duel:accepted', 'duel:closed']);
   });
 
+  it('rush : donne le départ sans séquence, puis compte les points à la fin', async () => {
+    const t = Date.now();
+    const rush = {
+      ...duel,
+      mode: 'rush',
+      serverNow: new Date(t).toISOString(),
+      startsAt: new Date(t).toISOString(),
+      endsAt: new Date(t + 5).toISOString(),
+    };
+    const result = { ...rush, status: 'finished', winnerId: A, scores: { challenger: 50, opponent: 25 } };
+    const finishes = [];
+    const { a, b, notifier } = setup({
+      finishRush: async (id) => {
+        finishes.push(id);
+        return result;
+      },
+    });
+    notifier.accepted(rush, null);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.deepEqual(a.sent[1], { type: 'duel:start', duelId: 'd1', sequence: null });
+    // The end comes after the grace (1 s)
+    assert.deepEqual(finishes, []);
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    assert.deepEqual(finishes, ['d1']);
+    assert.deepEqual(b.sent.at(-1), { type: 'duel:finished', duel: result });
+  });
+
+  it('rush : annonce les points aux deux joueurs', () => {
+    const { a, b, notifier } = setup();
+    notifier.scored({ ...duel, scores: { challenger: 10, opponent: 0 } });
+    const event = { type: 'duel:score', duelId: 'd1', scores: { challenger: 10, opponent: 0 } };
+    assert.deepEqual(a.sent, [event]);
+    assert.deepEqual(b.sent, [event]);
+  });
+
+  it('le nettoyage termine aussi les rushs dont le minuteur est perdu', async () => {
+    const result = { ...duel, mode: 'rush', status: 'finished', winnerId: null };
+    const { a, notifier } = setup({ expireStale: async () => [], finishDueRushes: async () => [result] });
+    await notifier.sweep();
+    assert.deepEqual(a.sent, [{ type: 'duel:finished', duel: result }]);
+  });
+
   it("enregistre l'abandon et annonce le résultat", async () => {
     const finishedDuel = { ...duel, status: 'forfeit', winnerId: B };
     const calls = [];
@@ -241,6 +316,7 @@ describe('notifications des duels', () => {
   it('annonce les duels expirés', async () => {
     const { a, b, notifier } = setup({
       expireStale: async () => [{ id: 'd1', status: 'expired', challengerId: A, opponentId: B }],
+      finishDueRushes: async () => [],
     });
     await notifier.sweep();
     assert.deepEqual(a.sent, [{ type: 'duel:closed', duelId: 'd1', status: 'expired' }]);

@@ -30,6 +30,7 @@ async function logout()
 				<template v-if="currentUser">
 					<RouterLink to="/home">Accueil</RouterLink>
 					<RouterLink to="/game">Jeux</RouterLink>
+					<RouterLink to="/duels">Duels</RouterLink>
 					<RouterLink to="/settings">Paramètres</RouterLink>
 					<button type="button" class="secondary-button" @click="logout">Déconnexion</button>
 				</template>

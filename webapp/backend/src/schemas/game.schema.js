@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_RUSH_STAKE, MIN_RUSH_STAKE } from '../services/duelRules.js';
 
 // The only definition of the scratch tickets: the front renders this catalog
 // (GET /api/game/catalog) and the server pays from it. Only the images live in the front.
@@ -26,9 +27,27 @@ export const revealBody = z.object({
     .regex(new RegExp(`^[${QTE_KEYS.join('')}]{1,32}$`)),
 });
 
-export const duelBody = z.object({
-  opponentId: z.uuid().toLowerCase(),
-  ticket: z.enum(TICKETS.map((t) => t.id)),
+// race (the default, for the clients written before the rush): the stake is the ticket's points;
+// rush: the challenger chooses the stake
+export const duelBody = z.preprocess(
+  (body) => (body && typeof body === 'object' && !('mode' in body) ? { ...body, mode: 'race' } : body),
+  z.discriminatedUnion('mode', [
+    z.object({
+      mode: z.literal('race'),
+      opponentId: z.uuid().toLowerCase(),
+      ticket: z.enum(TICKETS.map((t) => t.id)),
+    }),
+    z.object({
+      mode: z.literal('rush'),
+      opponentId: z.uuid().toLowerCase(),
+      stake: z.number().int().min(MIN_RUSH_STAKE).max(MAX_RUSH_STAKE),
+    }),
+  ]),
+);
+
+export const rushTicketParams = z.object({
+  id: z.uuid().toLowerCase(),
+  ticketId: z.uuid().toLowerCase(),
 });
 
 export const duelIdParams = ticketIdParams;

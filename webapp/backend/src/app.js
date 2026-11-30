@@ -83,6 +83,17 @@ export function createApp({ rateLimit = env.NODE_ENV !== 'test' } = {}) {
         }),
       );
     }
+    // A rush buys and reveals a ticket every second or two for 30 seconds
+    for (const path of ['/api/game/duels/:id/tickets', '/api/game/duels/:id/tickets/:ticketId/reveal']) {
+      app.post(
+        path,
+        limiter({
+          windowMs: 60_000,
+          limit: 120,
+          keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip),
+        }),
+      );
+    }
   }
 
   app.use('/api', apiRouter);
