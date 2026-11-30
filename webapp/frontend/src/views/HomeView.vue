@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { currentUser } from "../session.js";
 import { request } from "../api.js";
+import FriendsPanel from "../components/FriendsPanel.vue";
 
 const QUOTES = [
 	{ text: "Démissionnez. Vendez votre maison. Grattez.", author: "anpicard" },
@@ -99,5 +100,7 @@ onMounted(init);
 				<span class="action-link">Gérer</span>
 			</RouterLink>
 		</div>
+
+		<FriendsPanel />
 	</section>
 </template>

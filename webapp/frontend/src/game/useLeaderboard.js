@@ -35,5 +35,5 @@ export function useLeaderboard(pollMs = 10_000)
 		clearInterval(timer);
 	}
 
-	return { board, error, set, startPolling, stopPolling };
+	return { board, error, load, set, startPolling, stopPolling };
 }

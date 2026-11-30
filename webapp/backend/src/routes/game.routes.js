@@ -3,8 +3,9 @@ import { validate } from '../middlewares/validate.js';
 import { methodNotAllowed } from '../middlewares/methodNotAllowed.js';
 import { requireAuth } from '../middlewares/requireAuth.js';
 import { requireSession } from '../middlewares/requireSession.js';
-import { revealBody, ticketBody, ticketIdParams } from '../schemas/game.schema.js';
+import { duelBody, duelIdParams, revealBody, ticketBody, ticketIdParams } from '../schemas/game.schema.js';
 import * as controller from '../controllers/game.controller.js';
+import * as duels from '../controllers/duels.controller.js';
 
 export const gameRouter = Router();
 
@@ -32,3 +33,28 @@ gameRouter.post(
   controller.revealTicket,
 );
 gameRouter.all('/tickets/:id/reveal', methodNotAllowed('POST'));
+
+// 1v1 duels between friends, session only like the tickets
+const play = [requireAuth, requireSession];
+
+gameRouter.get('/duels/current', ...play, duels.current);
+gameRouter.all('/duels/current', methodNotAllowed('GET'));
+
+gameRouter.post('/duels', ...play, validate({ body: duelBody }), duels.create);
+gameRouter.all('/duels', methodNotAllowed('POST'));
+
+for (const [action, handler] of [
+  ['accept', duels.accept],
+  ['cancel', duels.cancel],
+]) {
+  gameRouter.post(`/duels/:id/${action}`, ...play, validate({ params: duelIdParams }), handler);
+  gameRouter.all(`/duels/:id/${action}`, methodNotAllowed('POST'));
+}
+
+gameRouter.post(
+  '/duels/:id/reveal',
+  ...play,
+  validate({ params: duelIdParams, body: revealBody }),
+  duels.reveal,
+);
+gameRouter.all('/duels/:id/reveal', methodNotAllowed('POST'));

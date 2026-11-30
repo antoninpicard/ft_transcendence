@@ -22,7 +22,12 @@ const routes = [
 	{ path: "/:unknown(.*)", redirect: "/login" }
 ];
 
-const router = createRouter({ history: createWebHistory(), routes });
+// A link with a #hash (like /home#amis) scrolls to that part of the page
+const router = createRouter({
+	history: createWebHistory(),
+	routes,
+	scrollBehavior: (to) => (to.hash ? { el: to.hash } : false)
+});
 
 // Ask the server who owns the session cookie: the account, or null if nobody is logged in (always a 200, so no error in the console)
 async function fetchCurrentUser()

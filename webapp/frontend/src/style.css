@@ -25,7 +25,8 @@ label {
 	font-weight: 700;
 }
 
-input {
+input,
+select {
 	width: 100%;
 	min-height: 46px;
 	padding: 10px 13px;
@@ -38,7 +39,8 @@ input {
 	transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-input:focus {
+input:focus,
+select:focus {
 	border-color: var(--accent-strong);
 	box-shadow: 0 0 0 3px var(--focus-ring);
 }

@@ -243,6 +243,8 @@ src/
 │   ├── reset.js           # guarded database reset
 │   └── migrations/*.sql   # schema, versioned, applied in filename order
 ├── realtime/badgeSocket.js # WebSocket (`/ws`) that reports badge results to the browser
+├── realtime/gameSocket.js # WebSocket (`/ws/game`) that pushes duel events (gameHub, duelNotifier)
+├── realtime/upgrades.js   # routes each WebSocket path to its server
 ├── routes/                # URLs, wired to schemas and controllers
 ├── schemas/               # zod schemas, shared with the frontend
 ├── controllers/           # request in, response out
@@ -779,6 +781,7 @@ while an invalid body on `POST /friends/requests` without credentials gets
 | `GET /auth/me` | `200`, `401` |
 | `GET /friends` | `200`, `401` |
 | `GET /friends/requests` | `200`, `401` |
+| `GET /friends/search` | `200`, `400`, `401` |
 | `POST /friends/requests` | `201`, `200` (crossed request), `400`, `401`, `404`, `409` |
 | `POST /friends/requests/:userId/accept` | `200`, `400`, `401`, `404` |
 | `DELETE /friends/requests/:userId` | `204`, `400`, `401`, `404` |
@@ -1327,6 +1330,7 @@ The typical flow, A asking B:
 |---|---|---|
 | `GET /friends` | `200` `{ "items": [{ "user", "since" }] }`, `since` = acceptance date, newest first | |
 | `GET /friends/requests` | `200` `{ "incoming": [{ "user", "createdAt" }], "outgoing": [{ "user", "createdAt" }] }`, newest first | |
+| `GET /friends/search?q=` | `200` `{ "items": [{ "user", "relation" }] }`: up to 10 users whose username contains `q` (any case), an exact match first, never myself. `relation` is `none`, `friends`, `request-sent` or `request-received` | `400` (`q` empty or over 32 characters) |
 | `POST /friends/requests` | `201` `{ "status": "pending", "user" }`; `200` `{ "status": "accepted", "user" }` if the other user had already asked me | `400` (invalid body, or myself), `404` (unknown user), `409` (already friends, or a request I sent is pending) |
 | `POST /friends/requests/:userId/accept` | `200` `{ "status": "accepted", "user" }` | `404` (no pending request received from this user) |
 | `DELETE /friends/requests/:userId` | `204`: declines the request received from `:userId` or cancels the one sent to them | `404` (no pending request with this user) |
@@ -1410,8 +1414,8 @@ How a chat screen uses it:
 
 **The server runs the game; the front only displays it.** The server draws each
 ticket's key sequence, fixes its points, checks the sequence typed by the player and pays
-the prize. A player's score is the sum of the points of the tickets they **revealed**. Every
-route needs a login (`401` otherwise).
+the prize. A player's score is the sum of the points of the tickets they **revealed**, plus
+what their [duels](#1v1-duels) won or lost. Every route needs a login (`401` otherwise).
 
 | Route | Auth | Body | Responses |
 |---|---|---|---|
@@ -1470,6 +1474,78 @@ polls `GET /game/leaderboard` every 10 seconds to show the tickets of the other 
   }
 }
 ```
+
+### 1v1 duels
+
+Two **friends** open the same ticket: one sequence, drawn on accept, served to both at the
+same moment. **The first correct reveal wins the stake from the other player.** The stake is
+the ticket's points (`10`, `25` or `50`); a player can only stake points they have, so a
+score never goes below 0. Typos are handled by the front (a wrong key restarts the
+sequence): the server only checks the full sequence, so they cost time, nothing else.
+
+| Route | Auth | Body | Responses |
+|---|---|---|---|
+| `GET /game/duels/current` | session | — | `200` `{ duel, invites, score }`, `401`, `403` |
+| `POST /game/duels` | session | `{ "opponentId", "ticket" }` | `201` the duel, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/accept` | session | — | `200` the duel, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/cancel` | session | — | `200` the duel, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/reveal` | session | `{ "keys" }` | `200` `{ duel, leaderboard }`, `400`, `401`, `403`, `404`, `409`, `429` |
+
+Life of a duel (`status`):
+
+```
+pending ──accept──► active ──first correct reveal──► finished   (+stake / −stake)
+   │                  ├──player gone 10 s──────────► forfeit    (the other one wins)
+   │                  └──nobody wins in 60 s───────► expired    (no points move)
+   ├──cancel (challenger) ► cancelled
+   ├──cancel (opponent)   ► declined
+   └──no answer in 60 s   ► expired
+```
+
+- **One open duel per player** (table `duel_seats`): the challenger is seated by the invite,
+  the opponent by the accept. `409 Vous avez déjà un duel en cours` otherwise, and
+  `409 Votre adversaire est déjà en duel` for an opponent who is playing.
+- **The stake is checked twice**: on invite for a clear error (`400`; `details` holds
+  `{ score, stake }` for the caller's own score, only `{ stake }` for the opponent's), and
+  for good on accept, once both players are seated. While seated, nothing else can take
+  their points, so the stake is still there when the duel is paid.
+- **Accept** draws the sequence and sets `startsAt` 3 seconds later (`serverNow` comes with
+  every duel, to sync the countdown). `sequence` is `null` until `startsAt`; from then on,
+  `GET /game/duels/current` and the game socket serve it.
+- **Reveal** is one conditional `UPDATE` like a ticket reveal: two parallel reveals give one
+  winner, paid once (primary key of `duel_results`). Errors: `400 Séquence incorrecte`,
+  `400 Grattage trop rapide` (150 ms per key since `startsAt`), `400 Le duel n'a pas
+  commencé`, `404` someone else's or expired duel, `409 Duel déjà terminé` (`details`
+  holds the `winnerId`).
+- Expired invites and duels are closed by a sweep every 2 seconds (`server.js`).
+
+```json
+{
+  "id": "9c1e…", "ticket": "diamant-rouge", "stake": 25, "status": "active",
+  "challenger": { "id": "3f2b…", "username": "lucas" },
+  "opponent": { "id": "a71d…", "username": "emma" },
+  "winnerId": null, "createdAt": "…", "startsAt": "…", "finishedAt": null,
+  "sequence": "ASDFJKL", "durationMs": null, "serverNow": "…"
+}
+```
+
+**WebSocket `/ws/game`**: opened by the browser with its session cookie (`401` without a
+valid session, or from an origin outside `CORS_ORIGIN`). It only pushes; every change goes
+through the routes above. Events, as JSON:
+
+| `type` | To | Payload |
+|---|---|---|
+| `duel:invite` | opponent | `duel` |
+| `duel:accepted` | both | `duel` (no sequence yet) |
+| `duel:start` | both | `duelId`, `sequence`, at `startsAt` |
+| `duel:progress` | the other player | `duelId`, `userId`, `count` |
+| `duel:finished` | both | `duel` (`finished` or `forfeit`, with `winnerId`) |
+| `duel:closed` | both | `duelId`, `status` (`declined`, `cancelled`, `expired`) |
+
+The only message a client sends is `{ "type": "progress", "count": 3 }` (keys typed so far,
+`0` after a typo), relayed to the opponent for display; at most 20 messages per second. A
+player with no socket open during a duel for 10 seconds forfeits; the server pings every
+15 seconds to notice dead connections.
 
 ---
 

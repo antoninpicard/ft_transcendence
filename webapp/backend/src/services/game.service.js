@@ -63,15 +63,30 @@ async function whyNotRevealed(userId, playId, keys) {
   return AppError.conflict('Ce ticket est déjà ouvert');
 }
 
-// The top players, plus the caller's own rank and score (rank null before their first ticket).
-// Only revealed tickets count. RANK() gives the same rank to equal scores; the position
-// (ROW_NUMBER) only cuts the list.
+// Every movement of points: the revealed tickets and what the duels paid or took.
+// The only definition of a score, shared by the leaderboard and the duel stakes.
+export const POINT_MOVEMENTS = `
+  SELECT user_id, points FROM ticket_plays WHERE revealed_at IS NOT NULL
+  UNION ALL
+  SELECT user_id, delta FROM duel_results`;
+
+// Score of one player (0 before anything), with the given client or the pool
+export async function scoreOf(userId, db = { query }) {
+  const { rows } = await db.query(
+    `SELECT COALESCE(SUM(points), 0) AS score FROM (${POINT_MOVEMENTS}) AS m WHERE user_id = $1`,
+    [userId],
+  );
+  return Number(rows[0].score);
+}
+
+// The top players, plus the caller's own rank and score (rank null before their first ticket
+// or duel). RANK() gives the same rank to equal scores; the position (ROW_NUMBER) only cuts
+// the list.
 export async function getLeaderboard(userId, size = LEADERBOARD_SIZE) {
   const { rows } = await query(
     `WITH scores AS (
        SELECT user_id, SUM(points) AS score
-         FROM ticket_plays
-        WHERE revealed_at IS NOT NULL
+         FROM (${POINT_MOVEMENTS}) AS m
         GROUP BY user_id
      ), ranked AS (
        SELECT s.user_id, u.username, s.score,

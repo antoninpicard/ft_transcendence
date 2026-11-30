@@ -23,11 +23,13 @@ const PAIRS = [
 	["danger", ["surface", "surface-soft", "gradient-from", "gradient-to"], TEXT, "error messages (panels, form messages, game)"],
 	["success-text", ["success-bg", "gradient-from", "gradient-to"], TEXT, "status list, done keys, game progress"],
 	["key-text", ["key-bg", "key-next-bg"], TEXT, "letters of the key sequence"],
+	["success-text", ["surface"], TEXT, "duel won message"],
 	["prize-text", ["prize-bg"], TEXT, "revealed prize (its POINTS label is small)"],
 	// Non-text: controls and their states
 	["input-border", ["surface-solid", "surface"], NON_TEXT, "border of the text fields"],
 	["accent-strong", ["surface-solid", "surface", "surface-warm"], NON_TEXT, "focused field, selected theme and selected ticket borders, focus outline"],
 	["key-next-border", ["key-bg", "surface-warm"], NON_TEXT, "border of the next key to type"],
+	["accent-strong", ["surface-soft"], NON_TEXT, "duel progress bar of the opponent"],
 	["success-border", ["key-bg", "surface-warm"], NON_TEXT, "border of the keys already typed"]
 ];
 

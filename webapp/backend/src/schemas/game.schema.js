@@ -25,3 +25,10 @@ export const revealBody = z.object({
     .toUpperCase()
     .regex(new RegExp(`^[${QTE_KEYS.join('')}]{1,32}$`)),
 });
+
+export const duelBody = z.object({
+  opponentId: z.uuid().toLowerCase(),
+  ticket: z.enum(TICKETS.map((t) => t.id)),
+});
+
+export const duelIdParams = ticketIdParams;
