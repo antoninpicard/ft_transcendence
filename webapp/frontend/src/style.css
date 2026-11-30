@@ -131,6 +131,31 @@ a:hover {
 	padding: 6px 12px;
 }
 
+/* Navigation and language switcher stay together on the right of the header */
+.site-header-end {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.language-switcher {
+	min-height: 36px;
+	padding: 6px 10px;
+	border: 1px solid var(--line);
+	border-radius: 9px;
+	background: #fffdf8;
+	color: var(--chocolate);
+	font: inherit;
+	cursor: pointer;
+}
+
+.language-switcher:focus-visible {
+	outline: none;
+	border-color: var(--caramel);
+	box-shadow: 0 0 0 3px rgba(217, 154, 82, 0.2);
+}
+
 .site-footer {
 	margin-top: 32px;
 	text-align: center;

@@ -4,6 +4,7 @@ import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { currentUser } from "./session.js";
 import { request } from "./api.js";
+import LanguageSwitcher from "./components/LanguageSwitcher.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -29,18 +30,21 @@ watchEffect(() =>
 	<div class="app-shell">
 		<header class="site-header">
 			<RouterLink class="site-brand" to="/">CLB Private Club 🍪</RouterLink>
-			<nav :aria-label="t('app.navLabel')">
-				<template v-if="currentUser">
-					<RouterLink to="/home">{{ t("app.home") }}</RouterLink>
-					<RouterLink to="/game">{{ t("app.game") }}</RouterLink>
-					<RouterLink to="/settings">{{ t("app.settings") }}</RouterLink>
-					<button type="button" class="secondary-button" @click="logout">{{ t("app.logout") }}</button>
-				</template>
-				<template v-else>
-					<RouterLink to="/login">{{ t("app.login") }}</RouterLink>
-					<RouterLink to="/signup">{{ t("app.signup") }}</RouterLink>
-				</template>
-			</nav>
+			<div class="site-header-end">
+				<nav :aria-label="t('app.navLabel')">
+					<template v-if="currentUser">
+						<RouterLink to="/home">{{ t("app.home") }}</RouterLink>
+						<RouterLink to="/game">{{ t("app.game") }}</RouterLink>
+						<RouterLink to="/settings">{{ t("app.settings") }}</RouterLink>
+						<button type="button" class="secondary-button" @click="logout">{{ t("app.logout") }}</button>
+					</template>
+					<template v-else>
+						<RouterLink to="/login">{{ t("app.login") }}</RouterLink>
+						<RouterLink to="/signup">{{ t("app.signup") }}</RouterLink>
+					</template>
+				</nav>
+				<LanguageSwitcher />
+			</div>
 		</header>
 
 		<main>
