@@ -92,7 +92,7 @@
                 <p class="qte-feedback" :class="{ 'has-error': game.mistake.value }">{{ feedback }}</p>
               </template>
               <p v-else-if="game.state.value === 'revealing'" class="qte-instruction">Ouverture du ticket…</p>
-              <button v-else-if="game.state.value === 'revealed'" type="button" @click="game.start(game.ticket.value)">Rejouer</button>
+              <button v-else-if="game.state.value === 'revealed'" type="button" @click="game.start(game.ticket.value)">Rejouer <kbd>Entrée</kbd></button>
               <template v-else-if="game.state.value === 'error'">
                 <p class="game-error" role="alert">{{ game.error.value }}</p>
                 <button type="button" @click="game.retry()">Réessayer</button>
@@ -250,8 +250,18 @@ const feedback = computed(() => {
 function handleKeydown(event) {
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.key === 'Enter') return handleEnter(event);
   const key = event.key.toUpperCase();
   if (inDuel.value ? duel.press(key) : game.press(key)) event.preventDefault();
+}
+
+// Enter replays the same ticket once it is revealed, so the hands stay on the keyboard.
+// On a focused button or link, Enter keeps its own meaning (it clicks it).
+function handleEnter(event) {
+  if (event.target instanceof HTMLElement && event.target.closest('button, a')) return;
+  if (inDuel.value || game.state.value !== 'revealed') return;
+  event.preventDefault();
+  game.start(game.ticket.value);
 }
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -319,6 +329,15 @@ onUnmounted(() => {
   color: var(--danger);
   font-size: .85rem;
   font-weight: 700;
+}
+.qte-panel kbd {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: inherit;
+  font-size: .75em;
+  opacity: .85;
 }
 .ticket-level a.is-selected { border-color: var(--accent-strong); background: var(--surface-soft); }
 .duel-banner {
