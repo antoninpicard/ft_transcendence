@@ -24,6 +24,7 @@ const PAIRS = [
 	["success-text", ["success-bg", "gradient-from", "gradient-to"], TEXT, "status list, done keys, game progress"],
 	["key-text", ["key-bg", "key-next-bg"], TEXT, "letters of the key sequence"],
 	["success-text", ["surface"], TEXT, "duel won message"],
+	["text-soft", ["surface-solid"], TEXT, "duel page: balance label, option card descriptions"],
 	["prize-text", ["prize-bg"], TEXT, "revealed prize (its POINTS label is small)"],
 	// Non-text: controls and their states
 	["input-border", ["surface-solid", "surface"], NON_TEXT, "border of the text fields"],
