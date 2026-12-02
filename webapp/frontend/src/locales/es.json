@@ -15,7 +15,12 @@
 		"signup": "Registrarse",
 		"privacy": "Política de privacidad",
 		"terms": "Condiciones de uso",
-		"documentTitle": "{page} — CLB Private Club"
+		"documentTitle": "{page} — CLB Private Club",
+		"duels": "Duelos",
+		"toLightTheme": "Cambiar al tema claro",
+		"toDarkTheme": "Cambiar al tema oscuro",
+		"lightTheme": "Tema claro",
+		"darkTheme": "Tema oscuro"
 	},
 	"titles": {
 		"login": "Iniciar sesión",
@@ -25,7 +30,8 @@
 		"settings": "Ajustes",
 		"game": "Juegos",
 		"privacy": "Política de privacidad",
-		"terms": "Condiciones de uso"
+		"terms": "Condiciones de uso",
+		"duels": "Duelos"
 	},
 	"common": {
 		"loading": "Cargando...",
