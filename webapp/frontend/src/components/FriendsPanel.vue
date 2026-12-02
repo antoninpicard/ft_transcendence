@@ -1,11 +1,14 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
-import { request } from "../api.js";
+import { useI18n } from "vue-i18n";
+import { request, errorMessage } from "../api.js";
 
 // Friends of the account: search a player by username, send, accept, decline or cancel a
 // request, and remove a friend. The server holds every rule (routes /api/friends/...);
 // after each action the lists are loaded again.
 const SEARCH_DELAY_MS = 300;
+
+const { t } = useI18n();
 
 const friends = ref([]);
 const incoming = ref([]);
@@ -31,7 +34,7 @@ async function load()
 		outgoing.value = requests.data.outgoing;
 	}
 	if (!list.ok || !requests.ok)
-		say(list.error || requests.error || "Amis indisponibles.", true);
+		say(errorMessage(list.ok ? requests : list, "friends"), true);
 }
 
 function say(text, isError)
@@ -65,7 +68,7 @@ async function search()
 		return;
 	searching.value = false;
 	if (!response.ok)
-		return say(response.error || "La recherche a échoué.", true);
+		return say(errorMessage(response, "friends"), true);
 	results.value = response.data.items;
 }
 
@@ -78,7 +81,7 @@ async function act(userId, method, url, body, success)
 	next.delete(userId);
 	pending.value = next;
 	if (!response.ok)
-		say(response.error || "L'action a échoué.", true);
+		say(errorMessage(response, "friends"), true);
 	else
 		say(success, false);
 	await load();
@@ -87,19 +90,19 @@ async function act(userId, method, url, body, success)
 }
 
 const add = (user) =>
-	act(user.id, "POST", "/api/friends/requests", { userId: user.id }, "Demande envoyée à " + user.username + ".");
+	act(user.id, "POST", "/api/friends/requests", { userId: user.id }, t("friends.sent", { name: user.username }));
 const accept = (user) =>
-	act(user.id, "POST", "/api/friends/requests/" + user.id + "/accept", undefined, user.username + " est maintenant ton ami.");
+	act(user.id, "POST", "/api/friends/requests/" + user.id + "/accept", undefined, t("friends.accepted", { name: user.username }));
 const decline = (user) =>
-	act(user.id, "DELETE", "/api/friends/requests/" + user.id, undefined, "Demande de " + user.username + " refusée.");
+	act(user.id, "DELETE", "/api/friends/requests/" + user.id, undefined, t("friends.declined", { name: user.username }));
 const cancel = (user) =>
-	act(user.id, "DELETE", "/api/friends/requests/" + user.id, undefined, "Demande à " + user.username + " annulée.");
+	act(user.id, "DELETE", "/api/friends/requests/" + user.id, undefined, t("friends.cancelled", { name: user.username }));
 
 function remove(user)
 {
-	if (!window.confirm("Retirer " + user.username + " de tes amis ?"))
+	if (!window.confirm(t("friends.confirmRemove", { name: user.username })))
 		return;
-	act(user.id, "DELETE", "/api/friends/" + user.id, undefined, user.username + " a été retiré de tes amis.");
+	act(user.id, "DELETE", "/api/friends/" + user.id, undefined, t("friends.removed", { name: user.username }));
 }
 
 onMounted(load);
@@ -108,64 +111,64 @@ onUnmounted(() => clearTimeout(searchTimer));
 
 <template>
 	<section id="amis" class="home-card friends-panel" aria-labelledby="friends-title">
-		<h2 id="friends-title">Tes amis</h2>
+		<h2 id="friends-title">{{ t("friends.title") }}</h2>
 
 		<label class="friends-search">
-			<span>Trouver un joueur</span>
-			<input v-model="query" type="search" maxlength="32" placeholder="Pseudo" autocomplete="off" @input="onSearchInput">
+			<span>{{ t("friends.find") }}</span>
+			<input v-model="query" type="search" maxlength="32" :placeholder="t('friends.placeholder')" autocomplete="off" @input="onSearchInput">
 		</label>
-		<p v-if="searching" class="friends-empty">Recherche…</p>
+		<p v-if="searching" class="friends-empty">{{ t("friends.searching") }}</p>
 		<ul v-else-if="query.trim()" class="friends-list">
 			<li v-for="item in results" :key="item.user.id">
-				<strong>{{ item.user.username }}</strong>
+				<RouterLink :to="'/profile/' + item.user.id"><strong>{{ item.user.username }}</strong></RouterLink>
 				<span class="friends-actions">
-					<span v-if="item.relation === 'friends'" class="friends-tag">Ami ✓</span>
-					<button v-else-if="item.relation === 'none'" type="button" :disabled="pending.has(item.user.id)" @click="add(item.user)">Ajouter</button>
-					<button v-else-if="item.relation === 'request-received'" type="button" :disabled="pending.has(item.user.id)" @click="accept(item.user)">Accepter</button>
-					<button v-else type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">Annuler la demande</button>
+					<span v-if="item.relation === 'friends'" class="friends-tag">{{ t("friends.friendTag") }}</span>
+					<button v-else-if="item.relation === 'none'" type="button" :disabled="pending.has(item.user.id)" @click="add(item.user)">{{ t("friends.add") }}</button>
+					<button v-else-if="item.relation === 'request-received'" type="button" :disabled="pending.has(item.user.id)" @click="accept(item.user)">{{ t("friends.accept") }}</button>
+					<button v-else type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">{{ t("friends.cancelRequest") }}</button>
 				</span>
 			</li>
-			<li v-if="!results.length" class="friends-empty">Aucun joueur trouvé.</li>
+			<li v-if="!results.length" class="friends-empty">{{ t("friends.noResult") }}</li>
 		</ul>
 
 		<p v-if="message" class="friends-message" :class="{ 'has-error': failed }" role="status">{{ message }}</p>
 
 		<template v-if="incoming.length">
-			<h3>Demandes reçues</h3>
+			<h3>{{ t("friends.incoming") }}</h3>
 			<ul class="friends-list">
 				<li v-for="item in incoming" :key="item.user.id">
 					<strong>{{ item.user.username }}</strong>
 					<span class="friends-actions">
-						<button type="button" :disabled="pending.has(item.user.id)" @click="accept(item.user)">Accepter</button>
-						<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="decline(item.user)">Refuser</button>
+						<button type="button" :disabled="pending.has(item.user.id)" @click="accept(item.user)">{{ t("friends.accept") }}</button>
+						<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="decline(item.user)">{{ t("friends.decline") }}</button>
 					</span>
 				</li>
 			</ul>
 		</template>
 
 		<template v-if="outgoing.length">
-			<h3>Demandes envoyées</h3>
+			<h3>{{ t("friends.outgoing") }}</h3>
 			<ul class="friends-list">
 				<li v-for="item in outgoing" :key="item.user.id">
 					<strong>{{ item.user.username }}</strong>
 					<span class="friends-actions">
-						<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">Annuler</button>
+						<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">{{ t("friends.cancel") }}</button>
 					</span>
 				</li>
 			</ul>
 		</template>
 
-		<h3>Amis ({{ friends.length }})</h3>
+		<h3>{{ t("friends.list", { count: friends.length }) }}</h3>
 		<ul v-if="friends.length" class="friends-list">
 			<li v-for="item in friends" :key="item.user.id">
-				<strong>{{ item.user.username }}</strong>
+				<RouterLink :to="'/profile/' + item.user.id"><strong>{{ item.user.username }}</strong></RouterLink>
 				<span class="friends-actions">
-					<RouterLink class="action-link" :to="{ path: '/duels', query: { adversaire: item.user.id } }">Défier</RouterLink>
-					<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="remove(item.user)">Retirer</button>
+					<RouterLink class="action-link" :to="{ path: '/duels', query: { adversaire: item.user.id } }">{{ t("friends.challenge") }}</RouterLink>
+					<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="remove(item.user)">{{ t("friends.remove") }}</button>
 				</span>
 			</li>
 		</ul>
-		<p v-else class="friends-empty">Pas encore d'amis : cherche un joueur par son pseudo.</p>
+		<p v-else class="friends-empty">{{ t("friends.empty") }}</p>
 	</section>
 </template>
 

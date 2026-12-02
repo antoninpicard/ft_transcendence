@@ -1,4 +1,6 @@
 <script setup>
+import { useI18n } from "vue-i18n";
+
 defineProps({
   incoming: { type: Array, default: () => [] },
   outgoing: { type: Array, default: () => [] },
@@ -6,27 +8,29 @@ defineProps({
 });
 
 defineEmits(["accept", "cancel"]);
+
+const { t } = useI18n();
 </script>
 
 <template>
   <section class="social-card">
-    <h3>Demandes reçues <span class="social-count">{{ incoming.length }}</span></h3>
-    <p v-if="incoming.length === 0" class="social-muted">Aucune demande en attente.</p>
+    <h3>{{ t("friends.incoming") }} <span class="social-count">{{ incoming.length }}</span></h3>
+    <p v-if="incoming.length === 0" class="social-muted">{{ t("social.noIncoming") }}</p>
     <ul v-else class="request-list">
       <li v-for="item in incoming" :key="item.user.id">
         <strong>{{ item.user.username }}</strong>
         <div class="request-actions">
-          <button type="button" :disabled="busyUserId === item.user.id" @click="$emit('accept', item.user)">Accepter</button>
-          <button type="button" class="secondary-button" :disabled="busyUserId === item.user.id" @click="$emit('cancel', item.user)">Refuser</button>
+          <button type="button" :disabled="busyUserId === item.user.id" @click="$emit('accept', item.user)">{{ t("friends.accept") }}</button>
+          <button type="button" class="secondary-button" :disabled="busyUserId === item.user.id" @click="$emit('cancel', item.user)">{{ t("friends.decline") }}</button>
         </div>
       </li>
     </ul>
-    <h3 class="outgoing-heading">Demandes envoyées <span class="social-count">{{ outgoing.length }}</span></h3>
-    <p v-if="outgoing.length === 0" class="social-muted">Aucune demande envoyée.</p>
+    <h3 class="outgoing-heading">{{ t("friends.outgoing") }} <span class="social-count">{{ outgoing.length }}</span></h3>
+    <p v-if="outgoing.length === 0" class="social-muted">{{ t("social.noOutgoing") }}</p>
     <ul v-else class="request-list">
       <li v-for="item in outgoing" :key="item.user.id">
         <span>{{ item.user.username }}</span>
-        <button type="button" class="text-action" :disabled="busyUserId === item.user.id" @click="$emit('cancel', item.user)">Annuler</button>
+        <button type="button" class="text-action" :disabled="busyUserId === item.user.id" @click="$emit('cancel', item.user)">{{ t("friends.cancel") }}</button>
       </li>
     </ul>
   </section>

@@ -1,4 +1,6 @@
 <script setup>
+import { useI18n } from "vue-i18n";
+
 defineProps({
   query: { type: String, default: "" },
   users: { type: Array, default: () => [] },
@@ -8,32 +10,34 @@ defineProps({
 });
 
 defineEmits(["update:query", "send-request", "load-more"]);
+
+const { t } = useI18n();
 </script>
 
 <template>
   <section class="social-card">
-    <h3>Ajouter un ami</h3>
-    <label class="visually-hidden" for="member-search">Rechercher un membre par pseudo</label>
+    <h3>{{ t("social.addTitle") }}</h3>
+    <label class="visually-hidden" for="member-search">{{ t("social.searchLabel") }}</label>
     <input
       id="member-search"
       :value="query"
       type="search"
       maxlength="20"
-      placeholder="Rechercher un pseudo…"
+      :placeholder="t('social.searchPlaceholder')"
       @input="$emit('update:query', $event.target.value)"
     >
     <ul v-if="query.trim()" class="member-results">
       <li v-for="user in users" :key="user.id">
-        <span>{{ user.username }}</span>
-        <button type="button" :disabled="busyUserId === user.id" @click="$emit('send-request', user)">Ajouter</button>
+        <RouterLink :to="'/profile/' + user.id">{{ user.username }}</RouterLink>
+        <button type="button" :disabled="busyUserId === user.id" @click="$emit('send-request', user)">{{ t("friends.add") }}</button>
       </li>
-      <li v-if="users.length === 0 && !loading" class="empty-result">Aucun membre trouvé.</li>
+      <li v-if="users.length === 0 && !loading" class="empty-result">{{ t("social.noMember") }}</li>
     </ul>
-    <p v-else class="social-muted">Saisis un pseudo pour trouver un membre du club.</p>
+    <p v-else class="social-muted">{{ t("social.typeHint") }}</p>
     <button v-if="hasMore && query.trim()" type="button" class="load-more" :disabled="loading" @click="$emit('load-more')">
-      {{ loading ? "Chargement…" : "Charger plus de membres" }}
+      {{ loading ? t("social.loading") : t("social.loadMore") }}
     </button>
-    <p v-if="loading" class="social-muted" role="status">Recherche des membres…</p>
+    <p v-if="loading" class="social-muted" role="status">{{ t("social.searchingMembers") }}</p>
   </section>
 </template>
 

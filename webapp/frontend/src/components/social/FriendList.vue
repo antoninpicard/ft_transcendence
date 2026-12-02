@@ -1,16 +1,20 @@
 <script setup>
+import { useI18n } from "vue-i18n";
+
 defineProps({
   friends: { type: Array, default: () => [] },
   selectedFriendId: { type: String, default: "" }
 });
 
 defineEmits(["select", "remove"]);
+
+const { t } = useI18n();
 </script>
 
 <template>
   <section class="social-card">
-    <h3>Amis <span class="social-count">{{ friends.length }}</span></h3>
-    <p v-if="friends.length === 0" class="social-muted">Tu n'as pas encore d'amis. Recherche des membres pour commencer.</p>
+    <h3>{{ t("social.friends") }} <span class="social-count">{{ friends.length }}</span></h3>
+    <p v-if="friends.length === 0" class="social-muted">{{ t("social.noFriends") }}</p>
     <ul v-else class="social-list">
       <li v-for="friendship in friends" :key="friendship.user.id">
         <button
@@ -21,9 +25,9 @@ defineEmits(["select", "remove"]);
         >
           <span class="friend-avatar">{{ friendship.user.username?.slice(0, 1).toUpperCase() }}</span>
           <span class="friend-name">{{ friendship.user.username }}</span>
-          <span class="friend-online" aria-label="Aucun statut de présence disponible">•</span>
         </button>
-        <button type="button" class="text-action" @click="$emit('remove', friendship.user)">Retirer</button>
+        <RouterLink class="text-action" :to="'/profile/' + friendship.user.id" :aria-label="t('social.viewProfile', { name: friendship.user.username })">{{ t("app.profile") }}</RouterLink>
+        <button type="button" class="text-action" @click="$emit('remove', friendship.user)">{{ t("friends.remove") }}</button>
       </li>
     </ul>
   </section>
@@ -39,7 +43,6 @@ defineEmits(["select", "remove"]);
 .friend-choice:hover, .friend-choice.is-active { border-color: var(--line); background: var(--surface-soft); color: var(--text); box-shadow: none; transform: none; }
 .friend-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: var(--surface-highlight); color: var(--text); }
 .friend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.friend-online { margin-left: auto; color: var(--success-text); }
 .text-action { min-height: 30px; margin: 0; padding: 4px 7px; border: 0; background: transparent; box-shadow: none; color: var(--danger); font-size: .75rem; }
 .text-action:hover { background: transparent; box-shadow: none; color: var(--danger); transform: none; text-decoration: underline; }
 .social-muted { margin: 0; color: var(--text-soft); font-size: .85rem; }
