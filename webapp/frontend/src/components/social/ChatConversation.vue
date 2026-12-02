@@ -80,21 +80,21 @@ function formatTime(value) {
 </template>
 
 <style scoped>
-.chat-card { display: flex; flex-direction: column; min-width: 0; min-height: 470px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,253,247,.96); }
+.chat-card { display: flex; flex-direction: column; min-width: 0; min-height: 470px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.chat-heading h3 { margin: 0; color: var(--chocolate); font-size: 1.05rem; overflow-wrap: anywhere; }
-.chat-heading p { margin: 3px 0 0; color: var(--chocolate-soft); font-size: .8rem; }
+.chat-heading h3 { margin: 0; color: var(--text); font-size: 1.05rem; overflow-wrap: anywhere; }
+.chat-heading p { margin: 3px 0 0; color: var(--text-soft); font-size: .8rem; }
 .chat-lock { font-size: 1.2rem; }
 .message-list { display: flex; flex: 1; flex-direction: column; gap: 9px; min-height: 280px; max-height: 430px; overflow-y: auto; padding: 14px 3px; }
-.chat-message { align-self: flex-start; max-width: min(85%, 520px); padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; background: #fff8e9; overflow-wrap: anywhere; }
-.chat-message.is-mine { align-self: flex-end; border-color: #d7b889; border-radius: 12px 12px 3px 12px; background: #f4e5c9; }
+.chat-message { align-self: flex-start; max-width: min(85%, 520px); padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; background: var(--surface-warm); overflow-wrap: anywhere; }
+.chat-message.is-mine { align-self: flex-end; border-color: var(--line-strong); border-radius: 12px 12px 3px 12px; background: var(--surface-soft); }
 .chat-message p { margin: 0; white-space: pre-wrap; }
-.chat-message time { display: block; margin-top: 4px; color: var(--chocolate-soft); font-size: .68rem; text-align: right; }
-.chat-hint, .chat-empty { margin: auto; color: var(--chocolate-soft); font-size: .9rem; text-align: center; }
+.chat-message time { display: block; margin-top: 4px; color: var(--text-soft); font-size: .68rem; text-align: right; }
+.chat-hint, .chat-empty { margin: auto; color: var(--text-soft); font-size: .9rem; text-align: center; }
 .chat-composer { display: flex; align-items: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
-.chat-composer textarea { flex: 1; min-width: 0; resize: vertical; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fffdf8; color: var(--chocolate); font: inherit; }
+.chat-composer textarea { flex: 1; min-width: 0; resize: vertical; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-solid); color: var(--text); font: inherit; }
 .chat-composer button { margin: 0; }
-.chat-footnote { margin: 7px 0 0; color: var(--chocolate-soft); font-size: .7rem; }
+.chat-footnote { margin: 7px 0 0; color: var(--text-soft); font-size: .7rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @media (max-width: 520px) { .chat-card { min-height: 400px; padding: 12px; } .chat-composer { flex-direction: column; align-items: stretch; } .chat-composer button { align-self: flex-end; } }
 </style>

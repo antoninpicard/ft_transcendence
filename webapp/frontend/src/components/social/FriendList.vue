@@ -30,17 +30,17 @@ defineEmits(["select", "remove"]);
 </template>
 
 <style scoped>
-.social-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf7; }
-.social-card h3 { margin: 0 0 10px; color: var(--chocolate); font-size: 1rem; }
-.social-count { display: inline-grid; min-width: 22px; height: 22px; place-items: center; margin-left: 5px; border-radius: 20px; background: var(--cream-deep); font-size: .75rem; }
+.social-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-solid); }
+.social-card h3 { margin: 0 0 10px; color: var(--text); font-size: 1rem; }
+.social-count { display: inline-grid; min-width: 22px; height: 22px; place-items: center; margin-left: 5px; border-radius: 20px; background: var(--surface-highlight); font-size: .75rem; }
 .social-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .social-list li { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.friend-choice { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 7px; border: 1px solid transparent; background: transparent; box-shadow: none; color: var(--chocolate); text-align: left; }
-.friend-choice:hover, .friend-choice.is-active { border-color: var(--line); background: var(--cream); color: var(--chocolate); box-shadow: none; transform: none; }
-.friend-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: var(--cream-deep); color: var(--chocolate); }
+.friend-choice { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 7px; border: 1px solid transparent; background: transparent; box-shadow: none; color: var(--text); text-align: left; }
+.friend-choice:hover, .friend-choice.is-active { border-color: var(--line); background: var(--surface-soft); color: var(--text); box-shadow: none; transform: none; }
+.friend-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: var(--surface-highlight); color: var(--text); }
 .friend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.friend-online { margin-left: auto; color: #8b9b70; }
+.friend-online { margin-left: auto; color: var(--success-text); }
 .text-action { min-height: 30px; margin: 0; padding: 4px 7px; border: 0; background: transparent; box-shadow: none; color: var(--danger); font-size: .75rem; }
 .text-action:hover { background: transparent; box-shadow: none; color: var(--danger); transform: none; text-decoration: underline; }
-.social-muted { margin: 0; color: var(--chocolate-soft); font-size: .85rem; }
+.social-muted { margin: 0; color: var(--text-soft); font-size: .85rem; }
 </style>

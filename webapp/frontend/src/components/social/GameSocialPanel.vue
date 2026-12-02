@@ -314,21 +314,21 @@ onUnmounted(() =>
 </template>
 
 <style scoped>
-.game-social { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, #fffdf8, #f8ecd8); box-shadow: 0 10px 26px rgba(75,45,32,.07); }
-.social-heading h2 { margin: 0; color: var(--chocolate); font-size: clamp(1.2rem, 2vw, 1.55rem); }
-.social-kicker { margin: 0 0 3px; color: var(--caramel); font-size: .7rem; font-weight: 700; letter-spacing: .16em; }
-.social-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,253,247,.8); }
-.social-tab { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; margin: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; box-shadow: none; color: var(--chocolate-soft); font-size: .88rem; }
-.social-tab:hover { transform: none; background: var(--cream); box-shadow: none; color: var(--chocolate); }
-.social-tab.is-active { border-color: var(--line); background: #fffdf8; box-shadow: 0 2px 6px rgba(75,45,32,.08); color: var(--chocolate); }
-.social-tab-count { display: inline-grid; min-width: 19px; height: 19px; place-items: center; padding: 0 4px; border-radius: 20px; background: var(--caramel); color: white; font-size: .68rem; }
+.game-social { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, var(--gradient-from), var(--gradient-to)); box-shadow: 0 10px 26px rgb(var(--shadow-rgb) / .07); }
+.social-heading h2 { margin: 0; color: var(--text); font-size: clamp(1.2rem, 2vw, 1.55rem); }
+.social-kicker { margin: 0 0 3px; color: var(--accent-strong); font-size: .7rem; font-weight: 700; letter-spacing: .16em; }
+.social-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.social-tab { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; margin: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; box-shadow: none; color: var(--text-soft); font-size: .88rem; }
+.social-tab:hover { transform: none; background: var(--surface-soft); box-shadow: none; color: var(--text); }
+.social-tab.is-active { border-color: var(--line); background: var(--surface-solid); box-shadow: 0 2px 6px rgb(var(--shadow-rgb) / .08); color: var(--text); }
+.social-tab-count { display: inline-grid; min-width: 19px; height: 19px; place-items: center; padding: 0 4px; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: .68rem; }
 .social-options-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
 .social-options-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.social-options-heading h3 { margin: 0; color: var(--chocolate); font-size: 1rem; }
-.social-options-heading p { margin: 2px 0 0; color: var(--chocolate-soft); font-size: .76rem; }
+.social-options-heading h3 { margin: 0; color: var(--text); font-size: 1rem; }
+.social-options-heading p { margin: 2px 0 0; color: var(--text-soft); font-size: .76rem; }
 .social-refresh { flex: 0 0 auto; min-height: 32px; margin: 0; padding: 5px 9px; font-size: .75rem; }
-.social-feedback { margin: 0; padding: 9px 12px; border-radius: 8px; background: var(--cream-deep); color: var(--chocolate-soft); font-size: .85rem; }
-.social-feedback.is-error { background: #f8e5e0; color: var(--danger); }
+.social-feedback { margin: 0; padding: 9px 12px; border-radius: 8px; background: var(--surface-highlight); color: var(--text-soft); font-size: .85rem; }
+.social-feedback.is-error { background: var(--surface-highlight); color: var(--danger); }
 @media (max-width: 520px)
 {
   .game-social { padding: 13px; }
