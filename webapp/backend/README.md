@@ -243,6 +243,8 @@ src/
 │   ├── reset.js           # guarded database reset
 │   └── migrations/*.sql   # schema, versioned, applied in filename order
 ├── realtime/badgeSocket.js # WebSocket (`/ws`) that reports badge results to the browser
+├── realtime/gameSocket.js # WebSocket (`/ws/game`) that pushes duel events (gameHub, duelNotifier)
+├── realtime/upgrades.js   # routes each WebSocket path to its server
 ├── routes/                # URLs, wired to schemas and controllers
 ├── schemas/               # zod schemas, shared with the frontend
 ├── controllers/           # request in, response out
@@ -384,9 +386,12 @@ The migrations in place today:
 | `004_add_api_keys_friends_messages.sql` | `api_keys`, `friendships` (one row per pair, `pending` or `accepted`), `messages` |
 | `005_index_friendships_messages_api_keys.sql` | indexes on the foreign keys and lookup columns of the three tables above |
 | `006_add_two_factor.sql` | `users.totp_secret` (base32; `NULL` until the first setup and after 2FA is turned off), `users.totp_enabled` (default `false`), `users.totp_last_step` (last accepted code, against replays) |
+| `007_create_ticket_plays.sql` | `ticket_plays` (one row per scratch ticket opened, with its points), indexed on `user_id` |
+| `008_server_side_tickets.sql` | `ticket_plays.sequence` (keys drawn by the server), `ticket_plays.revealed_at` (`NULL` while the ticket is in progress), `played_at` renamed `created_at`, and a unique partial index: one ticket in progress per player |
+| `009_add_user_theme.sql` | `users.theme` (`auto` by default): the color theme of the front chosen by the user |
 
 Every table that points at `users` does so with `ON DELETE CASCADE`: deleting an
-account removes its sessions, badge, API keys, friendships and messages.
+account removes its sessions, badge, API keys, friendships, messages and ticket plays.
 
 > **Never edit a migration that has already been applied.** It is recorded in
 > `schema_migrations` and will not run again, so your database and your
@@ -600,7 +605,7 @@ A user appears in two projections, and never with its password hash:
 | Projection | Fields | Returned by |
 |---|---|---|
 | public | `id`, `username`, `createdAt` | `GET /users`, `GET /users/:id`, every `user` inside friends and messages responses |
-| private | `id`, `username`, `email`, `createdAt`, `updatedAt` | the account owner only: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET /auth/session` (inside `user`), `PUT` / `PATCH /users/:id`, `POST /badge/login/confirm`, `POST /auth/2fa/verify` |
+| private | `id`, `username`, `email`, `theme`, `createdAt`, `updatedAt` | the account owner only: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET /auth/session` (inside `user`), `PUT` / `PATCH /users/:id`, `POST /badge/login/confirm`, `POST /auth/2fa/verify` |
 
 The 2FA columns (`totp_secret`, `totp_enabled`, `totp_last_step`) are in
 neither projection: the account owner reads the 2FA state with `GET /auth/2fa`.
@@ -716,6 +721,7 @@ A valid key is refused with `403` (`Cette action exige une session`) on:
 | `POST /keys`, `GET /keys`, `DELETE /keys/:id` | a stolen key must not create more keys |
 | `POST /badge/pairing`, `GET /badge`, `DELETE /badge` | a stolen key must not link an attacker's badge to the account |
 | `DELETE /users/:id` | deleting the account is irreversible |
+| `POST /game/tickets`, `POST /game/tickets/:id/reveal` | the game is played in the browser, not by scripts |
 | `GET /auth/2fa`, `POST /auth/2fa/setup`, `POST /auth/2fa/enable`, `POST /auth/2fa/disable` | a stolen key must not replace the 2FA secret or turn 2FA off |
 
 Routes that need a login answer `401` without credentials, before any `403`.
@@ -775,6 +781,7 @@ while an invalid body on `POST /friends/requests` without credentials gets
 | `GET /auth/me` | `200`, `401` |
 | `GET /friends` | `200`, `401` |
 | `GET /friends/requests` | `200`, `401` |
+| `GET /friends/search` | `200`, `400`, `401` |
 | `POST /friends/requests` | `201`, `200` (crossed request), `400`, `401`, `404`, `409` |
 | `POST /friends/requests/:userId/accept` | `200`, `400`, `401`, `404` |
 | `DELETE /friends/requests/:userId` | `204`, `400`, `401`, `404` |
@@ -782,6 +789,8 @@ while an invalid body on `POST /friends/requests` without credentials gets
 | `GET /messages` | `200`, `401` |
 | `GET /messages/:userId` | `200`, `400`, `401` |
 | `POST /messages/:userId` | `201`, `400`, `401`, `403` (not friends), `404`, `429` |
+| `GET /game/catalog` | `200`, `401` |
+| `GET /game/leaderboard` | `200`, `401` |
 
 Every route also answers `401` for an invalid key, `405` for a wrong method,
 and `429` once the key's limit is reached. Not listed, because they ignore the
@@ -900,7 +909,11 @@ password cannot be changed here.
 ### `PATCH /users/:id`
 
 Partial update — send only the fields you want to change, with the same rules
-as `PUT`. Same access rules and statuses as `PUT`; returns the updated private
+as `PUT`. `PATCH` also accepts `theme`, the color theme of the front: an id of 1 to 30
+lowercase letters and dashes, starting with a letter (`400` otherwise). The list of
+themes belongs to the front (`webapp/frontend/src/theme.js`), which shows its default
+theme for an id it does not know: adding a theme needs no API change. New accounts
+have `auto` (follow the system light/dark setting). `PUT` leaves the theme unchanged. Same access rules and statuses as `PUT`; returns the updated private
 user. An empty body `{}` changes nothing and returns the current private user.
 
 ### `DELETE /users/:id`
@@ -1234,6 +1247,8 @@ IETF draft 6 headers). Beyond the limit the answer is `429`
 | `POST /auth/2fa/disable` | 10 per minute | client IP |
 | every `/api` request carrying a valid API key | 60 per minute | API key |
 | `POST /messages/:userId` | 30 per minute | authenticated user |
+| `POST /game/tickets` | 30 per minute | authenticated user |
+| `POST /game/tickets/:id/reveal` | 30 per minute | authenticated user |
 
 The key counter counts every request made with the key, errors included, and
 ignores session and anonymous requests. The message counter is shared between
@@ -1315,6 +1330,7 @@ The typical flow, A asking B:
 |---|---|---|
 | `GET /friends` | `200` `{ "items": [{ "user", "since" }] }`, `since` = acceptance date, newest first | |
 | `GET /friends/requests` | `200` `{ "incoming": [{ "user", "createdAt" }], "outgoing": [{ "user", "createdAt" }] }`, newest first | |
+| `GET /friends/search?q=` | `200` `{ "items": [{ "user", "relation" }] }`: up to 10 users whose username contains `q` (any case), an exact match first, never myself. `relation` is `none`, `friends`, `request-sent` or `request-received` | `400` (`q` empty or over 32 characters) |
 | `POST /friends/requests` | `201` `{ "status": "pending", "user" }`; `200` `{ "status": "accepted", "user" }` if the other user had already asked me | `400` (invalid body, or myself), `404` (unknown user), `409` (already friends, or a request I sent is pending) |
 | `POST /friends/requests/:userId/accept` | `200` `{ "status": "accepted", "user" }` | `404` (no pending request received from this user) |
 | `DELETE /friends/requests/:userId` | `204`: declines the request received from `:userId` or cancels the one sent to them | `404` (no pending request with this user) |
@@ -1393,6 +1409,168 @@ How a chat screen uses it:
    been sent between the last poll and yours, and `after=<your id>` would skip
    it. The next poll returns your message again among the new ones; skip the
    ids already shown.
+
+### Scratch-ticket game
+
+**The server runs the game; the front only displays it.** The server draws each
+ticket's key sequence, fixes its points, checks the sequence typed by the player and pays
+the prize. A player's score is the sum of the points of the tickets they **revealed**, plus
+what their [duels](#1v1-duels) won or lost. Every route needs a login (`401` otherwise).
+
+| Route | Auth | Body | Responses |
+|---|---|---|---|
+| `GET /game/catalog` | session or key | — | `200` the tickets, `401` |
+| `GET /game/leaderboard` | session or key | — | `200` the leaderboard, `401` |
+| `POST /game/tickets` | session | `{ "ticket" }` | `201` the ticket in progress, `400`, `401`, `403`, `429` |
+| `POST /game/tickets/:id/reveal` | session | `{ "keys" }` | `200` the prize and the leaderboard, `400`, `401`, `403`, `404`, `409`, `429` |
+
+**`GET /game/catalog`** is the only definition of the tickets: the front renders it and
+the server pays from it (`src/schemas/game.schema.js`). `keys` is the alphabet of the
+sequences; `keys` of a ticket is the length of its sequence.
+
+```json
+{
+  "keys": ["A", "S", "D", "F", "J", "K", "L"],
+  "items": [{ "id": "royale", "name": "Royale", "level": "Chaperonné", "keys": 10, "points": 50 }]
+}
+```
+
+**`POST /game/tickets`** buys a ticket: `ticket` is a catalog `id` (`400` otherwise). The
+server draws its sequence with the crypto RNG and answers
+`{ "id", "ticket", "sequence": "ASDFJKLASD" }`. The points are not in the answer, and a
+`points` field sent by the client is dropped like any unknown field. A player holds **one
+ticket in progress**: buying another one replaces it (an upsert on a unique partial index,
+so two parallel purchases cannot leave two).
+
+**`POST /game/tickets/:id/reveal`** opens the ticket with the keys the player typed,
+`{ "keys": "ASDFJKLASD" }` (letters of the alphabet, case-insensitive). Answers:
+
+- `200` `{ "ticket", "points", "leaderboard" }`: the prize is paid;
+- `400` `Données invalides …`: `:id` is not a UUID, or `keys` holds other characters;
+- `400` `Séquence incorrecte`: the keys differ from the sequence; the ticket stays in
+  progress;
+- `400` `Grattage trop rapide`: less than 150 ms per key since the purchase; the ticket
+  stays in progress;
+- `404` `Ticket introuvable ou expiré`: unknown, someone else's, replaced by a newer
+  ticket, or bought more than 10 minutes ago;
+- `409` `Ce ticket est déjà ouvert`.
+
+Every condition is checked in the single `UPDATE` that marks the ticket revealed, with the
+database clock: two parallel reveals of one ticket pay once.
+
+The leaderboard (also returned by `GET /game/leaderboard`) holds `top`, the 5 best players
+by score, and `me`, the caller's own rank and score, so the front can show the caller even
+outside the top 5. `rank` is shared by equal scores (`1, 2, 2, 4`); a player who has not
+revealed a ticket yet is not ranked: `me` is then `{ "rank": null, "score": 0 }`. The front
+polls `GET /game/leaderboard` every 10 seconds to show the tickets of the other players.
+
+```json
+{
+  "ticket": "royale",
+  "points": 50,
+  "leaderboard": {
+    "top": [{ "rank": 1, "user": { "id": "3f2b…", "username": "lucas" }, "score": 75 }],
+    "me": { "rank": 1, "score": 75 }
+  }
+}
+```
+
+### 1v1 duels
+
+Two **friends** play one of two modes; **the winner takes the stake from the other player**,
+and a player can only stake points they have, so a score never goes below 0.
+
+- **`race`**: both open the same ticket, one sequence drawn on accept and served to both at
+  the same moment. The first correct reveal wins. The stake is the ticket's points (`10`,
+  `25` or `50`).
+- **`rush`**: both have **30 seconds** to open as many tickets as they can, any ticket of the
+  catalog, one at a time. The higher total wins; a tie moves no points. The challenger
+  chooses the stake (a whole number from `10` to `100000`; the front offers `50`, `100`,
+  `200`, `500` or another amount), the opponent agrees to it by accepting. **Rush tickets
+  only count inside the duel**, never on the leaderboard: only the stake moves. Typos are handled by the front (a wrong key restarts the
+sequence): the server only checks the full sequence, so they cost time, nothing else.
+
+| Route | Auth | Body | Responses |
+|---|---|---|---|
+| `GET /game/duels/current` | session | — | `200` `{ duel, invites, score }`, `401`, `403` |
+| `POST /game/duels` | session | `{ "mode": "race", "opponentId", "ticket" }` or `{ "mode": "rush", "opponentId", "stake" }` (no `mode`: `race`) | `201` the duel, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/accept` | session | — | `200` the duel, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/cancel` | session | — | `200` the duel, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/reveal` | session | `{ "keys" }` | race: `200` `{ duel, leaderboard }`, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/tickets` | session | `{ "ticket" }` | rush: `201` `{ id, ticket, sequence }`, `400`, `401`, `403`, `404`, `409`, `429` |
+| `POST /game/duels/:id/tickets/:ticketId/reveal` | session | `{ "keys" }` | rush: `200` `{ ticket, points, scores }`, `400`, `401`, `403`, `404`, `409`, `429` |
+
+Life of a duel (`status`):
+
+```
+pending ──accept──► active ──race: first correct reveal──► finished   (+stake / −stake)
+   │                  ├──rush: 30 s are over────────────► finished   (higher total wins; a tie: winnerId null, no points move)
+   │                  ├──player gone 10 s───────────────► forfeit    (the other one wins)
+   │                  └──race: nobody wins in 60 s──────► expired    (no points move)
+   ├──cancel (challenger) ► cancelled
+   ├──cancel (opponent)   ► declined
+   └──no answer in 60 s   ► expired
+```
+
+- **One open duel per player** (table `duel_seats`): the challenger is seated by the invite,
+  the opponent by the accept. `409 Vous avez déjà un duel en cours` otherwise, and
+  `409 Votre adversaire est déjà en duel` for an opponent who is playing.
+- **The stake is checked twice**: on invite for a clear error (`400`; `details` holds
+  `{ score, stake }` for the caller's own score, only `{ stake }` for the opponent's), and
+  for good on accept, once both players are seated. While seated, nothing else can take
+  their points, so the stake is still there when the duel is paid.
+- **Accept** draws the sequence and sets `startsAt` 3 seconds later (`serverNow` comes with
+  every duel, to sync the countdown). `sequence` is `null` until `startsAt`; from then on,
+  `GET /game/duels/current` and the game socket serve it.
+- **Reveal** is one conditional `UPDATE` like a ticket reveal: two parallel reveals give one
+  winner, paid once (primary key of `duel_results`). Errors: `400 Séquence incorrecte`,
+  `400 Grattage trop rapide` (150 ms per key since `startsAt`), `400 Le duel n'a pas
+  commencé`, `404` someone else's or expired duel, `409 Duel déjà terminé` (`details`
+  holds the `winnerId`).
+- **Rush tickets** work like solo tickets (`duel_tickets`): the server draws the sequence and
+  keeps the points secret until the reveal, one ticket in progress per player (buying
+  another replaces it, the old id then answers `404`), 150 ms per key minimum. Buying is
+  open from `startsAt` to `endsAt` (`400 Le duel n'a pas commencé` before, `409 Temps
+  écoulé` after); a reveal still counts if it reaches the server up to 1 second after
+  `endsAt`. The rush is then scored once: the reveal share-locks the duel row and the
+  scoring locks it for update, so every reveal in flight is counted. These two routes allow
+  120 calls per minute. Each mode refuses the other's routes (`400`).
+- Expired invites and races are closed, and rushes that are over are scored, by a sweep
+  every 2 seconds (`server.js`); a rush is normally scored by a timer right after its end.
+- `GET /game/catalog` also carries the rush settings:
+  `"duels": { "rushMs": 30000, "stakes": [50, 100, 200, 500], "minStake": 10, "maxStake": 100000 }`.
+
+```json
+{
+  "id": "9c1e…", "mode": "race", "ticket": "diamant-rouge", "stake": 25, "status": "active",
+  "challenger": { "id": "3f2b…", "username": "lucas" },
+  "opponent": { "id": "a71d…", "username": "emma" },
+  "winnerId": null, "createdAt": "…", "startsAt": "…", "finishedAt": null,
+  "sequence": "ASDFJKL", "durationMs": null, "endsAt": null, "scores": null, "serverNow": "…"
+}
+```
+
+A rush has `"ticket": null`, `"sequence": null`, `endsAt` (`startsAt` + 30 s) and
+`"scores": { "challenger": 60, "opponent": 25 }` (points of the revealed tickets).
+
+**WebSocket `/ws/game`**: opened by the browser with its session cookie (`401` without a
+valid session, or from an origin outside `CORS_ORIGIN`). It only pushes; every change goes
+through the routes above. Events, as JSON:
+
+| `type` | To | Payload |
+|---|---|---|
+| `duel:invite` | opponent | `duel` |
+| `duel:accepted` | both | `duel` (no sequence yet) |
+| `duel:start` | both | `duelId`, `sequence` (`null` for a rush), at `startsAt` |
+| `duel:score` | both | `duelId`, `scores`, after each rush ticket revealed |
+| `duel:progress` | the other player | `duelId`, `userId`, `count` |
+| `duel:finished` | both | `duel` (`finished` or `forfeit`, with `winnerId`, `null` for a draw) |
+| `duel:closed` | both | `duelId`, `status` (`declined`, `cancelled`, `expired`) |
+
+The only message a client sends is `{ "type": "progress", "count": 3 }` (keys typed so far,
+`0` after a typo), relayed to the opponent for display; at most 20 messages per second. A
+player with no socket open during a duel for 10 seconds forfeits; the server pings every
+15 seconds to notice dead connections.
 
 ---
 
@@ -1601,6 +1779,10 @@ from this file: use a browser, or a tool such as `websocat`.
   per IP and identifier). That leaves about 10 guesses per minute per address
   for someone who already knows the password, against 3 valid codes out of a
   million at any time.
+- **A script can still play the game.** The sequence has to be sent to the browser so
+  the player can type it: a logged-in script can read it, wait 150 ms per key and reveal
+  the ticket. The server only guarantees that every point comes from a real ticket, typed
+  back right and not faster than a person, within 30 tickets per minute.
 - **Messages are polled.** There is no push: a client asks for new messages
   every few seconds with `GET /messages/:userId?after=<id>`, so they appear
   with a short delay.

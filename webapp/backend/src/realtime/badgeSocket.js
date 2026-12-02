@@ -1,5 +1,6 @@
 import { WebSocketServer } from 'ws';
 import { ACTION_TTL_MS, PENDING_RESULT_TTL_MS } from '../services/badgeActions.js';
+import { routeUpgrade } from './upgrades.js';
 
 const HANDSHAKE_TIMEOUT_MS = 10_000;
 const MAX_LIFETIME_MS = ACTION_TTL_MS + PENDING_RESULT_TTL_MS;
@@ -21,7 +22,10 @@ export function attachBadgeSocket(
   badgeActions,
   { handshakeTimeoutMs = HANDSHAKE_TIMEOUT_MS, maxLifetimeMs = MAX_LIFETIME_MS } = {},
 ) {
-  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1024 });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 });
+  routeUpgrade(server, '/ws', (req, socket, head) => {
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+  });
 
   wss.on('connection', (socket) => {
     const handshakeTimer = setTimeout(() => socket.close(), handshakeTimeoutMs);

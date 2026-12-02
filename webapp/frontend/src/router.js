@@ -6,6 +6,7 @@ import SignupView from "./views/SignupView.vue";
 import HomeView from "./views/HomeView.vue";
 import SettingsView from "./views/SettingsView.vue";
 import GameView from "./views/GameView.vue";
+import DuelView from "./views/DuelView.vue";
 import PrivacyView from "./views/PrivacyView.vue";
 import TermsView from "./views/TermsView.vue";
 
@@ -17,12 +18,18 @@ const routes = [
 	{ path: "/home", component: HomeView, meta: { title: "titles.home", auth: true } },
 	{ path: "/settings", component: SettingsView, meta: { title: "titles.settings", auth: true } },
 	{ path: "/game", component: GameView, meta: { title: "titles.game", auth: true } },
+	{ path: "/duels", component: DuelView, meta: { title: "titles.duels", auth: true } },
 	{ path: "/privacy", component: PrivacyView, meta: { title: "titles.privacy" } },
 	{ path: "/terms", component: TermsView, meta: { title: "titles.terms" } },
 	{ path: "/:unknown(.*)", redirect: "/login" }
 ];
 
-const router = createRouter({ history: createWebHistory(), routes });
+// A link with a #hash (like /home#amis) scrolls to that part of the page
+const router = createRouter({
+	history: createWebHistory(),
+	routes,
+	scrollBehavior: (to) => (to.hash ? { el: to.hash } : false)
+});
 
 // Ask the server who owns the session cookie: the account, or null if nobody is logged in (always a 200, so no error in the console)
 async function fetchCurrentUser()

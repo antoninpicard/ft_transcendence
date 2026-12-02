@@ -15,7 +15,12 @@
 		"signup": "Sign up",
 		"privacy": "Privacy Policy",
 		"terms": "Terms of Service",
-		"documentTitle": "{page} — CLB Private Club"
+		"documentTitle": "{page} — CLB Private Club",
+		"duels": "Duels",
+		"toLightTheme": "Switch to the light theme",
+		"toDarkTheme": "Switch to the dark theme",
+		"lightTheme": "Light theme",
+		"darkTheme": "Dark theme"
 	},
 	"titles": {
 		"login": "Log in",
@@ -25,7 +30,8 @@
 		"settings": "Settings",
 		"game": "Games",
 		"privacy": "Privacy Policy",
-		"terms": "Terms of Service"
+		"terms": "Terms of Service",
+		"duels": "Duels"
 	},
 	"common": {
 		"loading": "Loading...",

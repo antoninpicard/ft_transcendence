@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { request, startBadgeAction, errorMessage } from "../api.js";
 import TwoFactorSettings from "../components/TwoFactorSettings.vue";
+import ThemeSettings from "../components/ThemeSettings.vue";
 
 const { t } = useI18n();
 const linked = ref(null);
@@ -77,6 +78,8 @@ onUnmounted(() => pairingSocket?.close());
 <template>
 	<section class="content-panel">
 		<h1>{{ t("settings.title") }}</h1>
+		<ThemeSettings />
+
 		<h2>{{ t("settings.badgeTitle") }}</h2>
 		<p class="form-message" role="status" aria-live="polite">{{ badgeStatus }}</p>
 		<div class="actions">
