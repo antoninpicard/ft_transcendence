@@ -1,7 +1,10 @@
 <script setup>
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { errorMessage } from "../api.js";
 import { THEMES, themeChoice, chooseTheme } from "../theme.js";
 
+const { t } = useI18n();
 const status = ref("");
 const failed = ref(false);
 
@@ -12,14 +15,14 @@ async function select(id)
 		return;
 	const response = await chooseTheme(id);
 	failed.value = !response.ok;
-	status.value = response.ok ? "Thème enregistré." : (response.error || "Le thème n'a pas pu être enregistré.");
+	status.value = response.ok ? t("theme.saved") : errorMessage(response, "theme");
 }
 </script>
 
 <template>
-	<h2>Apparence</h2>
+	<h2>{{ t("theme.title") }}</h2>
 	<fieldset class="theme-picker">
-		<legend>Choisis le thème du site</legend>
+		<legend>{{ t("theme.legend") }}</legend>
 		<label v-for="theme in THEMES" :key="theme.id" class="theme-option" :class="{ 'is-selected': themeChoice === theme.id }">
 			<input type="radio" name="theme" :value="theme.id" :checked="themeChoice === theme.id" @change="select(theme.id)">
 			<!-- The preview is drawn with the theme's own tokens: data-theme works on any element -->
@@ -31,8 +34,8 @@ async function select(id)
 				<span v-else class="preview-half" :data-theme="theme.id"><span class="preview-card"><span class="preview-line"></span><span class="preview-button"></span></span></span>
 			</span>
 			<span class="theme-text">
-				<strong>{{ theme.name }}</strong>
-				<small>{{ theme.description }}</small>
+				<strong>{{ t("theme.names." + theme.id + ".name") }}</strong>
+				<small>{{ t("theme.names." + theme.id + ".description") }}</small>
 			</span>
 		</label>
 	</fieldset>

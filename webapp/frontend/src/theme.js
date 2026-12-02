@@ -4,12 +4,13 @@ import { request } from "./api.js";
 
 // The color themes. Their colors are in themes.css (one [data-theme="<id>"] block each);
 // "pair" is the theme of the other brightness, used by the light/dark switch of the header.
+// Their names and descriptions are in the translation files (theme.names.<id>).
 export const THEMES = [
-	{ id: "auto", name: "Automatique", description: "Biscuit ou Chocolat noir, selon le réglage clair/sombre de ton appareil" },
-	{ id: "biscuit", name: "Biscuit", description: "Clair : crème, caramel et chocolat", dark: false, pair: "chocolat" },
-	{ id: "chocolat", name: "Chocolat noir", description: "Sombre : chocolat noir et caramel", dark: true, pair: "biscuit" },
-	{ id: "menthe", name: "Menthe", description: "Clair : vert menthe frais", dark: false, pair: "casino" },
-	{ id: "casino", name: "Casino", description: "Sombre : tapis vert et or", dark: true, pair: "menthe" }
+	{ id: "auto" },
+	{ id: "biscuit", dark: false, pair: "chocolat" },
+	{ id: "chocolat", dark: true, pair: "biscuit" },
+	{ id: "menthe", dark: false, pair: "casino" },
+	{ id: "casino", dark: true, pair: "menthe" }
 ];
 
 const DEFAULT_LIGHT = "biscuit";
