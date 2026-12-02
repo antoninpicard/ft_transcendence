@@ -44,6 +44,7 @@ watchEffect(() =>
 						<RouterLink to="/home">{{ t("app.home") }}</RouterLink>
 						<RouterLink to="/game">{{ t("app.game") }}</RouterLink>
 						<RouterLink to="/duels">{{ t("app.duels") }}</RouterLink>
+						<RouterLink :to="'/profile/' + currentUser.id">{{ t("app.profile") }}</RouterLink>
 						<RouterLink to="/settings">{{ t("app.settings") }}</RouterLink>
 						<button type="button" class="secondary-button" @click="logout">{{ t("app.logout") }}</button>
 					</template>
