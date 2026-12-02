@@ -3,30 +3,30 @@
     <div class="duel-shell">
       <header class="duel-hero">
         <div>
-          <p class="duel-eyebrow">1 contre 1</p>
-          <h1>Duels</h1>
-          <p class="duel-tagline">Défie un ami : le gagnant prend la mise du perdant.</p>
+          <p class="duel-eyebrow">{{ t("duel.eyebrow") }}</p>
+          <h1>{{ t("duel.title") }}</h1>
+          <p class="duel-tagline">{{ t("duel.tagline") }}</p>
         </div>
-        <div class="duel-balance" aria-label="Ton solde">
-          <span>Ton solde</span>
+        <div class="duel-balance" :aria-label="t('duel.balance')">
+          <span>{{ t("duel.balance") }}</span>
           <strong>{{ duel.score.value }}</strong>
-          <small>points</small>
+          <small>{{ t("duel.points") }}</small>
         </div>
       </header>
 
       <p v-if="duel.notice.value" class="duel-notice" role="alert">{{ duel.notice.value }}</p>
 
-      <section v-if="duel.invites.value.length" class="duel-invites" aria-label="Invitations reçues">
+      <section v-if="duel.invites.value.length" class="duel-invites" :aria-label="t('duel.invitesLabel')">
         <article v-for="invite in duel.invites.value" :key="invite.id" class="duel-card invite-card">
           <span class="avatar" aria-hidden="true">{{ initial(invite.challenger.username) }}</span>
           <div class="invite-text">
-            <strong>{{ invite.challenger.username }} te défie</strong>
+            <strong>{{ t("duel.challengesYou", { name: invite.challenger.username }) }}</strong>
             <span>{{ modeLabel(invite) }}</span>
           </div>
-          <span class="stake-chip">{{ invite.stake }} pts</span>
+          <span class="stake-chip">{{ t("duel.stakePts", { stake: invite.stake }) }}</span>
           <div class="invite-actions">
-            <button type="button" :disabled="duel.busy.value || duel.score.value < invite.stake" @click="duel.accept(invite.id)">Accepter</button>
-            <button type="button" class="ghost-button" @click="duel.cancel(invite.id)">Refuser</button>
+            <button type="button" :disabled="duel.busy.value || duel.score.value < invite.stake" @click="duel.accept(invite.id)">{{ t("duel.accept") }}</button>
+            <button type="button" class="ghost-button" @click="duel.cancel(invite.id)">{{ t("duel.decline") }}</button>
           </div>
         </article>
       </section>
@@ -34,29 +34,29 @@
       <section v-if="duel.state.value === 'waiting'" class="duel-card waiting-card" role="status">
         <span class="pulse" aria-hidden="true"></span>
         <div class="invite-text">
-          <strong>En attente de {{ duel.opponent.value?.username }}…</strong>
-          <span>{{ modeLabel(duel.duel.value) }} · l'invitation expire après une minute</span>
+          <strong>{{ t("duel.waitingFor", { name: duel.opponent.value?.username }) }}</strong>
+          <span>{{ t("duel.inviteExpires", { mode: modeLabel(duel.duel.value) }) }}</span>
         </div>
-        <span class="stake-chip">{{ duel.duel.value.stake }} pts</span>
-        <button type="button" class="ghost-button" @click="duel.cancel(duel.duel.value.id)">Annuler</button>
+        <span class="stake-chip">{{ t("duel.stakePts", { stake: duel.duel.value.stake }) }}</span>
+        <button type="button" class="ghost-button" @click="duel.cancel(duel.duel.value.id)">{{ t("duel.cancel") }}</button>
       </section>
 
       <section v-if="inDuel" class="duel-card duel-arena scratch-page">
             <template v-if="duel.mode.value === 'rush'">
-              <h2 class="game-title">Rush contre {{ duel.opponent.value?.username }}</h2>
-              <p class="duel-stake">mise {{ duel.duel.value.stake }} pts · {{ rushSeconds }} s pour ouvrir un maximum de tickets · le plus gros total gagne</p>
+              <h2 class="game-title">{{ t("duel.rushTitle", { name: duel.opponent.value?.username }) }}</h2>
+              <p class="duel-stake">{{ t("duel.rushStake", { stake: duel.duel.value.stake, seconds: rushSeconds }) }}</p>
               <div class="rush-board" aria-live="polite">
-                <div class="rush-score"><span>Vous</span><strong>{{ duel.myPoints.value }}</strong></div>
+                <div class="rush-score"><span>{{ t("duel.you") }}</span><strong>{{ duel.myPoints.value }}</strong></div>
                 <div class="rush-timer" :class="{ 'is-urgent': rushUrgent }">
-                  <template v-if="duel.state.value === 'countdown'">{{ duel.countdown.value || 'Go !' }}</template>
-                  <template v-else-if="duel.state.value === 'rushing'">{{ (duel.rushRemainingMs.value / 1000).toFixed(1) }} s</template>
-                  <template v-else>Fin</template>
+                  <template v-if="duel.state.value === 'countdown'">{{ duel.countdown.value || t('duel.go') }}</template>
+                  <template v-else-if="duel.state.value === 'rushing'">{{ t('duel.seconds', { seconds: (duel.rushRemainingMs.value / 1000).toFixed(1) }) }}</template>
+                  <template v-else>{{ t('duel.end') }}</template>
                 </div>
                 <div class="rush-score"><span>{{ duel.opponent.value?.username }}</span><strong>{{ duel.opponentPoints.value }}</strong></div>
               </div>
 
               <template v-if="duel.state.value === 'rushing'">
-                <div class="rush-picker" role="radiogroup" aria-label="Ticket à gratter">
+                <div class="rush-picker" role="radiogroup" :aria-label="t('duel.ticketPicker')">
                   <button
                     v-for="(ticket, index) in catalog"
                     :key="ticket.id"
@@ -65,13 +65,13 @@
                     :aria-checked="duel.rushTicket.value === ticket.id"
                     :class="{ 'is-selected': duel.rushTicket.value === ticket.id }"
                     @click="duel.chooseRushTicket(ticket.id)"
-                  ><kbd>{{ index + 1 }}</kbd> {{ ticket.name }} <small>{{ ticket.points }} pts · {{ ticket.keys }} touches</small></button>
+                  ><kbd>{{ index + 1 }}</kbd> {{ ticketName(ticket) }} <small>{{ t("duel.ticketOption", { points: ticket.points, keys: ticket.keys }) }}</small></button>
                 </div>
                 <div class="scratch-stage">
                   <ScratchCard
                     v-if="rushCard"
                     :image="imageOf(rushCard)"
-                    :name="rushCard.name"
+                    :name="ticketName(rushCard)"
                     :progress="duel.progress.value"
                   />
                 </div>
@@ -79,29 +79,29 @@
 
               <div class="qte-panel" aria-live="polite">
                 <template v-if="duel.state.value === 'rushing'">
-                  <p v-if="duel.rushOver.value" class="qte-instruction">Temps écoulé ! Calcul du résultat…</p>
+                  <p v-if="duel.rushOver.value" class="qte-instruction">{{ t("duel.timeUp") }}</p>
                   <template v-else-if="duel.rushPlay.value">
                     <QteKeys :sequence="duel.sequence.value" :step="duel.step.value" />
                     <p class="qte-feedback" :class="{ 'has-error': duel.mistake.value }">{{ duelFeedback }}</p>
                   </template>
-                  <p v-else class="qte-instruction">Ticket suivant…</p>
+                  <p v-else class="qte-instruction">{{ t("duel.nextTicket") }}</p>
                 </template>
                 <template v-else-if="duel.state.value === 'result'">
                   <p class="duel-result" :class="resultClass">{{ resultText }}</p>
-                  <button type="button" class="duel-cta" @click="duel.dismiss()">Nouveau duel</button>
+                  <button type="button" class="duel-cta" @click="duel.dismiss()">{{ t("duel.newDuel") }}</button>
                 </template>
               </div>
             </template>
 
             <template v-else-if="duelTicket">
-              <h2 class="game-title">Duel contre {{ duel.opponent.value?.username }}</h2>
-              <p class="duel-stake">{{ duelTicket.name }} · mise {{ duel.duel.value.stake }} pts · le premier qui ouvre son ticket gagne</p>
+              <h2 class="game-title">{{ t("duel.raceTitle", { name: duel.opponent.value?.username }) }}</h2>
+              <p class="duel-stake">{{ t("duel.raceStake", { ticket: ticketName(duelTicket), stake: duel.duel.value.stake }) }}</p>
               <div class="scratch-stage duel-stage">
                 <div class="duel-side">
-                  <span class="duel-name">Vous</span>
+                  <span class="duel-name">{{ t("duel.you") }}</span>
                   <ScratchCard
                     :image="imageOf(duelTicket)"
-                    :name="duelTicket.name"
+                    :name="ticketName(duelTicket)"
                     :progress="duel.progress.value"
                     :revealed="duel.state.value === 'result'"
                     :prize="duel.result.value ? signed(duel.result.value.delta) : ''"
@@ -112,32 +112,32 @@
                   <ScratchCard
                     small
                     :image="imageOf(duelTicket)"
-                    :name="duelTicket.name"
+                    :name="ticketName(duelTicket)"
                     :progress="duel.opponentProgress.value"
                     :revealed="duel.state.value === 'result'"
                     :prize="duel.result.value ? signed(-duel.result.value.delta) : ''"
                   />
-                  <div class="duel-meter" role="progressbar" :aria-valuenow="duel.opponentProgress.value" aria-valuemin="0" aria-valuemax="100" :aria-label="'Progression de ' + duel.opponent.value?.username">
+                  <div class="duel-meter" role="progressbar" :aria-valuenow="duel.opponentProgress.value" aria-valuemin="0" aria-valuemax="100" :aria-label="t('duel.opponentProgress', { name: duel.opponent.value?.username })">
                     <span :style="{ width: duel.opponentProgress.value + '%' }"></span>
                   </div>
                 </div>
               </div>
 
               <div class="qte-panel" aria-live="polite">
-                <p v-if="duel.state.value === 'countdown'" class="duel-countdown">{{ duel.countdown.value || 'Go !' }}</p>
+                <p v-if="duel.state.value === 'countdown'" class="duel-countdown">{{ duel.countdown.value || t('duel.go') }}</p>
                 <template v-else-if="duel.state.value === 'playing'">
-                  <p class="qte-instruction">Qte2Fou</p>
+                  <p class="qte-instruction">{{ t("game.qteTitle") }}</p>
                   <QteKeys :sequence="duel.sequence.value" :step="duel.step.value" />
                   <p class="qte-feedback" :class="{ 'has-error': duel.mistake.value }">{{ duelFeedback }}</p>
                 </template>
-                <p v-else-if="duel.state.value === 'revealing'" class="qte-instruction">Ouverture du ticket…</p>
+                <p v-else-if="duel.state.value === 'revealing'" class="qte-instruction">{{ t("duel.opening") }}</p>
                 <template v-else-if="duel.state.value === 'result'">
                   <p class="duel-result" :class="resultClass">{{ resultText }}</p>
-                  <button type="button" class="duel-cta" @click="duel.dismiss()">Nouveau duel</button>
+                  <button type="button" class="duel-cta" @click="duel.dismiss()">{{ t("duel.newDuel") }}</button>
                 </template>
                 <template v-else-if="duel.state.value === 'error'">
                   <p class="game-error" role="alert">{{ duel.error.value }}</p>
-                  <button type="button" @click="duel.retry()">Réessayer</button>
+                  <button type="button" @click="duel.retry()">{{ t("duel.retry") }}</button>
                 </template>
               </div>
             </template>
@@ -145,8 +145,8 @@
 
       <form v-else-if="!duel.busy.value" class="duel-card duel-builder" @submit.prevent="sendChallenge">
         <div class="builder-step">
-          <h2><span class="step-number">1</span> Choisis le mode</h2>
-          <div class="option-grid two" role="radiogroup" aria-label="Mode">
+          <h2><span class="step-number">1</span> {{ t("duel.step1") }}</h2>
+          <div class="option-grid two" role="radiogroup" :aria-label="t('duel.modeLabel')">
             <button
               v-for="option in modeOptions"
               :key="option.id"
@@ -165,11 +165,11 @@
         </div>
 
         <div class="builder-step">
-          <h2><span class="step-number">2</span> Choisis ton adversaire</h2>
+          <h2><span class="step-number">2</span> {{ t("duel.step2") }}</h2>
           <p v-if="!friends.length" class="builder-empty">
-            Tu n'as pas encore d'amis à défier. <RouterLink to="/home#amis">Trouver un joueur</RouterLink>
+            {{ t("duel.noFriends") }} <RouterLink to="/home#amis">{{ t("duel.findPlayer") }}</RouterLink>
           </p>
-          <div v-else class="chip-row" role="radiogroup" aria-label="Adversaire">
+          <div v-else class="chip-row" role="radiogroup" :aria-label="t('duel.opponentLabel')">
             <button
               v-for="friend in friends"
               :key="friend.user.id"
@@ -188,8 +188,8 @@
 
         <div class="builder-step">
           <template v-if="challengeMode === 'race'">
-            <h2><span class="step-number">3</span> Choisis le ticket</h2>
-            <div class="option-grid three" role="radiogroup" aria-label="Ticket">
+            <h2><span class="step-number">3</span> {{ t("duel.step3Ticket") }}</h2>
+            <div class="option-grid three" role="radiogroup" :aria-label="t('duel.ticketLabel')">
               <button
                 v-for="ticket in catalog"
                 :key="ticket.id"
@@ -202,14 +202,14 @@
                 @click="challengeTicket = ticket.id"
               >
                 <img :src="imageOf(ticket)" alt="">
-                <strong>{{ ticket.name }}</strong>
-                <span>Mise {{ ticket.points }} pts · {{ ticket.keys }} touches</span>
+                <strong>{{ ticketName(ticket) }}</strong>
+                <span>{{ t("duel.ticketStake", { points: ticket.points, keys: ticket.keys }) }}</span>
               </button>
             </div>
           </template>
           <template v-else>
-            <h2><span class="step-number">3</span> Choisis la mise</h2>
-            <div class="chip-row" role="radiogroup" aria-label="Mise">
+            <h2><span class="step-number">3</span> {{ t("duel.step3Stake") }}</h2>
+            <div class="chip-row" role="radiogroup" :aria-label="t('duel.stakeLabel')">
               <button
                 v-for="stake in rushConfig.stakes"
                 :key="stake"
@@ -220,7 +220,7 @@
                 :aria-checked="challengeStakeChoice === stake"
                 :disabled="stake > duel.score.value"
                 @click="challengeStakeChoice = stake"
-              >{{ stake }} pts</button>
+              >{{ t("duel.stakePts", { stake }) }}</button>
               <button
                 type="button"
                 role="radio"
@@ -229,10 +229,10 @@
                 :aria-checked="challengeStakeChoice === 'other'"
                 :disabled="sliderMax < rushConfig.minStake"
                 @click="chooseOtherStake"
-              >Autre</button>
+              >{{ t("duel.other") }}</button>
             </div>
             <div v-if="challengeStakeChoice === 'other'" class="stake-slider">
-              <label for="stake-range">Montant de la mise</label>
+              <label for="stake-range">{{ t("duel.stakeAmount") }}</label>
               <output for="stake-range" class="stake-value">{{ challengeStakeOther }} <small>pts</small></output>
               <input
                 id="stake-range"
@@ -242,11 +242,11 @@
                 :max="sliderMax"
                 step="1"
                 :style="{ '--fill': sliderFill + '%' }"
-                :aria-valuetext="challengeStakeOther + ' points'"
+                :aria-valuetext="t('duel.stakePoints', { stake: challengeStakeOther })"
               >
               <div class="stake-bounds" aria-hidden="true">
                 <span>{{ rushConfig.minStake }}</span>
-                <span>{{ sliderMax }} · tout ton solde</span>
+                <span>{{ t("duel.wholeBalance", { max: sliderMax }) }}</span>
               </div>
             </div>
           </template>
@@ -254,12 +254,12 @@
 
         <footer class="builder-footer">
           <p :class="{ 'is-blocked': !canChallenge }">{{ challengeSummary }}</p>
-          <button type="submit" class="duel-cta" :disabled="!canChallenge">Lancer le défi</button>
+          <button type="submit" class="duel-cta" :disabled="!canChallenge">{{ t("duel.submit") }}</button>
         </footer>
-        <p class="builder-note">Reste sur cette page pendant un duel : la quitter plus de 10 secondes compte comme un abandon.</p>
+        <p class="builder-note">{{ t("duel.leaveWarning") }}</p>
       </form>
 
-      <p class="sample-note">Points fictifs — aucun paiement n'est activé.</p>
+      <p class="sample-note">{{ t("game.sampleNote") }}</p>
     </div>
   </div>
 </template>
@@ -269,13 +269,15 @@
 // machine lives in useDuel; the server runs the duel (routes /api/game/duels, socket /ws/game).
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import '../game.css';
 import { request } from '../api.js';
 import { useDuel } from '../game/useDuel.js';
-import { imageOf } from '../game/tickets.js';
+import { imageOf, ticketName } from '../game/tickets.js';
 import ScratchCard from '../components/ScratchCard.vue';
 import QteKeys from '../components/QteKeys.vue';
 
+const { t } = useI18n();
 const catalog = ref([]);
 const duel = useDuel();
 
@@ -283,7 +285,6 @@ const duel = useDuel();
 const DUEL_SCREENS = ['countdown', 'playing', 'revealing', 'rushing', 'result', 'error'];
 const inDuel = computed(() => DUEL_SCREENS.includes(duel.state.value));
 const findTicket = (id) => catalog.value.find((ticket) => ticket.id === id);
-const ticketName = (id) => findTicket(id)?.name ?? id;
 const duelTicket = computed(() => duel.duel.value && findTicket(duel.duel.value.ticket));
 const signed = (delta) => (delta > 0 ? '+' + delta : delta < 0 ? '−' + Math.abs(delta) : '0');
 
@@ -292,17 +293,19 @@ const rushConfig = ref({ rushMs: 30_000, stakes: [50, 100, 200, 500], minStake: 
 const rushSeconds = computed(() => Math.round(rushConfig.value.rushMs / 1000));
 const rushUrgent = computed(() => duel.state.value === 'rushing' && duel.rushRemainingMs.value < 5000);
 const rushCard = computed(() => findTicket(duel.rushPlay.value?.ticket ?? duel.rushTicket.value));
-const modeLabel = (view) => (view.mode === 'rush' ? 'Rush ' + rushSeconds.value + ' s' : 'Course · ' + ticketName(view.ticket));
+const modeLabel = (view) => (view.mode === 'rush'
+  ? t('duel.modes.rush', { seconds: rushSeconds.value })
+  : t('duel.modes.raceWith', { ticket: ticketName(findTicket(view.ticket) ?? { name: view.ticket }) }));
 const initial = (name) => (name ?? '?').charAt(0).toUpperCase();
 
 const modeOptions = computed(() => [
-  { id: 'race', icon: '⚡', title: 'Course', text: 'Le même ticket pour vous deux : le premier qui l’ouvre gagne.' },
-  { id: 'rush', icon: '⏱', title: 'Rush ' + rushSeconds.value + ' s', text: 'Un maximum de tickets avant la fin du temps : le plus gros total gagne.' },
+  { id: 'race', icon: '⚡', title: t('duel.modes.race'), text: t('duel.modes.raceText') },
+  { id: 'rush', icon: '⏱', title: t('duel.modes.rush', { seconds: rushSeconds.value }), text: t('duel.modes.rushText') },
 ]);
 
 const duelFeedback = computed(() => {
-  if (duel.mistake.value) return 'Raté ! Recommence la séquence.';
-  return duel.step.value + ' / ' + duel.sequence.value.length + ' touches';
+  if (duel.mistake.value) return t('game.qteMissed');
+  return t('game.qteProgress', { done: duel.step.value, total: duel.sequence.value.length });
 });
 
 const resultClass = computed(() => {
@@ -312,15 +315,15 @@ const resultClass = computed(() => {
 
 const resultText = computed(() => {
   const { mode, won, draw, delta, forfeit, durationMs, opponent, myPoints, opponentPoints } = duel.result.value;
-  const name = opponent?.username ?? 'votre adversaire';
+  const name = opponent?.username ?? t('duel.yourOpponent');
+  const values = { name, mine: myPoints, theirs: opponentPoints, delta: signed(delta) };
   if (mode === 'rush' && !forfeit) {
-    const totals = myPoints + ' à ' + opponentPoints;
-    if (draw) return 'Égalité ' + totals + ' : aucun point ne bouge.';
-    return (won ? 'Victoire ' + totals + ' ! ' : 'Défaite ' + totals + ' : ') + signed(delta) + ' pts';
+    if (draw) return t('duel.result.draw', values);
+    return t(won ? 'duel.result.rushWon' : 'duel.result.rushLost', values);
   }
-  const time = durationMs != null && !forfeit ? ' en ' + (durationMs / 1000).toFixed(2) + ' s' : '';
-  if (won) return (forfeit ? 'Victoire par abandon de ' + name : 'Victoire' + time) + ' ! ' + signed(delta) + ' pts';
-  return (forfeit ? 'Défaite par abandon' : name + ' a été plus rapide' + time) + ' : ' + signed(delta) + ' pts';
+  if (forfeit) return t(won ? 'duel.result.wonForfeit' : 'duel.result.lostForfeit', values);
+  if (durationMs == null) return t(won ? 'duel.result.won' : 'duel.result.lost', values);
+  return t(won ? 'duel.result.wonIn' : 'duel.result.lostIn', { ...values, time: (durationMs / 1000).toFixed(2) });
 });
 
 const friends = ref([]);
@@ -361,19 +364,19 @@ const canChallenge = computed(() => {
 // One line under the form: what will be sent, or what is missing
 const challengeSummary = computed(() => {
   const friend = friends.value.find((item) => item.user.id === challengeFriend.value)?.user.username;
-  if (!friends.value.length) return 'Ajoute un ami pour lancer un duel.';
-  if (!friend) return 'Choisis un adversaire.';
+  if (!friends.value.length) return t('duel.summary.addFriend');
+  if (!friend) return t('duel.summary.chooseOpponent');
   if (challengeMode.value === 'race') {
     const ticket = findTicket(challengeTicket.value);
-    if (!ticket) return 'Choisis un ticket.';
-    if (ticket.points > duel.score.value) return 'Solde insuffisant pour ce ticket.';
-    return 'Course contre ' + friend + ' sur ' + ticket.name + ' · mise ' + ticket.points + ' pts';
+    if (!ticket) return t('duel.summary.chooseTicket');
+    if (ticket.points > duel.score.value) return t('duel.summary.ticketTooHigh');
+    return t('duel.summary.race', { name: friend, ticket: ticketName(ticket), stake: ticket.points });
   }
   const stake = challengeStake.value;
   const { minStake, maxStake } = rushConfig.value;
-  if (!Number.isInteger(stake) || stake < minStake || stake > maxStake) return 'La mise doit être un nombre entier entre ' + minStake + ' et ' + maxStake + '.';
-  if (stake > duel.score.value) return 'Solde insuffisant pour cette mise.';
-  return 'Rush contre ' + friend + ' · mise ' + stake + ' pts';
+  if (!Number.isInteger(stake) || stake < minStake || stake > maxStake) return t('duel.summary.stakeRange', { min: minStake, max: maxStake });
+  if (stake > duel.score.value) return t('duel.summary.stakeTooHigh');
+  return t('duel.summary.rush', { name: friend, stake });
 });
 
 // "Défier" in the friends panel opens this page with ?adversaire=<id>
