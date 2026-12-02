@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { request } from "../api.js";
+import { request, errorMessage } from "../api.js";
 
 // Scoreboard of the game: loaded from the API, replaced by the board returned with each
 // revealed ticket, and polled so that the tickets of the other players show up too
@@ -15,7 +15,7 @@ export function useLeaderboard(pollMs = 10_000)
 		if (response.ok)
 			set(response.data);
 		else
-			error.value = response.error || "Classement indisponible.";
+			error.value = errorMessage(response, "game");
 	}
 
 	function set(data)

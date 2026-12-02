@@ -20,7 +20,8 @@
 		"toLightTheme": "Switch to the light theme",
 		"toDarkTheme": "Switch to the dark theme",
 		"lightTheme": "Light theme",
-		"darkTheme": "Dark theme"
+		"darkTheme": "Dark theme",
+		"profile": "Profile"
 	},
 	"titles": {
 		"login": "Log in",
@@ -31,7 +32,8 @@
 		"game": "Games",
 		"privacy": "Privacy Policy",
 		"terms": "Terms of Service",
-		"duels": "Duels"
+		"duels": "Duels",
+		"profile": "Profile"
 	},
 	"common": {
 		"loading": "Loading...",
@@ -144,6 +146,7 @@
 		"leaderboard": "🏆 Leaderboard",
 		"leaderboardKicker": "The luckiest members of the club",
 		"you": "you",
+		"youName": "{name} (you)",
 		"points": "{score} pts",
 		"ticketAlt": "{name} scratch card",
 		"coverAlt": "Scratch-off cover of the {name} card",
@@ -153,25 +156,28 @@
 		"qteProgress": "{done} / {total} keys",
 		"picker": "🎟 Choose a game",
 		"previewAlt": "{name} preview",
-		"sampleNote": "Visual mockup only — fictional tickets, scores and prizes. No game or payment is active.",
-		"groups": {
+		"sampleNote": "Fictional points: no payment is active.",
+		"preparing": "Preparing the card…",
+		"opening": "Opening the card…",
+		"replay": "Play again",
+		"enterKey": "Enter",
+		"retry": "Try again",
+		"loadingTickets": "Loading the cards…",
+		"keysCount": "{count} keys",
+		"toWin": "{points} points to win",
+		"levels": {
 			"beginner": "Beginner",
 			"classic": "Classic",
-			"chaperoned": "Chaperoned"
+			"chaperoned": "Chaperoned",
+			"expert": "Expert",
+			"legendary": "Legendary"
 		},
 		"tickets": {
-			"shootingStar": {
-				"name": "Shooting Star",
-				"message": "Well done! You win 10 fictional points."
-			},
-			"redDiamond": {
-				"name": "Red Diamond",
-				"message": "Magnificent! You win 25 fictional points."
-			},
-			"royale": {
-				"name": "Royale",
-				"message": "Royal! You win 50 fictional points."
-			}
+			"shootingStar": "Shooting Star",
+			"redDiamond": "Red Diamond",
+			"royale": "Royale",
+			"solarEclipse": "Solar Eclipse",
+			"astralLegend": "Astral Legend"
 		}
 	},
 	"privacy": {
@@ -207,6 +213,10 @@
 			"sessions": {
 				"label": "Sessions",
 				"text": "the login and expiry date of each open session."
+			},
+			"game": {
+				"label": "Game and duels",
+				"text": "the cards you open, your points, your duels (opponent, stake, result) and the theme you chose. Your username and score are visible to other members in the leaderboard."
 			}
 		},
 		"whyTitle": "Why",
@@ -226,7 +236,9 @@
 		"retentionTitle": "Retention",
 		"retention": "Your data is kept as long as your account exists. Deleting your account also deletes your sessions, your badge, your friends and your messages. You can unlink your badge at any time from the Settings page, which deletes its hash.",
 		"rightsTitle": "Your rights",
-		"rights": "Under the GDPR, you can ask to access, correct or delete your data by contacting the project team."
+		"rights": "Under the GDPR, you can ask to access, correct or delete your data by contacting the project team.",
+		"cookieTwoFactor": "only present during a login with two-factor authentication, 5 minutes at most. It ties the six-digit code to the login in progress.",
+		"storageNote": "Your language and theme are also kept in the browser’s local storage (localStorage), so they apply as soon as the page opens. They are not cookies and never leave your device."
 	},
 	"terms": {
 		"title": "Terms of Service",
@@ -286,6 +298,219 @@
 			"forbidden": "Badge login only works from the club's kiosk.",
 			"conflict": "A badge action is already in progress, try again in a few seconds.",
 			"unavailable": "Badge login is unavailable for now."
+		},
+		"notFound": "Not found: reload the page.",
+		"game": {
+			"invalid": "Sequence refused: scratch a little slower.",
+			"notFound": "This card has expired, take a new one.",
+			"conflict": "This card is already open."
+		},
+		"duel": {
+			"invalid": "Action refused: check your stake, or scratch a little slower.",
+			"forbidden": "You can only challenge your friends.",
+			"notFound": "This duel no longer exists or has expired.",
+			"conflict": "You or your opponent are already in a duel, or this duel is over."
+		},
+		"friends": {
+			"notFound": "This player no longer exists.",
+			"conflict": "A request already exists with this player."
+		},
+		"profile": {
+			"invalid": "This player does not exist.",
+			"notFound": "This player does not exist.",
+			"conflict": "This username or email is already used."
 		}
+	},
+	"duel": {
+		"eyebrow": "1 versus 1",
+		"title": "Duels",
+		"tagline": "Challenge a friend: the winner takes the loser’s stake.",
+		"balance": "Your balance",
+		"points": "points",
+		"invitesLabel": "Invitations received",
+		"challengesYou": "{name} challenges you",
+		"accept": "Accept",
+		"decline": "Decline",
+		"cancel": "Cancel",
+		"waitingFor": "Waiting for {name}…",
+		"inviteExpires": "{mode} · the invitation expires after one minute",
+		"stakePts": "{stake} pts",
+		"you": "You",
+		"go": "Go!",
+		"end": "Over",
+		"seconds": "{seconds} s",
+		"rushTitle": "Rush against {name}",
+		"rushStake": "stake {stake} pts · {seconds} s to open as many cards as possible · the highest total wins",
+		"ticketPicker": "Card to scratch",
+		"ticketOption": "{points} pts · {keys} keys",
+		"timeUp": "Time is up! Computing the result…",
+		"nextTicket": "Next card…",
+		"newDuel": "New duel",
+		"raceTitle": "Duel against {name}",
+		"raceStake": "{ticket} · stake {stake} pts · the first to open their card wins",
+		"opponentProgress": "Progress of {name}",
+		"opening": "Opening the card…",
+		"retry": "Try again",
+		"step1": "Choose the mode",
+		"modeLabel": "Mode",
+		"step2": "Choose your opponent",
+		"noFriends": "You have no friends to challenge yet.",
+		"findPlayer": "Find a player",
+		"opponentLabel": "Opponent",
+		"step3Ticket": "Choose the card",
+		"ticketLabel": "Card",
+		"ticketStake": "Stake {points} pts · {keys} keys",
+		"step3Stake": "Choose the stake",
+		"stakeLabel": "Stake",
+		"other": "Other",
+		"stakeAmount": "Stake amount",
+		"stakePoints": "{stake} points",
+		"wholeBalance": "{max} · your whole balance",
+		"submit": "Send the challenge",
+		"leaveWarning": "Stay on this page during a duel: leaving it for more than 10 seconds counts as a forfeit.",
+		"yourOpponent": "your opponent",
+		"modes": {
+			"race": "Race",
+			"raceText": "The same card for both of you: the first to open it wins.",
+			"raceWith": "Race · {ticket}",
+			"rush": "Rush {seconds} s",
+			"rushText": "As many cards as possible before time runs out: the highest total wins."
+		},
+		"summary": {
+			"addFriend": "Add a friend to start a duel.",
+			"chooseOpponent": "Choose an opponent.",
+			"chooseTicket": "Choose a card.",
+			"ticketTooHigh": "Not enough points for this card.",
+			"race": "Race against {name} on {ticket} · stake {stake} pts",
+			"stakeRange": "The stake must be a whole number between {min} and {max}.",
+			"stakeTooHigh": "Not enough points for this stake.",
+			"rush": "Rush against {name} · stake {stake} pts"
+		},
+		"result": {
+			"draw": "Draw {mine} to {theirs}: no points move.",
+			"rushWon": "Victory {mine} to {theirs}! {delta} pts",
+			"rushLost": "Defeat {mine} to {theirs}: {delta} pts",
+			"wonForfeit": "{name} forfeited, you win! {delta} pts",
+			"won": "Victory! {delta} pts",
+			"wonIn": "Victory in {time} s! {delta} pts",
+			"lostForfeit": "Defeat by forfeit: {delta} pts",
+			"lost": "{name} was faster: {delta} pts",
+			"lostIn": "{name} was faster, in {time} s: {delta} pts"
+		},
+		"closed": {
+			"declined": "{name} declined the duel.",
+			"cancelled": "{name} cancelled their invitation.",
+			"expired": "The duel expired, no points moved."
+		}
+	},
+	"friends": {
+		"title": "Your friends",
+		"find": "Find a player",
+		"placeholder": "Username",
+		"searching": "Searching…",
+		"friendTag": "Friend ✓",
+		"add": "Add",
+		"accept": "Accept",
+		"decline": "Decline",
+		"cancelRequest": "Cancel the request",
+		"cancel": "Cancel",
+		"noResult": "No player found.",
+		"incoming": "Requests received",
+		"outgoing": "Requests sent",
+		"list": "Friends ({count})",
+		"challenge": "Challenge",
+		"remove": "Remove",
+		"empty": "No friends yet: search for a player by username.",
+		"sent": "Request sent to {name}.",
+		"accepted": "{name} is now your friend.",
+		"declined": "Request from {name} declined.",
+		"cancelled": "Request to {name} cancelled.",
+		"requestDeleted": "Request deleted.",
+		"confirmRemove": "Remove {name} from your friends?",
+		"removed": "{name} was removed from your friends."
+	},
+	"social": {
+		"kicker": "CLUB LIFE",
+		"title": "Friends and messages",
+		"tabsLabel": "Messages and friends",
+		"chat": "Chat",
+		"friends": "Friends",
+		"contactsTitle": "Contacts",
+		"contactsText": "Find your friends and manage your requests.",
+		"refresh": "Refresh",
+		"noFriends": "You have no friends yet. Search for members to get started.",
+		"viewProfile": "View the profile of {name}",
+		"noIncoming": "No pending request.",
+		"noOutgoing": "No request sent.",
+		"addTitle": "Add a friend",
+		"searchLabel": "Search a member by username",
+		"searchPlaceholder": "Search a username…",
+		"noMember": "No member found.",
+		"typeHint": "Type a username to find a club member.",
+		"loadMore": "Load more members",
+		"loading": "Loading…",
+		"searchingMembers": "Searching members…",
+		"conversationWith": "Conversation with {name}",
+		"privateMessages": "Private messages",
+		"friendsOnly": "Only with your friends.",
+		"selectFriend": "Select a friend to chat.",
+		"lockTitle": "Conversation for friends only",
+		"chooseFriend": "Choose a friend in the Friends tab to open the conversation.",
+		"historyLabel": "Message history",
+		"loadingMessages": "Loading messages…",
+		"noMessages": "No message yet. Start the conversation!",
+		"messageLabel": "Your message",
+		"messagePlaceholder": "Write a message…",
+		"sending": "Sending…",
+		"send": "Send",
+		"footnote": "2000 characters maximum · New messages show up automatically."
+	},
+	"theme": {
+		"title": "Appearance",
+		"legend": "Choose the theme of the site",
+		"saved": "Theme saved.",
+		"names": {
+			"auto": {
+				"name": "Automatic",
+				"description": "Biscuit or Dark chocolate, following the light/dark setting of your device"
+			},
+			"biscuit": {
+				"name": "Biscuit",
+				"description": "Light: cream, caramel and chocolate"
+			},
+			"chocolat": {
+				"name": "Dark chocolate",
+				"description": "Dark: dark chocolate and caramel"
+			},
+			"menthe": {
+				"name": "Mint",
+				"description": "Light: fresh mint green"
+			},
+			"casino": {
+				"name": "Casino",
+				"description": "Dark: green felt and gold"
+			}
+		}
+	},
+	"profile": {
+		"title": "Profile",
+		"loading": "Loading the profile…",
+		"memberSince": "Member since {date}",
+		"mine": "This is your profile.",
+		"friend": "You are friends.",
+		"requestSent": "Friend request sent, waiting for an answer.",
+		"requestReceived": "{name} sent you a friend request.",
+		"notFriend": "You are not friends yet.",
+		"addFriend": "Add as a friend",
+		"accept": "Accept the request",
+		"challenge": "Challenge to a duel",
+		"editTitle": "Edit my profile",
+		"username": "Username",
+		"email": "Email",
+		"save": "Save",
+		"saving": "Saving…",
+		"saved": "Profile saved.",
+		"requestDone": "Request sent.",
+		"acceptDone": "You are now friends."
 	}
 }

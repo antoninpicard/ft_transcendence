@@ -6,6 +6,7 @@ const STATUS_NAMES = {
 	400: "invalid",
 	401: "unauthorized",
 	403: "forbidden",
+	404: "notFound",
 	409: "conflict",
 	429: "tooMany",
 	503: "unavailable"

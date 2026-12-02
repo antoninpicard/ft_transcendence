@@ -19,6 +19,10 @@ location /metrics/nginx {
 }
 
 error_page 500 502 503 504  /50x.html;
+
+# Plain HTTP sent to the HTTPS port (http://localhost:8443): nginx answers 400 by default
+# (code 497 inside nginx). Send the browser to the same address in HTTPS instead.
+error_page 497 =301 https://$host:$server_port$request_uri;
 location = /50x.html {
     root /usr/share/nginx/html;
 }

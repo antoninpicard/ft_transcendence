@@ -1,12 +1,14 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { currentUser } from "../../session.js";
-import { request } from "../../api.js";
+import { request, errorMessage } from "../../api.js";
 import FriendList from "./FriendList.vue";
 import FriendRequests from "./FriendRequests.vue";
 import UserSearch from "./UserSearch.vue";
 import ChatConversation from "./ChatConversation.vue";
 
+const { t, locale } = useI18n();
 const friends = ref([]);
 const incoming = ref([]);
 const outgoing = ref([]);
@@ -34,11 +36,11 @@ const excludedUserIds = computed(() => new Set([
 
 const matchingUsers = computed(() =>
 {
-  const query = searchQuery.value.trim().toLocaleLowerCase("fr");
+  const query = searchQuery.value.trim().toLocaleLowerCase(locale.value);
   if (!query) return [];
 
   return users.value.filter(user =>
-    user.username.toLocaleLowerCase("fr").includes(query) &&
+    user.username.toLocaleLowerCase(locale.value).includes(query) &&
     !excludedUserIds.value.has(user.id)
   );
 });
@@ -53,9 +55,9 @@ async function loadFriendsAndRequests()
   ]);
 
   if (!friendResponse.ok)
-    throw new Error(friendResponse.error || "Impossible de charger les amis.");
+    throw new Error(errorMessage(friendResponse, "friends"));
   if (!requestResponse.ok)
-    throw new Error(requestResponse.error || "Impossible de charger les demandes.");
+    throw new Error(errorMessage(requestResponse, "friends"));
 
   friends.value = friendResponse.data.items || [];
   incoming.value = requestResponse.data.incoming || [];
@@ -83,7 +85,7 @@ async function loadUsers(reset = false)
     usersOffset.value = offset + (response.data.items || []).length;
   }
   else
-    error.value = response.error || "Impossible de charger les membres.";
+    error.value = errorMessage(response, "friends");
 
   loadingUsers.value = false;
 }
@@ -98,7 +100,7 @@ async function loadConversation({ silent = false } = {})
   if (response.ok)
     messages.value = response.data.items || [];
   else if (!silent)
-    error.value = response.error || "Impossible de charger la conversation.";
+    error.value = errorMessage(response, "friends");
 
   if (!silent) loading.value = false;
 }
@@ -134,9 +136,9 @@ async function sendFriendRequest(user)
   const response = await request("POST", "/api/friends/requests", { userId: user.id });
 
   if (!response.ok)
-    error.value = response.error || "La demande n'a pas pu être envoyée.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = response.data.status === "accepted" ? user.username + " est maintenant ton ami." : "Demande envoyée à " + user.username + ".";
+    notice.value = t(response.data.status === "accepted" ? "friends.accepted" : "friends.sent", { name: user.username });
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -150,9 +152,9 @@ async function acceptRequest(user)
   const response = await request("POST", `/api/friends/requests/${user.id}/accept`);
 
   if (!response.ok)
-    error.value = response.error || "Impossible d'accepter cette demande.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = user.username + " a été ajouté à tes amis.";
+    notice.value = t("friends.accepted", { name: user.username });
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -166,9 +168,9 @@ async function cancelRequest(user)
   const response = await request("DELETE", `/api/friends/requests/${user.id}`);
 
   if (!response.ok)
-    error.value = response.error || "Impossible de supprimer cette demande.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = "Demande supprimée.";
+    notice.value = t("friends.requestDeleted");
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -176,7 +178,7 @@ async function cancelRequest(user)
 
 async function removeFriend(user)
 {
-  if (!window.confirm(`Retirer ${user.username} de tes amis ?`)) return;
+  if (!window.confirm(t("friends.confirmRemove", { name: user.username }))) return;
 
   busyUserId.value = user.id;
   error.value = "";
@@ -184,9 +186,9 @@ async function removeFriend(user)
   const response = await request("DELETE", `/api/friends/${user.id}`);
 
   if (!response.ok)
-    error.value = response.error || "Impossible de retirer cet ami.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = user.username + " a été retiré de tes amis.";
+    notice.value = t("friends.removed", { name: user.username });
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -202,7 +204,7 @@ async function sendMessage(body)
   const response = await request("POST", `/api/messages/${selectedFriend.value.id}`, { body });
 
   if (!response.ok)
-    error.value = response.error || "Le message n'a pas pu être envoyé.";
+    error.value = errorMessage(response, "friends");
   else
     messages.value = [...messages.value, response.data];
 
@@ -241,19 +243,19 @@ onUnmounted(() =>
   <section class="game-social">
     <header class="social-heading">
       <div>
-        <p class="social-kicker">LA VIE DU CLUB</p>
-        <h2>Amis &amp; messages</h2>
+        <p class="social-kicker">{{ t("social.kicker") }}</p>
+        <h2>{{ t("social.title") }}</h2>
       </div>
     </header>
 
-    <nav class="social-tabs" aria-label="Messagerie et amis">
+    <nav class="social-tabs" :aria-label="t('social.tabsLabel')">
       <button
         type="button"
         class="social-tab"
         :class="{ 'is-active': activeTab === 'chat' }"
         :aria-pressed="activeTab === 'chat'"
         @click="activeTab = 'chat'"
-      >Chat</button>
+      >{{ t("social.chat") }}</button>
       <button
         type="button"
         class="social-tab"
@@ -261,7 +263,7 @@ onUnmounted(() =>
         :aria-pressed="activeTab === 'friends'"
         @click="activeTab = 'friends'"
       >
-        Amis
+        {{ t("social.friends") }}
         <span v-if="incoming.length" class="social-tab-count">{{ incoming.length }}</span>
       </button>
     </nav>
@@ -282,10 +284,10 @@ onUnmounted(() =>
     <div v-else class="social-options-layout">
       <div class="social-options-heading">
         <div>
-          <h3>Gestion des contacts</h3>
-          <p>Retrouve tes amis et gère tes demandes.</p>
+          <h3>{{ t("social.contactsTitle") }}</h3>
+          <p>{{ t("social.contactsText") }}</p>
         </div>
-        <button type="button" class="social-refresh" :disabled="loading" @click="refreshSocialData">Actualiser</button>
+        <button type="button" class="social-refresh" :disabled="loading" @click="refreshSocialData">{{ t("social.refresh") }}</button>
       </div>
       <FriendList
         :friends="friends"

@@ -158,8 +158,8 @@ Vault cannot be unsealed after a restart.
 | anpicard | Product Owner, Developer | Product vision, priorities of the features and the backlog. Repository owner: protected `main` branch, pull request merges, single-command startup of the whole stack. Authentication on the front (login, signup, settings, 2FA pages), 42 OAuth, 2FA, NFC badge reader (firmware, USB bridge, API). |
 | lucnavar | Tech Lead, Developer | Architecture of the backend and the database, conventions of the API, reviews of the API code, public API, profiles, friends and messages. |
 | allefran | Project Manager, Developer (security) | Organization of the team and follow-up of the progress. WAF (nginx + ModSecurity + OWASP CRS), HashiCorp Vault, isolation of the services and their secrets, Makefile. |
-| tmarion | Developer (front and game) | Visual identity of the site (theme, layout, responsive design) and the scratch-ticket game. |
-| fdeleard | Developer | TODO (fdeleard): responsibilities. |
+| tmarion | Developer (front and game) | Visual identity of the site (theme, layout, responsive design), the scratch-ticket game page and the friends and messages panel of the game page. |
+| fdeleard | Developer (game server and duels) | Server side of the game (tickets drawn and checked by the API, leaderboard), 1v1 duels (race and rush modes) with the game WebSocket, color themes. |
 
 ## Project Management
 
@@ -178,7 +178,11 @@ Vault cannot be unsealed after a restart.
 
 - **Frontend:** **Vue 3** + Vue Router, built with **Vite** (`webapp/frontend/`), served
   by a small Express server (`webapp/frontend/server.js`, the `app` service). Styling
-  solution: hand-written CSS with design tokens (`src/style.css`, `src/game.css`). Every
+  solution: **Tailwind CSS 4** (utility classes, `@tailwindcss/vite`, set up in
+  `src/tailwind.css`; used for example in `src/views/ProfileView.vue`), on top of shared
+  design tokens and component styles (`src/style.css`, `src/game.css`, scoped `<style>`
+  blocks). Tailwind's colors are mapped to the theme tokens (`@theme` in
+  `src/tailwind.css`), so a utility like `bg-surface` follows the chosen theme. Every
   color is a token defined per theme in `src/themes.css`; `src/theme.js` lists the themes
   and applies the chosen one (`data-theme` on `<html>`). `npm run check:contrast` in
   `webapp/frontend` checks every theme against the WCAG 2.2 AA contrast guidelines
@@ -189,7 +193,8 @@ Vault cannot be unsealed after a restart.
   - `argon2`: password hashing (argon2id, salted).
   - Sessions stored in the database, only as a hash of the session token.
   - `zod`: validation of every request body, query and parameter.
-  - `ws`: WebSocket server, used for the badge pairing and badge login feedback.
+  - `ws`: WebSocket servers: `/ws` for the badge pairing and badge login feedback,
+    `/ws/game` for the duels (invitations, start, progress of the opponent, result).
 - **Database:** **PostgreSQL 17** through `pg`, with plain SQL migrations
   (`webapp/backend/src/db/migrations/`).
 - **Device:** an ESP32 with an NFC reader, plugged in over USB; `webapp/badge-bridge`
@@ -226,7 +231,7 @@ Security layer:
 
 PostgreSQL database, created by the migrations in `webapp/backend/src/db/migrations/`.
 Every table points to `users` with `ON DELETE CASCADE`: deleting an account deletes
-its sessions, badge, API keys, friendships, messages and tickets.
+its sessions, badge, API keys, friendships, messages, tickets and duels.
 
 | Table | Key fields | Relations |
 |---|---|---|
@@ -237,6 +242,10 @@ its sessions, badge, API keys, friendships, messages and tickets.
 | `friendships` | `id` uuid PK, `status` | `requester_id`, `addressee_id` → `users` |
 | `messages` | `id` uuid PK, `body`, `created_at` | `sender_id`, `recipient_id` → `users` |
 | `ticket_plays` | `id` uuid PK, `ticket`, `sequence`, `points`, `created_at`, `revealed_at` (null while in progress) | `user_id` → `users`, at most one ticket in progress per user |
+| `duels` | `id` uuid PK, `mode` (`race` or `rush`), `ticket` (race only), `stake`, `sequence`, `status`, `created_at`, `started_at`, `finished_at` | `challenger_id`, `opponent_id` → `users`, `winner_id` → `users` (set null) |
+| `duel_seats` | `user_id` PK | `user_id` → `users`, `duel_id` → `duels`: at most one open duel per player |
+| `duel_tickets` | `id` uuid PK, `ticket`, `points`, `sequence`, `created_at`, `revealed_at` | `duel_id` → `duels`, `user_id` → `users`: tickets of a rush, one in progress per player |
+| `duel_results` | (`duel_id`, `user_id`) PK, `delta` (points won or lost) | `duel_id` → `duels`, `user_id` → `users` |
 
 - `users`: one row per account. Only the argon2id hash of the password is stored
   (`password_hash` is null for accounts created with 42).
@@ -255,11 +264,13 @@ its sessions, badge, API keys, friendships, messages and tickets.
 | Badge login | anpicard, lucnavar | Login page: tap a linked badge at the kiosk (`/api/badge/login`), then the 2FA code if enabled. |
 | Real-time feedback | anpicard, lucnavar | WebSocket `/ws` bound to a pending badge action by its random code. |
 | Badge reader | anpicard | ESP32 + MFRC522 over USB (`firmware/`), USB bridge on the kiosk PC (`webapp/badge-bridge`), `/api/hello` and `/api/scan` protected by `DEVICE_TOKEN`. |
-| Scratch-ticket game | tmarion | Ticket choice, key sequence to scratch, revealed prize and live leaderboard (`/game`). The server draws the sequence, checks it and pays the points (`/api/game`). |
-| Color themes | — | Five themes chosen in Settings (Automatique, Biscuit, Chocolat noir, Menthe, Casino) and a light/dark switch in the header; saved on the account (`PATCH /api/users/:id`), applied before the first paint. |
+| Scratch-ticket game | tmarion (page), fdeleard (server side) | Ticket choice, key sequence to scratch, revealed prize and live leaderboard (`/game`). The server draws the sequence, checks it and pays the points (`/api/game`). |
+| Color themes | fdeleard | Five themes chosen in Settings (Automatique, Biscuit, Chocolat noir, Menthe, Casino) and a light/dark switch in the header; saved on the account (`PATCH /api/users/:id`), applied before the first paint. |
 | Profiles and user directory | lucnavar | Public profile of any user and paginated list of accounts; the owner edits their username and email (`/api/users`, `/api/users/:id`). A profile shows how the viewer stands with that user (`relation`). |
-| Friends | lucnavar | Send, accept, decline or cancel a friend request, remove a friend, list friends and pending requests (`/api/friends`). |
-| Direct messages | lucnavar | Messages between friends, conversation list, history paginated by cursor (`/api/messages`). |
+| Friends | lucnavar (API), fdeleard and tmarion (front) | Send, accept, decline or cancel a friend request, remove a friend, list friends and pending requests (`/api/friends`). Home page panel and the Friends tab of the game page. |
+| Direct messages | lucnavar (API), tmarion (front) | Messages between friends, conversation list, history paginated by cursor (`/api/messages`). Chat tab of the game page. |
+| Profile page | anpicard (front), lucnavar (API) | `/profile/:id`: username, date of arrival and friendship with that member (add, accept, challenge); on your own profile, edit your username and email. Written with Tailwind CSS. |
+| Duels | fdeleard | 1v1 against a friend (`/duels`): race (same ticket, the first to open it wins the stake) or rush (30 seconds, the highest total wins). Live invitations, countdown and progress of the opponent through `/ws/game`; leaving the page for 10 seconds is a forfeit (`/api/game/duels`). |
 | Public API and API keys | lucnavar | Personal API keys for scripts, created and revoked from the session, rate limited, documented in `webapp/backend/README.md` (`/api/keys`). |
 | WAF and Vault | allefran | See the Cybersecurity module below. |
 | Languages | allefran | French, English and Spanish, language switcher in the header, choice remembered in the browser (see the module below). |
@@ -273,12 +284,16 @@ its sessions, badge, API keys, friendships, messages and tickets.
 | Remote authentication with OAuth 2.0 (42) | Minor | 1 | anpicard, lucnavar |
 | Complete 2FA system (TOTP) | Minor | 1 | anpicard |
 | Public API with a secured API key, rate limiting and documentation | Major | 2 | lucnavar |
-| Allow users to interact with other users (profiles, friends, chat) | Major | 2 | lucnavar |
+| Allow users to interact with other users (profiles, friends, chat) | Major | 2 | lucnavar (API), tmarion and anpicard (front) |
 | Use a framework for both the frontend (Vue 3) and the backend (Express 5) | Major | 2 | all |
 | Support for additional browsers (Firefox, Edge) | Minor | 1 | all |
 | Support for multiple languages (French, English, Spanish) | Minor | 1 | allefran |
+| **Bonus:** Real-time features using WebSockets | Major | 2 | fdeleard |
+| **Bonus:** Web-based game where users play against each other (duels) | Major | 2 | fdeleard, tmarion |
+| **Bonus:** Remote players (two computers) | Major | 1 (bonus capped at 5) | fdeleard |
 
-**Total: 14 points** (5 Major × 2 + 4 Minor × 1).
+**Total: 19 points**: 14 required points (5 Major × 2 + 4 Minor × 1) and 5 bonus
+points, the maximum the subject counts (see [Bonus modules](#bonus-modules)).
 
 ### Use a framework for both the frontend and the backend (Major, 2 points)
 
@@ -293,8 +308,8 @@ its sessions, badge, API keys, friendships, messages and tickets.
 
 Tested on the latest stable **Google Chrome**, **Mozilla Firefox** and **Microsoft
 Edge**, on every feature: sign up, log in (password, 42, badge), 2FA setup and login,
-badge pairing and unlinking with the WebSocket feedback, the game, the Privacy Policy
-and Terms of Service pages. The site only uses standard web APIs (`fetch`, `WebSocket`,
+badge pairing and unlinking with the WebSocket feedback, the game, the duels, the
+profile page, the friends and chat panels, the Privacy Policy and Terms of Service pages. The site only uses standard web APIs (`fetch`, `WebSocket`,
 CSS without vendor prefixes), so no browser-specific code was needed.
 
 Known limitations:
@@ -310,7 +325,8 @@ The whole interface is available in **French**, **English** and **Spanish**, wit
 
 - **Translations:** one file per language in `webapp/frontend/src/locales/`
   (`fr.json`, `en.json`, `es.json`), with the same keys in all three, grouped by page
-  (`login`, `signup`, `home`, `settings`, `game`, `privacy`, `terms`...). Components
+  (`login`, `signup`, `home`, `settings`, `game`, `duel`, `friends`, `social`,
+  `profile`, `theme`, `privacy`, `terms`...). Components
   never contain text: they call `t("login.title")`. A word in bold or in `<code>` in
   the middle of a sentence is a placeholder filled by the `<i18n-t>` component, so each
   language puts it where its grammar wants it.
@@ -323,8 +339,11 @@ The whole interface is available in **French**, **English** and **Spanish**, wit
   `<html lang>`, so screen readers read the page with the right pronunciation.
 - **What is translated:** every page, the header and footer, form labels, status
   messages, image `alt` texts and `aria-label`s, the tab title, the motivation
-  quotes, the game and both legal pages. Dates are written the way each language
-  writes them (`Intl`).
+  quotes, the game (ticket names and levels, leaderboard), the duels, the friends and
+  messages panels, the profile page, the theme names and both legal pages. Error
+  messages come from the HTTP status of the answer (`errorMessage` in `src/api.js`),
+  not from the French text of the API, so they follow the language too. Dates are
+  written the way each language writes them (`Intl`).
 
 Known limitations:
 
@@ -485,7 +504,7 @@ the browser: a real physical device talks to the backend.
   waiting. The browser opens a WebSocket (`/ws`) and starts an action (`pair` or
   `login`); the API answers with a random 128-bit code that the browser sends on the
   socket. The next scan is matched to that action and the result is pushed to that
-  browser only. Actions expire after 30 seconds and only one runs at a time.
+  browser only. Actions expire after 10 seconds and only one runs at a time.
 - **Security:** a card UID is public and can be cloned, so the badge is a login
   shortcut, never a proof on its own:
   - the device authenticates with a shared secret (`X-Device-Token`), compared in
@@ -596,14 +615,83 @@ minute per user.
 every rule that could race (unique pair, key limit, unique username and email) is
 enforced by the database, not by a check made before the write.
 
-**Known limitation:** the front pages for profiles, friends and chat are still being
-built; until then, these features are used through the API (`requests/api.http`).
+**In the front:** the profile page (`/profile/:id`, from the header, the friends list or
+a search result), the friends panel of the home page, and the Friends and Chat tabs of
+the game page (search a member, requests, friends list, conversation with a friend).
+
+### Bonus modules
+
+The three modules below come on top of the 14 points above (chapter VII of the subject:
+at most 5 bonus points, counted only if the 14 required points are validated). They are
+all built on the duels: 1v1 matches between friends, played live on two computers.
+
+#### Real-time features using WebSockets (Major, 2 points)
+
+- **What:** the game WebSocket `/ws/game` (`webapp/backend/src/realtime/gameSocket.js`)
+  pushes every duel event to the players as it happens: invitation received, invitation
+  accepted, declined, cancelled or expired, start of the duel, progress of the opponent,
+  score of a rush, result. The page never has to reload to see the other player.
+- **Real-time updates across clients:** `gameHub.js` keeps the open sockets of each user
+  (one per tab) and routes each event to the two players of a duel; the progress sent by
+  one player is relayed to the other at once (`duel:progress`). `duelNotifier.js`
+  sends the events when the server changes a duel (start after the 3-second countdown,
+  end of a rush, expiry).
+- **Connections and disconnections:** the socket only opens for a logged-in session (the
+  `sid` cookie is checked on upgrade) from the site's own origin. The server pings every
+  socket every 15 seconds and closes the dead ones (a closed laptop sends nothing).
+  In the browser, `src/game/useGameSocket.js` reconnects by itself (1 s, then up to
+  10 s between tries) and, on every reconnection, asks `GET /api/game/duels/current`
+  to catch up on the events it missed.
+- **Efficient broadcasting:** an event is serialized once and sent only to the sockets
+  of the users it concerns; a socket may send at most 20 messages per second, of at
+  most 256 bytes.
+- **Shared HTTP server:** `upgrades.js` routes the upgrades by path, so `/ws` (badge)
+  and `/ws/game` (duels) run on the same server and behind the same WAF.
+
+#### Implement a complete web-based game where users can play against each other (Major, 2 points)
+
+- **The game:** scratch tickets, scratched with a key sequence (`/game`). The duels
+  (`/duels`, `src/views/DuelView.vue`, `src/game/useDuel.js`) turn it into a match
+  between two friends, with points at stake.
+- **Live matches, two modes:**
+  - **Race:** the same ticket and the same key sequence for both players; the first
+    one to open their ticket wins the stake of the other.
+  - **Rush:** 30 seconds to open as many tickets as possible; the higher total wins.
+- **Clear rules and win/loss conditions:** shown on the page before the challenge; the
+  stake must be covered by the balance of both players; a draw moves no points;
+  leaving the page for 10 seconds during a duel is a forfeit; an invitation or a duel
+  nobody finishes expires after one minute without moving points.
+- **The server is the referee** (`webapp/backend/src/services/duels.service.js`): it
+  draws the sequence, hides it until the end of the countdown, checks every reveal
+  (right keys, at least 150 ms per key) and pays the winner. Two players opening at the
+  same instant cannot both win: the end of the duel is one SQL update guarded by its
+  status. Each player can only be in one duel at a time (`duel_seats`).
+
+#### Remote players (Major, 2 points)
+
+- **Two players on separate computers:** each player plays in their own browser, on
+  their own computer, logged in with their own account. Both see the countdown, the
+  progress of the other player and the result at the same moment, through `/ws/game`.
+- **Network latency:** the timers (countdown, rush) use the server's clock: every
+  answer carries `serverNow`, and the page corrects its own clock with it, so both
+  players start and stop at the same instant whatever their latency.
+- **Disconnections and reconnection:** a player whose socket drops has 10 seconds to
+  come back (`FORFEIT_GRACE_MS`); after that the duel is a forfeit and the other player
+  wins. When the socket comes back, the page reloads the current duel from the server
+  and resumes it where it is (countdown, sequence, score). If the server itself
+  restarts, the duel being played is found again in the database.
+- **Smooth experience:** the page keeps the keys of the duel, shows the progress bar
+  of the opponent live, and the result as soon as one player wins.
+
+**Bonus total: 5 points** (the maximum: 2 + 2, and 1 of the 2 points of Remote players).
+**Project total: 19 points** (14 required + 5 bonus).
 
 ## Individual Contributions
 
 - **anpicard**:
   - Login page, signup page, settings page and 2FA pages in Vue (`webapp/frontend`), and
     the `app` service that serves them.
+  - Profile page (`/profile/:id`) and the Tailwind CSS setup of the front.
   - 42 OAuth and badge reader, first in a standalone server, then ported into the team API
     with lucnavar (`webapp/backend`), who reviewed and hardened them.
   - 2FA (TOTP) in the API and in the front.
@@ -662,10 +750,24 @@ built; until then, these features are used through the API (`requests/api.http`)
     changes.
 - **tmarion**: visual identity of the site (cream and chocolate theme, Georgia font,
   layout and responsive design in `src/style.css`), the scratch-ticket game page
-  (`GameView.vue`, `src/game.css`, ticket images) and the first Vue version of the front.
+  (`GameView.vue`, `src/game.css`, ticket images), the first Vue version of the front, and
+  the friends and messages panel of the game page (`src/components/social/`).
   - **Challenges:** moving the first static pages to Vue components while keeping the
     design, and making the layout work on small screens.
-- **fdeleard**: TODO (fdeleard): contributions.
+- **fdeleard**:
+  - Server side of the game: the API draws each ticket's key sequence, checks it (with a
+    minimum time per key) and pays the points (`/api/game`, `ticket_plays`), and the
+    leaderboard.
+  - Duels (`/duels`, `/api/game/duels`, `src/realtime/gameSocket.js`, `gameHub.js`,
+    `duelNotifier.js`): race and rush modes, stakes, countdown, forfeit after 10 seconds
+    away, expiry of invitations and duels, and the `/ws/game` WebSocket shared with the
+    badge socket on the same HTTP server (`upgrades.js`).
+  - Color themes (`src/themes.css`, `src/theme.js`, `ThemeSettings.vue`, `users.theme`)
+    and the WCAG contrast check (`npm run check:contrast`).
+  - **Challenges:** two players opening the winning ticket at the same instant must not
+    both be paid: the end of a duel is one SQL update guarded by its status, so only one
+    reveal wins. A player in a duel must not start another one: `duel_seats` has one row
+    per player, and the database refuses a second seat.
 
 ## Resources
 

@@ -1,4 +1,6 @@
 <script setup>
+import { useI18n } from "vue-i18n";
+
 // One scratch ticket: the cover slides away with the progress (0 to 100), then the prize shows.
 // Shared by the solo game and the duels.
 defineProps({
@@ -7,24 +9,26 @@ defineProps({
 	progress: { type: Number, default: 0 },
 	revealed: { type: Boolean, default: false },
 	prize: { type: [String, Number], default: "" },
-	label: { type: String, default: "POINTS" },
+	label: { type: String, default: "" },
 	small: { type: Boolean, default: false }
 });
+
+const { t } = useI18n();
 </script>
 
 <template>
 	<div class="scratch-ticket" :class="{ 'is-small': small }">
-		<img class="ticket-art ticket-size" :src="image" :alt="'Ticket à gratter ' + name">
+		<img class="ticket-art ticket-size" :src="image" :alt="t('game.ticketAlt', { name })">
 		<div v-if="revealed" class="revealed-prize">
 			<strong>{{ prize }}</strong>
-			<span>{{ label }}</span>
+			<span>{{ label || t("game.prizeUnit") }}</span>
 		</div>
 		<img
 			class="ticket-art ticket-cover"
 			:class="{ 'is-scratched': revealed }"
 			:style="{ '--scratch-progress': progress + '%' }"
 			:src="image"
-			:alt="'Couverture à gratter du ticket ' + name"
+			:alt="t('game.coverAlt', { name })"
 		>
 	</div>
 </template>

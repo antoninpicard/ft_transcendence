@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
-import { request } from "../api.js";
+import i18n from "../i18n.js";
+import { request, errorMessage } from "../api.js";
 import { currentUser } from "../session.js";
 import { applyKey } from "./scratchRules.js";
 import { useGameSocket } from "./useGameSocket.js";
@@ -16,11 +17,8 @@ import { useGameSocket } from "./useGameSocket.js";
 const LATE_GRACE_MS = 1500;
 const RUSH_END_GRACE_MS = 2500;
 
-const CLOSED_NOTICES = {
-	declined: (name) => name + " a refusé le duel.",
-	cancelled: (name) => name + " a annulé son invitation.",
-	expired: () => "Le duel a expiré, aucun point n'a bougé."
-};
+// Why an invite or a duel closed: key of its message in duel.closed (translation files)
+const CLOSED_STATUSES = ["declined", "cancelled", "expired"];
 
 export function useDuel({ onRevealed, onFinished } = {})
 {
@@ -214,7 +212,7 @@ export function useDuel({ onRevealed, onFinished } = {})
 		if (!response.ok)
 		{
 			// Without this, the balance would quietly read 0 and every stake would look too high
-			notice.value = response.error || "Duels indisponibles pour le moment.";
+			notice.value = errorMessage(response, "duel");
 			return;
 		}
 		invites.value = response.data.invites;
@@ -222,13 +220,13 @@ export function useDuel({ onRevealed, onFinished } = {})
 		apply(response.data.duel);
 	}
 
-	async function act(url, body, fallback)
+	async function act(url, body)
 	{
 		notice.value = "";
 		const response = await request("POST", url, body);
 		if (!response.ok)
 		{
-			notice.value = response.error || fallback;
+			notice.value = errorMessage(response, "duel");
 			refresh();
 			return null;
 		}
@@ -238,21 +236,21 @@ export function useDuel({ onRevealed, onFinished } = {})
 	// choice: { mode: "race", ticket } or { mode: "rush", stake }
 	async function challenge(opponentId, choice)
 	{
-		const view = await act("/api/game/duels", { opponentId, ...choice }, "Impossible d'envoyer le défi.");
+		const view = await act("/api/game/duels", { opponentId, ...choice });
 		if (view)
 			apply(view);
 	}
 
 	async function accept(id)
 	{
-		const view = await act("/api/game/duels/" + id + "/accept", undefined, "Impossible d'accepter ce duel.");
+		const view = await act("/api/game/duels/" + id + "/accept");
 		if (view)
 			apply(view);
 	}
 
 	async function cancel(id)
 	{
-		const view = await act("/api/game/duels/" + id + "/cancel", undefined, "Impossible d'annuler ce duel.");
+		const view = await act("/api/game/duels/" + id + "/cancel");
 		if (!view)
 			return;
 		invites.value = invites.value.filter((invite) => invite.id !== id);
@@ -297,7 +295,7 @@ export function useDuel({ onRevealed, onFinished } = {})
 		{
 			// Time is up (409): the result comes with the end of the rush
 			if (response.status !== 409)
-				notice.value = response.error || "Impossible de prendre un ticket.";
+				notice.value = errorMessage(response, "duel");
 			return;
 		}
 		rushPlay.value = response.data;
@@ -316,7 +314,7 @@ export function useDuel({ onRevealed, onFinished } = {})
 		if (response.ok)
 			scores.value = response.data.scores;
 		else if (response.status !== 409)
-			notice.value = response.error || "Le ticket n'a pas pu être ouvert.";
+			notice.value = errorMessage(response, "duel");
 		if (rushOver.value)
 		{
 			rushBuying.value = false;
@@ -381,7 +379,7 @@ export function useDuel({ onRevealed, onFinished } = {})
 		// Network error, rate limit or server error: the duel may still be on, sending again can work
 		if (response.status === 0 || response.status === 429 || response.status >= 500)
 		{
-			error.value = response.error || "Le ticket n'a pas pu être ouvert.";
+			error.value = errorMessage(response, "duel");
 			state.value = "error";
 			return;
 		}
@@ -389,7 +387,7 @@ export function useDuel({ onRevealed, onFinished } = {})
 		if (response.status === 409 || response.status === 404)
 			return refresh();
 		// Refused (too fast): start the sequence over
-		notice.value = response.error;
+		notice.value = errorMessage(response, "duel");
 		step.value = 0;
 		state.value = "playing";
 	}
@@ -443,7 +441,8 @@ export function useDuel({ onRevealed, onFinished } = {})
 		invites.value = invites.value.filter((existing) => existing.id !== duelId);
 		if (duel.value?.id !== duelId)
 			return;
-		notice.value = (CLOSED_NOTICES[status] ?? CLOSED_NOTICES.expired)((opponent.value ?? invite?.challenger)?.username ?? "Votre adversaire");
+		const name = (opponent.value ?? invite?.challenger)?.username ?? i18n.global.t("duel.yourOpponent");
+		notice.value = i18n.global.t("duel.closed." + (CLOSED_STATUSES.includes(status) ? status : "expired"), { name });
 		reset();
 	});
 

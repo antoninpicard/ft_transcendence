@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch, nextTick } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   friend: { type: Object, default: null },
@@ -10,6 +11,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["send"]);
+const { t, locale } = useI18n();
 const draft = ref("");
 const messageList = ref(null);
 
@@ -30,7 +32,7 @@ function submit() {
 }
 
 function formatTime(value) {
-  return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale.value, { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 }
 </script>
 
@@ -38,17 +40,17 @@ function formatTime(value) {
   <section class="chat-card">
     <header class="chat-heading">
       <div>
-        <h3>{{ friend ? 'Conversation avec ' + friend.username : 'Messages privés' }}</h3>
-        <p>{{ friend ? 'Échange uniquement avec tes amis.' : 'Sélectionne un ami pour discuter.' }}</p>
+        <h3>{{ friend ? t('social.conversationWith', { name: friend.username }) : t('social.privateMessages') }}</h3>
+        <p>{{ friend ? t('social.friendsOnly') : t('social.selectFriend') }}</p>
       </div>
-      <span v-if="friend" class="chat-lock" title="Conversation réservée aux amis">🔒</span>
+      <span v-if="friend" class="chat-lock" :title="t('social.lockTitle')">🔒</span>
     </header>
 
-    <div v-if="!friend" class="chat-empty">Choisis un ami dans la liste pour ouvrir la conversation.</div>
+    <div v-if="!friend" class="chat-empty">{{ t("social.chooseFriend") }}</div>
     <template v-else>
-      <div ref="messageList" class="message-list" aria-live="polite" aria-label="Historique des messages">
-        <p v-if="loading && messages.length === 0" class="chat-hint">Chargement des messages…</p>
-        <p v-else-if="messages.length === 0" class="chat-hint">Pas encore de message. Lance la conversation !</p>
+      <div ref="messageList" class="message-list" aria-live="polite" :aria-label="t('social.historyLabel')">
+        <p v-if="loading && messages.length === 0" class="chat-hint">{{ t("social.loadingMessages") }}</p>
+        <p v-else-if="messages.length === 0" class="chat-hint">{{ t("social.noMessages") }}</p>
         <article
           v-for="message in messages"
           :key="message.id"
@@ -60,21 +62,21 @@ function formatTime(value) {
         </article>
       </div>
       <form class="chat-composer" @submit.prevent="submit">
-        <label class="visually-hidden" for="chat-message">Ton message</label>
+        <label class="visually-hidden" for="chat-message">{{ t("social.messageLabel") }}</label>
         <textarea
           id="chat-message"
           v-model="draft"
           rows="2"
           maxlength="2000"
-          placeholder="Écris un message…"
+          :placeholder="t('social.messagePlaceholder')"
           :disabled="sending"
           @keydown.enter.exact.prevent="submit"
         />
         <button type="submit" :disabled="!draft.trim() || sending">
-          {{ sending ? "Envoi…" : "Envoyer" }}
+          {{ sending ? t("social.sending") : t("social.send") }}
         </button>
       </form>
-      <p class="chat-footnote">2000 caractères maximum · Les nouveaux messages sont actualisés automatiquement.</p>
+      <p class="chat-footnote">{{ t("social.footnote") }}</p>
     </template>
   </section>
 </template>

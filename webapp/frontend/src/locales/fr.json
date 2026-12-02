@@ -20,7 +20,8 @@
 		"toLightTheme": "Passer au thème clair",
 		"toDarkTheme": "Passer au thème sombre",
 		"lightTheme": "Thème clair",
-		"darkTheme": "Thème sombre"
+		"darkTheme": "Thème sombre",
+		"profile": "Profil"
 	},
 	"titles": {
 		"login": "Connexion",
@@ -31,7 +32,8 @@
 		"game": "Jeux",
 		"privacy": "Politique de confidentialité",
 		"terms": "Conditions d'utilisation",
-		"duels": "Duels"
+		"duels": "Duels",
+		"profile": "Profil"
 	},
 	"common": {
 		"loading": "Chargement...",
@@ -144,6 +146,7 @@
 		"leaderboard": "🏆 Classement",
 		"leaderboardKicker": "Les plus chanceux du club",
 		"you": "vous",
+		"youName": "{name} (vous)",
 		"points": "{score} pts",
 		"ticketAlt": "Ticket à gratter {name}",
 		"coverAlt": "Couverture à gratter du ticket {name}",
@@ -153,25 +156,28 @@
 		"qteProgress": "{done} / {total} touches",
 		"picker": "🎟 Choisir un jeu",
 		"previewAlt": "Aperçu {name}",
-		"sampleNote": "Maquette visuelle uniquement — tickets, scores et gains fictifs. Aucun jeu ni paiement n'est activé.",
-		"groups": {
+		"sampleNote": "Points fictifs : aucun paiement n’est activé.",
+		"preparing": "Préparation du ticket…",
+		"opening": "Ouverture du ticket…",
+		"replay": "Rejouer",
+		"enterKey": "Entrée",
+		"retry": "Réessayer",
+		"loadingTickets": "Chargement des tickets…",
+		"keysCount": "{count} touches",
+		"toWin": "{points} points à gagner",
+		"levels": {
 			"beginner": "Débutant",
 			"classic": "Classique",
-			"chaperoned": "Chaperonné"
+			"chaperoned": "Chaperonné",
+			"expert": "Expert",
+			"legendary": "Légendaire"
 		},
 		"tickets": {
-			"shootingStar": {
-				"name": "Étoile Filante",
-				"message": "Bravo ! Vous gagnez 10 points fictifs."
-			},
-			"redDiamond": {
-				"name": "Diamant Rouge",
-				"message": "Magnifique ! Vous gagnez 25 points fictifs."
-			},
-			"royale": {
-				"name": "Royale",
-				"message": "Royal ! Vous gagnez 50 points fictifs."
-			}
+			"shootingStar": "Étoile Filante",
+			"redDiamond": "Diamant Rouge",
+			"royale": "Royale",
+			"solarEclipse": "Éclipse Solaire",
+			"astralLegend": "Légende Astrale"
 		}
 	},
 	"privacy": {
@@ -207,6 +213,10 @@
 			"sessions": {
 				"label": "Sessions",
 				"text": "la date de connexion et d'expiration de chaque session ouverte."
+			},
+			"game": {
+				"label": "Jeu et duels",
+				"text": "les tickets que tu ouvres, tes points, tes duels (adversaire, mise, résultat) et le thème choisi. Ton pseudo et ton score sont visibles par les autres membres dans le classement."
 			}
 		},
 		"whyTitle": "Pourquoi",
@@ -226,7 +236,9 @@
 		"retentionTitle": "Conservation",
 		"retention": "Tes données sont conservées tant que ton compte existe. Supprimer ton compte supprime aussi tes sessions, ton badge, tes amis et tes messages. Tu peux délier ton badge à tout moment depuis la page Paramètres, ce qui supprime son empreinte.",
 		"rightsTitle": "Tes droits",
-		"rights": "Conformément au RGPD, tu peux demander l'accès, la rectification ou la suppression de tes données en contactant l'équipe du projet."
+		"rights": "Conformément au RGPD, tu peux demander l'accès, la rectification ou la suppression de tes données en contactant l'équipe du projet.",
+		"cookieTwoFactor": "présent seulement pendant une connexion avec la double authentification, 5 minutes au plus. Il relie le code à six chiffres à la connexion en cours.",
+		"storageNote": "Ta langue et ton thème sont aussi gardés dans le stockage local du navigateur (localStorage), pour s’appliquer dès l’ouverture de la page. Ce ne sont pas des cookies et ils ne quittent pas ton appareil."
 	},
 	"terms": {
 		"title": "Conditions d'utilisation",
@@ -286,6 +298,219 @@
 			"forbidden": "La connexion par badge n'est possible que depuis la borne du club.",
 			"conflict": "Une action badge est déjà en cours, réessaie dans quelques secondes.",
 			"unavailable": "La connexion par badge est indisponible pour le moment."
+		},
+		"notFound": "Introuvable : recharge la page.",
+		"game": {
+			"invalid": "Séquence refusée : gratte un peu moins vite.",
+			"notFound": "Ce ticket a expiré, prends-en un nouveau.",
+			"conflict": "Ce ticket est déjà ouvert."
+		},
+		"duel": {
+			"invalid": "Action refusée : vérifie ta mise, ou gratte un peu moins vite.",
+			"forbidden": "Tu ne peux défier que tes amis.",
+			"notFound": "Ce duel n’existe plus ou a expiré.",
+			"conflict": "Toi ou ton adversaire avez déjà un duel en cours, ou ce duel est terminé."
+		},
+		"friends": {
+			"notFound": "Ce joueur n’existe plus.",
+			"conflict": "Une demande existe déjà avec ce joueur."
+		},
+		"profile": {
+			"invalid": "Ce joueur n’existe pas.",
+			"notFound": "Ce joueur n’existe pas.",
+			"conflict": "Ce pseudo ou cet email est déjà utilisé."
 		}
+	},
+	"duel": {
+		"eyebrow": "1 contre 1",
+		"title": "Duels",
+		"tagline": "Défie un ami : le gagnant prend la mise du perdant.",
+		"balance": "Ton solde",
+		"points": "points",
+		"invitesLabel": "Invitations reçues",
+		"challengesYou": "{name} te défie",
+		"accept": "Accepter",
+		"decline": "Refuser",
+		"cancel": "Annuler",
+		"waitingFor": "En attente de {name}…",
+		"inviteExpires": "{mode} · l’invitation expire après une minute",
+		"stakePts": "{stake} pts",
+		"you": "Vous",
+		"go": "Go !",
+		"end": "Fin",
+		"seconds": "{seconds} s",
+		"rushTitle": "Rush contre {name}",
+		"rushStake": "mise {stake} pts · {seconds} s pour ouvrir un maximum de tickets · le plus gros total gagne",
+		"ticketPicker": "Ticket à gratter",
+		"ticketOption": "{points} pts · {keys} touches",
+		"timeUp": "Temps écoulé ! Calcul du résultat…",
+		"nextTicket": "Ticket suivant…",
+		"newDuel": "Nouveau duel",
+		"raceTitle": "Duel contre {name}",
+		"raceStake": "{ticket} · mise {stake} pts · le premier qui ouvre son ticket gagne",
+		"opponentProgress": "Progression de {name}",
+		"opening": "Ouverture du ticket…",
+		"retry": "Réessayer",
+		"step1": "Choisis le mode",
+		"modeLabel": "Mode",
+		"step2": "Choisis ton adversaire",
+		"noFriends": "Tu n’as pas encore d’amis à défier.",
+		"findPlayer": "Trouver un joueur",
+		"opponentLabel": "Adversaire",
+		"step3Ticket": "Choisis le ticket",
+		"ticketLabel": "Ticket",
+		"ticketStake": "Mise {points} pts · {keys} touches",
+		"step3Stake": "Choisis la mise",
+		"stakeLabel": "Mise",
+		"other": "Autre",
+		"stakeAmount": "Montant de la mise",
+		"stakePoints": "{stake} points",
+		"wholeBalance": "{max} · tout ton solde",
+		"submit": "Lancer le défi",
+		"leaveWarning": "Reste sur cette page pendant un duel : la quitter plus de 10 secondes compte comme un abandon.",
+		"yourOpponent": "ton adversaire",
+		"modes": {
+			"race": "Course",
+			"raceText": "Le même ticket pour vous deux : le premier qui l’ouvre gagne.",
+			"raceWith": "Course · {ticket}",
+			"rush": "Rush {seconds} s",
+			"rushText": "Un maximum de tickets avant la fin du temps : le plus gros total gagne."
+		},
+		"summary": {
+			"addFriend": "Ajoute un ami pour lancer un duel.",
+			"chooseOpponent": "Choisis un adversaire.",
+			"chooseTicket": "Choisis un ticket.",
+			"ticketTooHigh": "Solde insuffisant pour ce ticket.",
+			"race": "Course contre {name} sur {ticket} · mise {stake} pts",
+			"stakeRange": "La mise doit être un nombre entier entre {min} et {max}.",
+			"stakeTooHigh": "Solde insuffisant pour cette mise.",
+			"rush": "Rush contre {name} · mise {stake} pts"
+		},
+		"result": {
+			"draw": "Égalité {mine} à {theirs} : aucun point ne bouge.",
+			"rushWon": "Victoire {mine} à {theirs} ! {delta} pts",
+			"rushLost": "Défaite {mine} à {theirs} : {delta} pts",
+			"wonForfeit": "Victoire par abandon de {name} ! {delta} pts",
+			"won": "Victoire ! {delta} pts",
+			"wonIn": "Victoire en {time} s ! {delta} pts",
+			"lostForfeit": "Défaite par abandon : {delta} pts",
+			"lost": "{name} a été plus rapide : {delta} pts",
+			"lostIn": "{name} a été plus rapide en {time} s : {delta} pts"
+		},
+		"closed": {
+			"declined": "{name} a refusé le duel.",
+			"cancelled": "{name} a annulé son invitation.",
+			"expired": "Le duel a expiré, aucun point n’a bougé."
+		}
+	},
+	"friends": {
+		"title": "Tes amis",
+		"find": "Trouver un joueur",
+		"placeholder": "Pseudo",
+		"searching": "Recherche…",
+		"friendTag": "Ami ✓",
+		"add": "Ajouter",
+		"accept": "Accepter",
+		"decline": "Refuser",
+		"cancelRequest": "Annuler la demande",
+		"cancel": "Annuler",
+		"noResult": "Aucun joueur trouvé.",
+		"incoming": "Demandes reçues",
+		"outgoing": "Demandes envoyées",
+		"list": "Amis ({count})",
+		"challenge": "Défier",
+		"remove": "Retirer",
+		"empty": "Pas encore d’amis : cherche un joueur par son pseudo.",
+		"sent": "Demande envoyée à {name}.",
+		"accepted": "{name} est maintenant ton ami.",
+		"declined": "Demande de {name} refusée.",
+		"cancelled": "Demande à {name} annulée.",
+		"requestDeleted": "Demande supprimée.",
+		"confirmRemove": "Retirer {name} de tes amis ?",
+		"removed": "{name} a été retiré de tes amis."
+	},
+	"social": {
+		"kicker": "LA VIE DU CLUB",
+		"title": "Amis et messages",
+		"tabsLabel": "Messagerie et amis",
+		"chat": "Chat",
+		"friends": "Amis",
+		"contactsTitle": "Gestion des contacts",
+		"contactsText": "Retrouve tes amis et gère tes demandes.",
+		"refresh": "Actualiser",
+		"noFriends": "Tu n’as pas encore d’amis. Recherche des membres pour commencer.",
+		"viewProfile": "Voir le profil de {name}",
+		"noIncoming": "Aucune demande en attente.",
+		"noOutgoing": "Aucune demande envoyée.",
+		"addTitle": "Ajouter un ami",
+		"searchLabel": "Rechercher un membre par pseudo",
+		"searchPlaceholder": "Rechercher un pseudo…",
+		"noMember": "Aucun membre trouvé.",
+		"typeHint": "Saisis un pseudo pour trouver un membre du club.",
+		"loadMore": "Charger plus de membres",
+		"loading": "Chargement…",
+		"searchingMembers": "Recherche des membres…",
+		"conversationWith": "Conversation avec {name}",
+		"privateMessages": "Messages privés",
+		"friendsOnly": "Échange uniquement avec tes amis.",
+		"selectFriend": "Sélectionne un ami pour discuter.",
+		"lockTitle": "Conversation réservée aux amis",
+		"chooseFriend": "Choisis un ami dans l’onglet Amis pour ouvrir la conversation.",
+		"historyLabel": "Historique des messages",
+		"loadingMessages": "Chargement des messages…",
+		"noMessages": "Pas encore de message. Lance la conversation !",
+		"messageLabel": "Ton message",
+		"messagePlaceholder": "Écris un message…",
+		"sending": "Envoi…",
+		"send": "Envoyer",
+		"footnote": "2000 caractères maximum · Les nouveaux messages arrivent automatiquement."
+	},
+	"theme": {
+		"title": "Apparence",
+		"legend": "Choisis le thème du site",
+		"saved": "Thème enregistré.",
+		"names": {
+			"auto": {
+				"name": "Automatique",
+				"description": "Biscuit ou Chocolat noir, selon le réglage clair/sombre de ton appareil"
+			},
+			"biscuit": {
+				"name": "Biscuit",
+				"description": "Clair : crème, caramel et chocolat"
+			},
+			"chocolat": {
+				"name": "Chocolat noir",
+				"description": "Sombre : chocolat noir et caramel"
+			},
+			"menthe": {
+				"name": "Menthe",
+				"description": "Clair : vert menthe frais"
+			},
+			"casino": {
+				"name": "Casino",
+				"description": "Sombre : tapis vert et or"
+			}
+		}
+	},
+	"profile": {
+		"title": "Profil",
+		"loading": "Chargement du profil…",
+		"memberSince": "Membre depuis le {date}",
+		"mine": "C’est ton profil.",
+		"friend": "Vous êtes amis.",
+		"requestSent": "Demande d’ami envoyée, en attente de réponse.",
+		"requestReceived": "{name} t’a envoyé une demande d’ami.",
+		"notFriend": "Vous n’êtes pas encore amis.",
+		"addFriend": "Ajouter en ami",
+		"accept": "Accepter la demande",
+		"challenge": "Défier en duel",
+		"editTitle": "Modifier mon profil",
+		"username": "Pseudo",
+		"email": "Email",
+		"save": "Enregistrer",
+		"saving": "Enregistrement…",
+		"saved": "Profil enregistré.",
+		"requestDone": "Demande envoyée.",
+		"acceptDone": "Vous êtes maintenant amis."
 	}
 }

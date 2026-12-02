@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-const UPDATED = new Date(2026, 10, 25);
+const UPDATED = new Date(2026, 11, 2);
 // Keys of privacy.collect and privacy.security in the translation files, in display order
-const COLLECTED = ["identity", "password", "id42", "badge", "friends", "apiKeys", "sessions"];
+const COLLECTED = ["identity", "password", "id42", "badge", "friends", "game", "apiKeys", "sessions"];
 const SECURITY = ["https", "bruteForce", "badge"];
 
 const { t, locale } = useI18n();
@@ -41,11 +41,16 @@ const updated = computed(() => UPDATED.toLocaleDateString(locale.value, { dateSt
 				<template #label><code>oauth_state</code></template>
 				<template #text>{{ t("privacy.cookieOauth") }}</template>
 			</i18n-t>
+			<i18n-t keypath="privacy.item" tag="li">
+				<template #label><code>twofa_pending</code></template>
+				<template #text>{{ t("privacy.cookieTwoFactor") }}</template>
+			</i18n-t>
 		</ul>
 		<i18n-t keypath="privacy.cookiesNote" tag="p">
 			<template #httpOnly><code>HttpOnly</code></template>
 			<template #secure><code>Secure</code></template>
 		</i18n-t>
+		<p>{{ t("privacy.storageNote") }}</p>
 
 		<h2>{{ t("privacy.securityTitle") }}</h2>
 		<ul>
