@@ -80,6 +80,8 @@ describe('jeu : catalogue', () => {
         ['etoile-filante', 10, 4],
         ['diamant-rouge', 25, 7],
         ['royale', 50, 10],
+        ['eclipse-solaire', 75, 13],
+        ['legende-astrale', 100, 16],
       ],
     );
     assert.deepEqual(json.keys, ['A', 'S', 'D', 'F', 'J', 'K', 'L']);

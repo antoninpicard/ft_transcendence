@@ -1431,7 +1431,7 @@ sequences; `keys` of a ticket is the length of its sequence.
 ```json
 {
   "keys": ["A", "S", "D", "F", "J", "K", "L"],
-  "items": [{ "id": "royale", "name": "Royale", "price": "20 €", "level": "Chaperonné", "keys": 10, "points": 50 }]
+  "items": [{ "id": "royale", "name": "Royale", "level": "Chaperonné", "keys": 10, "points": 50 }]
 }
 ```
 

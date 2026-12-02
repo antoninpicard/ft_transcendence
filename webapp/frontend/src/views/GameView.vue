@@ -38,8 +38,8 @@
         <aside class="game-right-column">
           <section class="game-panel game-picker">
             <h2 class="panel-heading">🎟 Choisir un jeu</h2>
-            <section v-for="group in ticketGroups" :key="group.price" class="ticket-level">
-              <h3>{{ group.price }} <span>{{ group.level }}</span></h3>
+            <section v-for="group in ticketGroups" :key="group.level" class="ticket-level">
+              <h3>{{ group.level }} <span>{{ group.keys }} touches</span></h3>
               <a
                 v-for="ticket in group.tickets"
                 :key="ticket.id"
@@ -100,12 +100,12 @@ async function loadCatalog() {
   if (catalog.value.length) game.start(catalog.value[catalog.value.length - 1]);
 }
 
-// Tickets grouped by price, in catalog order
+// Tickets grouped by level, in catalog order (the club has no money: a ticket costs nothing, it only pays points)
 const ticketGroups = computed(() => {
   const groups = [];
   for (const ticket of catalog.value) {
-    let group = groups.find((g) => g.price === ticket.price);
-    if (!group) groups.push(group = { price: ticket.price, level: ticket.level, tickets: [] });
+    let group = groups.find((g) => g.level === ticket.level);
+    if (!group) groups.push(group = { level: ticket.level, keys: ticket.keys, tickets: [] });
     group.tickets.push(ticket);
   }
   return groups;
