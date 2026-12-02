@@ -1,5 +1,5 @@
 import { computed, ref } from "vue";
-import { request } from "../api.js";
+import { request, errorMessage } from "../api.js";
 import { applyKey } from "./scratchRules.js";
 
 // One ticket, as a state machine:
@@ -50,7 +50,7 @@ export function useScratchTicket({ onRevealed } = {})
 		if (current !== attempt)
 			return;
 		if (!response.ok)
-			return fail(response.error || "Impossible de prendre ce ticket.", false);
+			return fail(errorMessage(response, "game"), false);
 		playId = response.data.id;
 		sequence.value = response.data.sequence.split("");
 		state.value = "scratching";
@@ -88,7 +88,7 @@ export function useScratchTicket({ onRevealed } = {})
 			// Network error, rate limit or server error: the ticket is still valid, sending again can work.
 			// Otherwise (already open, expired, refused) only a new ticket helps.
 			const transient = response.status === 0 || response.status === 429 || response.status >= 500;
-			return fail(response.error || "Le ticket n'a pas pu être ouvert.", transient);
+			return fail(errorMessage(response, "game"), transient);
 		}
 		points.value = response.data.points;
 		state.value = "revealed";
