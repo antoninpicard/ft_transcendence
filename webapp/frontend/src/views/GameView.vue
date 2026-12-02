@@ -2,14 +2,7 @@
   <div class="game-page scratch-page">
     <div class="game-shell">
       <div class="game-layout">
-        <aside class="game-panel leaderboard">
-          <h2 class="panel-heading">🏆 Classement</h2>
-          <p class="leaderboard-kicker">Les plus chanceux du club</p>
-          <div v-for="player in leaderboardRows" :key="player.key" class="leader-row" :class="{ 'player-row': player.current }">
-            <span class="leader-rank">{{ player.rank }}</span><strong>{{ player.name }}</strong><span class="leader-score">{{ player.score }}</span>
-          </div>
-          <p v-if="leaderboard.error.value" class="game-error" role="alert">{{ leaderboard.error.value }}</p>
-        </aside>
+        <GameSocialPanel />
 
         <section class="game-center scratch-center">
           <template v-if="game.ticket.value">
@@ -42,20 +35,31 @@
           <p v-else class="qte-instruction">Chargement des tickets…</p>
         </section>
 
-        <aside class="game-panel game-picker">
-          <h2 class="panel-heading">🎟 Choisir un jeu</h2>
-          <section v-for="group in ticketGroups" :key="group.price" class="ticket-level">
-            <h3>{{ group.price }} <span>{{ group.level }}</span></h3>
-            <a
-              v-for="ticket in group.tickets"
-              :key="ticket.id"
-              href="#"
-              :class="{ 'is-selected': game.ticket.value?.id === ticket.id }"
-              @click.prevent="game.start(ticket)"
-            >
-              <img class="mini-ticket-art" :src="imageOf(ticket)" :alt="'Aperçu ' + ticket.name">
-              <span><strong>{{ ticket.name }}</strong><small>{{ ticket.points }} points à gagner</small></span>
-            </a>
+        <aside class="game-right-column">
+          <section class="game-panel game-picker">
+            <h2 class="panel-heading">🎟 Choisir un jeu</h2>
+            <section v-for="group in ticketGroups" :key="group.price" class="ticket-level">
+              <h3>{{ group.price }} <span>{{ group.level }}</span></h3>
+              <a
+                v-for="ticket in group.tickets"
+                :key="ticket.id"
+                href="#"
+                :class="{ 'is-selected': game.ticket.value?.id === ticket.id }"
+                @click.prevent="game.start(ticket)"
+              >
+                <img class="mini-ticket-art" :src="imageOf(ticket)" :alt="'Aperçu ' + ticket.name">
+                <span><strong>{{ ticket.name }}</strong><small>{{ ticket.points }} points à gagner</small></span>
+              </a>
+            </section>
+          </section>
+
+          <section class="game-panel leaderboard">
+            <h2 class="panel-heading">🏆 Classement</h2>
+            <p class="leaderboard-kicker">Les plus chanceux du club</p>
+            <div v-for="player in leaderboardRows" :key="player.key" class="leader-row" :class="{ 'player-row': player.current }">
+              <span class="leader-rank">{{ player.rank }}</span><strong>{{ player.name }}</strong><span class="leader-score">{{ player.score }}</span>
+            </div>
+            <p v-if="leaderboard.error.value" class="game-error" role="alert">{{ leaderboard.error.value }}</p>
           </section>
         </aside>
       </div>
@@ -77,6 +81,7 @@ import { useLeaderboard } from '../game/useLeaderboard.js';
 import { imageOf } from '../game/tickets.js';
 import ScratchCard from '../components/ScratchCard.vue';
 import QteKeys from '../components/QteKeys.vue';
+import GameSocialPanel from '../components/social/GameSocialPanel.vue';
 
 const catalog = ref([]);
 const catalogError = ref('');
