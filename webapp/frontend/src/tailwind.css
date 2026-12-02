@@ -1,0 +1,27 @@
+/* Tailwind CSS: utility classes (flex, grid, gap-4, rounded-xl, bg-surface...) used in the templates.
+   No Preflight reset, so the pages written with style.css keep their look. Loaded after style.css:
+   a utility class wins over the element rules of style.css (button, input...).
+   The colors below are the theme tokens of themes.css, so every utility follows the chosen theme. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+@theme inline {
+	--color-bg: var(--bg);
+	--color-surface: var(--surface);
+	--color-surface-soft: var(--surface-soft);
+	--color-surface-solid: var(--surface-solid);
+	--color-surface-warm: var(--surface-warm);
+	--color-text: var(--text);
+	--color-text-soft: var(--text-soft);
+	--color-text-muted: var(--text-muted);
+	--color-accent: var(--accent);
+	--color-accent-strong: var(--accent-strong);
+	--color-on-accent: var(--on-accent);
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+	--color-danger: var(--danger);
+	--color-success-bg: var(--success-bg);
+	--color-success-text: var(--success-text);
+	--color-success-border: var(--success-border);
+	--font-serif: Georgia, "Times New Roman", serif;
+}
