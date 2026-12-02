@@ -12,12 +12,19 @@ import { authenticate } from './middlewares/authenticate.js';
 import { AppError } from './utils/AppError.js';
 import { createBadgeActions } from './services/badgeActions.js';
 import * as badgesService from './services/badges.service.js';
+import { createGameHub } from './realtime/gameHub.js';
+import { createDuelNotifier } from './realtime/duelNotifier.js';
 
 export function createApp({ rateLimit = env.NODE_ENV !== 'test' } = {}) {
   const app = express();
 
   app.set('trust proxy', 1);
   app.locals.badgeActions = createBadgeActions({ store: badgesService });
+  // The hub reports a player who left a duel; the notifier records the forfeit and tells both
+  const gameHub = createGameHub({ onAbandon: (duelId, userId) => duelNotifier.abandon(duelId, userId) });
+  const duelNotifier = createDuelNotifier(gameHub);
+  app.locals.gameHub = gameHub;
+  app.locals.duelNotifier = duelNotifier;
 
   app.disable('x-powered-by');
   app.use(helmet());
@@ -59,6 +66,34 @@ export function createApp({ rateLimit = env.NODE_ENV !== 'test' } = {}) {
         keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip),
       }),
     );
+    for (const path of [
+      '/api/game/tickets',
+      '/api/game/tickets/:id/reveal',
+      '/api/game/duels',
+      '/api/game/duels/:id/accept',
+      '/api/game/duels/:id/cancel',
+      '/api/game/duels/:id/reveal',
+    ]) {
+      app.post(
+        path,
+        limiter({
+          windowMs: 60_000,
+          limit: 30,
+          keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip),
+        }),
+      );
+    }
+    // A rush buys and reveals a ticket every second or two for 30 seconds
+    for (const path of ['/api/game/duels/:id/tickets', '/api/game/duels/:id/tickets/:ticketId/reveal']) {
+      app.post(
+        path,
+        limiter({
+          windowMs: 60_000,
+          limit: 120,
+          keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip),
+        }),
+      );
+    }
   }
 
   app.use('/api', apiRouter);

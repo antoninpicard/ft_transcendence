@@ -23,9 +23,9 @@ location = /50x.html {
     root /usr/share/nginx/html;
 }
 
-# --- API (webapp/backend): /api/... and its WebSocket /ws ---
+# --- API (webapp/backend): /api/... and its WebSockets /ws (badge) and /ws/game (duels) ---
 # Everything else (location /) still goes to BACKEND (the app).
-location ~ ^/(api/|ws$) {
+location ~ ^/(api/|ws$|ws/game$) {
     client_max_body_size 1m;
 
     include includes/cors.conf;

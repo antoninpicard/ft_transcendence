@@ -26,3 +26,7 @@ export async function removeFriend(req, res) {
   await friendsService.removeFriend(req.user.id, req.params.userId);
   res.status(204).end();
 }
+
+export async function search(req, res) {
+  res.json({ items: await friendsService.searchUsers(req.user.id, req.validatedQuery.q) });
+}

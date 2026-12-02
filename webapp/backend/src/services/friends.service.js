@@ -121,3 +121,28 @@ export async function areFriends(a, b) {
   );
   return Boolean(row);
 }
+
+export const SEARCH_LIMIT = 10;
+
+// Accounts whose username contains the text (any case), with the viewer's relation to each,
+// so the front can show the right button. An exact match comes first; the viewer is left out.
+export async function searchUsers(viewerId, text) {
+  const pattern = '%' + text.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+  const { rows } = await query(
+    `SELECT ${FRIEND_COLUMNS},
+            CASE WHEN f.status IS NULL THEN 'none'
+                 WHEN f.status = 'accepted' THEN 'friends'
+                 WHEN f.requester_id = $1 THEN 'request-sent'
+                 ELSE 'request-received'
+            END AS relation
+       FROM users u
+       LEFT JOIN friendships f
+         ON LEAST(f.requester_id, f.addressee_id) = LEAST(u.id, $1::uuid)
+        AND GREATEST(f.requester_id, f.addressee_id) = GREATEST(u.id, $1::uuid)
+      WHERE u.id <> $1 AND u.username ILIKE $2
+      ORDER BY lower(u.username) = lower($3) DESC, u.username, u.id
+      LIMIT $4`,
+    [viewerId, pattern, text, SEARCH_LIMIT],
+  );
+  return rows.map(({ relation, ...user }) => ({ user, relation }));
+}

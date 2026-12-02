@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { currentUser } from "./session.js";
 import { request } from "./api.js";
 import LanguageSwitcher from "./components/LanguageSwitcher.vue";
+import { isDark, toggleDark } from "./theme.js";
 
 const router = useRouter();
 const route = useRoute();
@@ -32,9 +33,17 @@ watchEffect(() =>
 			<RouterLink class="site-brand" to="/">CLB Private Club 🍪</RouterLink>
 			<div class="site-header-end">
 				<nav :aria-label="t('app.navLabel')">
+					<button
+						type="button"
+						class="secondary-button theme-toggle"
+						:aria-label="isDark ? t('app.toLightTheme') : t('app.toDarkTheme')"
+						:title="isDark ? t('app.lightTheme') : t('app.darkTheme')"
+						@click="toggleDark"
+					>{{ isDark ? "☀️" : "🌙" }}</button>
 					<template v-if="currentUser">
 						<RouterLink to="/home">{{ t("app.home") }}</RouterLink>
 						<RouterLink to="/game">{{ t("app.game") }}</RouterLink>
+						<RouterLink to="/duels">{{ t("app.duels") }}</RouterLink>
 						<RouterLink to="/settings">{{ t("app.settings") }}</RouterLink>
 						<button type="button" class="secondary-button" @click="logout">{{ t("app.logout") }}</button>
 					</template>

@@ -3,6 +3,7 @@ import { ref, onMounted } from "vue";
 import { currentUser } from "../session.js";
 import { request } from "../api.js";
 import { useI18n } from "vue-i18n";
+import FriendsPanel from "../components/FriendsPanel.vue";
 
 // Motivation quotes: the text is the key home.quotes.<key> of the translation files
 const QUOTES = [
@@ -102,5 +103,7 @@ onMounted(init);
 				<span class="action-link">{{ t("home.manage") }}</span>
 			</RouterLink>
 		</div>
+
+		<FriendsPanel />
 	</section>
 </template>
