@@ -21,9 +21,6 @@ all: $(ENV_FILE) $(SECRETS) $(CERT)
 	docker compose up -d vault
 	bash cybersecurity/vault/scripts/bootstrap.sh
 	docker compose up --build -d
-	# nginx resolves the app address only at startup: if the app was recreated with a new IP,
-	# the WAF would answer 502. Recreating nginx (not only restarting it) also attaches it to
-	# the current networks, in case a network was recreated.
 	docker compose up -d --force-recreate --no-deps nginx
 	@bash cybersecurity/waf/scripts/wait-healthy.sh cybersecurity-nginx-1
 	@echo ""
