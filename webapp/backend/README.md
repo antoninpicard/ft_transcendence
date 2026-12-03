@@ -205,7 +205,7 @@ noStore        Cache-Control: no-store on every /api response
 authenticate   Bearer key or session cookie → req.user (anonymous if neither)
   │
   ▼
-rate limits    per API key, then per route (login, register, badge login, 2FA, messages)
+rate limits    per API key, then per route (login, register, badge login, 2FA, messages, game)
   │
   ▼
 routes/        matches the URL, runs validate({ body, params, query }) and the
@@ -271,8 +271,9 @@ connection.
 `server.js` runs `SELECT 1` before listening. If the database is unreachable the
 process exits with a clear message instead of serving 500s.
 
-On `SIGINT` / `SIGTERM` it terminates the open badge WebSockets and closes the
-WebSocket server, stops accepting new requests, lets in-flight ones finish,
+On `SIGINT` / `SIGTERM` it terminates the open WebSockets of the badge reader
+(`/ws`) and of the game (`/ws/game`) and closes both WebSocket servers, stops the
+duel timers (`duelNotifier`, `gameHub`), stops accepting new requests, lets in-flight ones finish,
 releases the connection pool, then exits. A 10-second timer forces the
 exit if a request hangs.
 
@@ -389,9 +390,13 @@ The migrations in place today:
 | `007_create_ticket_plays.sql` | `ticket_plays` (one row per scratch ticket opened, with its points), indexed on `user_id` |
 | `008_server_side_tickets.sql` | `ticket_plays.sequence` (keys drawn by the server), `ticket_plays.revealed_at` (`NULL` while the ticket is in progress), `played_at` renamed `created_at`, and a unique partial index: one ticket in progress per player |
 | `009_add_user_theme.sql` | `users.theme` (`auto` by default): the color theme of the front chosen by the user |
+| `010_create_duels.sql` | `duels` (challenger, opponent, ticket, stake, status from `pending` to `finished` / `forfeit` / `declined` / `cancelled` / `expired`, winner), `duel_seats` (at most one open duel per player), `duel_results` (`+stake` / `-stake` paid by each duel) |
+| `011_add_rush_duels.sql` | `duels.mode` (`race` by default, or `rush`), a nullable `duels.ticket` (a rush has no shared ticket), and `duel_tickets`: the tickets of a rush, one in progress per player and duel, never counted on the leaderboard |
 
-Every table that points at `users` does so with `ON DELETE CASCADE`: deleting an
-account removes its sessions, badge, API keys, friendships, messages and ticket plays.
+Every column that points at `users` does so with `ON DELETE CASCADE`, except
+`duels.winner_id` (`ON DELETE SET NULL`): deleting an account removes its
+sessions, badge, API keys, friendships, messages, ticket plays, and the duels it
+played with their seats, results and tickets.
 
 > **Never edit a migration that has already been applied.** It is recorded in
 > `schema_migrations` and will not run again, so your database and your
@@ -497,14 +502,14 @@ the logs.
 | Code | When |
 |---|---|
 | `200` | successful read or update; also a friend request that is accepted on the spot, and a login (password or badge) that still waits for the 2FA code (`{ "twoFactorRequired": true }`) |
-| `201` | resource created (account, API key, friend request, message); registration also sets a `Location` header |
+| `201` | resource created (account, API key, friend request, message, scratch ticket, duel, rush ticket); registration also sets a `Location` header |
 | `204` | successful delete or logout, turning 2FA on or off, no body |
-| `400` | validation failed (body, params or query), malformed JSON, a body sent without `Content-Type: application/json`, a friend request or message to yourself, an unknown pagination cursor, or, for 2FA, a wrong code, `enable` before any `setup`, or `disable` while 2FA is off |
+| `400` | validation failed (body, params or query), malformed JSON, a body sent without `Content-Type: application/json`, a friend request or message to yourself, an unknown pagination cursor; for 2FA, a wrong code, `enable` before any `setup`, or `disable` while 2FA is off; for the game, a wrong key sequence, a ticket scratched too fast, a stake above the score, a duel against yourself, or a race or rush action on the other kind of duel |
 | `401` | a route that needs a login called without valid credentials; wrong login credentials; a wrong device token or badge login token; a missing, expired or wrong 2FA login code; or **any** `/api` request carrying an invalid `Authorization` header |
-| `403` | authenticated, but not the account owner; a route reserved to a browser session called with an API key; writing to someone who is not your friend; or a badge login from an address outside `BADGE_LOGIN_ALLOWED_IPS` |
+| `403` | authenticated, but not the account owner; a route reserved to a browser session called with an API key; writing to or challenging someone who is not your friend; or a badge login from an address outside `BADGE_LOGIN_ALLOWED_IPS` |
 | `404` | unknown route; missing user or API key; no pending friend request, or no friendship, with this user |
 | `405` | known path, unsupported method — carries an `Allow` header |
-| `409` | unique constraint violated, a friend request already pending or accepted, the 10-key limit reached, a badge action is already in progress, or 2FA already on (`setup`, `enable`) |
+| `409` | unique constraint violated, a friend request already pending or accepted, the 10-key limit reached, a badge action is already in progress, 2FA already on (`setup`, `enable`), a ticket already opened, a player already in a duel, or a duel no longer pending, not started yet or already over |
 | `413` | request body larger than 100 kB |
 | `429` | rate limit exceeded (see [Rate limiting](#rate-limiting)) |
 | `500` | unexpected server error |
@@ -579,8 +584,8 @@ What holds for every route, before the details of each one.
 ### Requests and responses
 
 - **Base path**: every route lives under `/api` (`http://localhost:3001/api`
-  with `npm run dev`, `https://localhost:8443/api` behind the WAF with `make`). The WebSocket is `/ws`, outside
-  `/api`.
+  with `npm run dev`, `https://localhost:8443/api` behind the WAF with `make`). The two WebSockets,
+  `/ws` (badge reader) and `/ws/game` (duels), are outside `/api`.
 - **Bodies are JSON.** Send `Content-Type: application/json`; a body sent with
   any other type is not parsed and fails validation with `400`. Malformed JSON
   is `400`, a body over 100 kB is `413`.
@@ -722,6 +727,7 @@ A valid key is refused with `403` (`Cette action exige une session`) on:
 | `POST /badge/pairing`, `GET /badge`, `DELETE /badge` | a stolen key must not link an attacker's badge to the account |
 | `DELETE /users/:id` | deleting the account is irreversible |
 | `POST /game/tickets`, `POST /game/tickets/:id/reveal` | the game is played in the browser, not by scripts |
+| `GET /game/duels/current`, `POST /game/duels`, `POST /game/duels/:id/accept`, `POST /game/duels/:id/cancel`, `POST /game/duels/:id/reveal`, `POST /game/duels/:id/tickets`, `POST /game/duels/:id/tickets/:ticketId/reveal` | same: duels are played in the browser |
 | `GET /auth/2fa`, `POST /auth/2fa/setup`, `POST /auth/2fa/enable`, `POST /auth/2fa/disable` | a stolen key must not replace the 2FA secret or turn 2FA off |
 
 Routes that need a login answer `401` without credentials, before any `403`.
@@ -1249,6 +1255,8 @@ IETF draft 6 headers). Beyond the limit the answer is `429`
 | `POST /messages/:userId` | 30 per minute | authenticated user |
 | `POST /game/tickets` | 30 per minute | authenticated user |
 | `POST /game/tickets/:id/reveal` | 30 per minute | authenticated user |
+| `POST /game/duels`, `POST /game/duels/:id/accept`, `POST /game/duels/:id/cancel`, `POST /game/duels/:id/reveal` | 30 per minute each | authenticated user |
+| `POST /game/duels/:id/tickets`, `POST /game/duels/:id/tickets/:ticketId/reveal` | 120 per minute each | authenticated user (a rush opens a ticket every second or two for 30 seconds) |
 
 The key counter counts every request made with the key, errors included, and
 ignores session and anonymous requests. The message counter is shared between
@@ -1648,7 +1656,9 @@ checked without SQL: environment parsing (`env`), cookie flags (`cookies`),
 API key format and hashing (`apiKey`), `Authorization` header rejection
 (`authenticate`), the login, registration and 2FA limits (`rate-limit`), IP
 normalisation (`ip`), TOTP codes against the RFC 6238 test vectors (`totp`),
-the badge state machine, the kiosk guard and the `503`s of
+the ticket draw and payouts of the game (`gameRules`), the duel rules, the
+game hub, the duel notifications and the `/ws/game` socket (`duels`), the
+badge state machine, the kiosk guard and the `503`s of
 an unconfigured badge reader (`badge*`), and the `503` / redirect of an
 unconfigured 42 login (`oauth`).
 This is the property `npm test` (and only `npm test`) has: `npm run test:db`,
@@ -1665,8 +1675,11 @@ schema and its constraints (`schema`), registration, login, logout and `me`
 `authenticate`), friends and profile relation (`friends`), messages and their
 pagination (`messages`), two-factor authentication and `GET /auth/session`
 (`twoFactor-http`), the 42 login (`oauth-*`), the badge reader and its
-WebSocket (`badge*`) — the last two including their 2FA step — and graceful
-shutdown (`server-shutdown`). Run them with
+WebSocket (`badge*`) — the last two including their 2FA step —, the front theme
+on the profile (`theme`), the friend search (`friends-search`), the scratch-ticket
+game: catalogue, buying and opening a ticket, leaderboard, access
+(`game`), the duels: invitation, play, expiry, `/ws/game` socket and rush
+(`duels`), and graceful shutdown (`server-shutdown`). Run them with
 `npm run test:db` against a running database (`npm run db:up`, then
 `npm run migrate`). Each test creates its own accounts with random usernames
 and deletes them on exit, so the suite never needs an empty database and never
