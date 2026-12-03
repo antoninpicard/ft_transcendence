@@ -25,7 +25,6 @@ all: $(ENV_FILE) $(SECRETS) $(CERT)
 	# the WAF would answer 502. Recreating nginx (not only restarting it) also attaches it to
 	# the current networks, in case a network was recreated.
 	docker compose up -d --force-recreate --no-deps nginx
-	# "Site ready" only once the WAF really answers (Docker healthcheck)
 	@bash cybersecurity/waf/scripts/wait-healthy.sh cybersecurity-nginx-1
 	@echo ""
 	@echo "Site ready: https://localhost:8443 (accept the self-signed certificate warning in the browser)"
