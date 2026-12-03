@@ -8,6 +8,9 @@ import FriendRequests from "./FriendRequests.vue";
 import UserSearch from "./UserSearch.vue";
 import ChatConversation from "./ChatConversation.vue";
 
+// The two tabs of the panel; each one is also its translation key (social.chat, social.friends)
+const TABS = ["chat", "friends"];
+
 const { t, locale } = useI18n();
 const friends = ref([]);
 const incoming = ref([]);
@@ -240,36 +243,31 @@ onUnmounted(() =>
 </script>
 
 <template>
-  <section class="game-social">
-    <header class="social-heading">
+  <section class="flex min-h-0 min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-linear-145 from-gradient-from to-gradient-to p-4 shadow-panel max-[520px]:p-[13px]">
+    <header>
       <div>
-        <p class="social-kicker">{{ t("social.kicker") }}</p>
-        <h2>{{ t("social.title") }}</h2>
+        <p class="mt-0 mb-1 text-[0.7rem] font-bold tracking-[0.16em] text-accent-strong">{{ t("social.kicker") }}</p>
+        <h2 class="m-0 text-[clamp(1.2rem,2vw,1.55rem)] text-text">{{ t("social.title") }}</h2>
       </div>
     </header>
 
-    <nav class="social-tabs" :aria-label="t('social.tabsLabel')">
+    <nav class="grid grid-cols-2 gap-1.5 rounded-[11px] border border-line bg-surface p-[5px]" :aria-label="t('social.tabsLabel')">
       <button
+        v-for="tab in TABS"
+        :key="tab"
         type="button"
-        class="social-tab"
-        :class="{ 'is-active': activeTab === 'chat' }"
-        :aria-pressed="activeTab === 'chat'"
-        @click="activeTab = 'chat'"
-      >{{ t("social.chat") }}</button>
-      <button
-        type="button"
-        class="social-tab"
-        :class="{ 'is-active': activeTab === 'friends' }"
-        :aria-pressed="activeTab === 'friends'"
-        @click="activeTab = 'friends'"
+        class="btn-plain flex min-h-[38px] items-center justify-center gap-2 rounded-lg border px-2.5 py-[7px] text-sm"
+        :class="activeTab === tab ? 'border-line bg-surface-solid text-text shadow-tab hover:bg-surface-solid hover:shadow-tab' : 'border-transparent text-text-soft hover:bg-surface-soft hover:text-text'"
+        :aria-pressed="activeTab === tab"
+        @click="activeTab = tab"
       >
-        {{ t("social.friends") }}
-        <span v-if="incoming.length" class="social-tab-count">{{ incoming.length }}</span>
+        {{ t("social." + tab) }}
+        <span v-if="tab === 'friends' && incoming.length" class="inline-grid h-[19px] min-w-[19px] place-items-center rounded-full bg-accent px-1 text-[0.68rem] text-on-accent">{{ incoming.length }}</span>
       </button>
     </nav>
 
-    <p v-if="error" class="social-feedback is-error" role="alert">{{ error }}</p>
-    <p v-if="notice" class="social-feedback" role="status">{{ notice }}</p>
+    <p v-if="error" class="m-0 rounded-lg bg-surface-highlight px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
+    <p v-if="notice" class="m-0 rounded-lg bg-surface-highlight px-3 py-2 text-sm text-text-soft" role="status">{{ notice }}</p>
 
     <ChatConversation
       v-if="activeTab === 'chat'"
@@ -281,13 +279,13 @@ onUnmounted(() =>
       @send="sendMessage"
     />
 
-    <div v-else class="social-options-layout">
-      <div class="social-options-heading">
+    <div v-else class="grid grid-cols-1 items-start gap-3">
+      <div class="flex items-center justify-between gap-2 max-[520px]:items-start">
         <div>
-          <h3>{{ t("social.contactsTitle") }}</h3>
-          <p>{{ t("social.contactsText") }}</p>
+          <h3 class="m-0 text-base text-text">{{ t("social.contactsTitle") }}</h3>
+          <p class="mt-0.5 mb-0 text-xs text-text-soft">{{ t("social.contactsText") }}</p>
         </div>
-        <button type="button" class="social-refresh" :disabled="loading" @click="refreshSocialData">{{ t("social.refresh") }}</button>
+        <button type="button" class="m-0 min-h-8 shrink-0 px-2 py-1 text-xs" :disabled="loading" @click="refreshSocialData">{{ t("social.refresh") }}</button>
       </div>
       <FriendList
         :friends="friends"
@@ -314,26 +312,3 @@ onUnmounted(() =>
     </div>
   </section>
 </template>
-
-<style scoped>
-.game-social { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, var(--gradient-from), var(--gradient-to)); box-shadow: 0 10px 26px rgb(var(--shadow-rgb) / .07); }
-.social-heading h2 { margin: 0; color: var(--text); font-size: clamp(1.2rem, 2vw, 1.55rem); }
-.social-kicker { margin: 0 0 3px; color: var(--accent-strong); font-size: .7rem; font-weight: 700; letter-spacing: .16em; }
-.social-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
-.social-tab { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; margin: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; box-shadow: none; color: var(--text-soft); font-size: .88rem; }
-.social-tab:hover { transform: none; background: var(--surface-soft); box-shadow: none; color: var(--text); }
-.social-tab.is-active { border-color: var(--line); background: var(--surface-solid); box-shadow: 0 2px 6px rgb(var(--shadow-rgb) / .08); color: var(--text); }
-.social-tab-count { display: inline-grid; min-width: 19px; height: 19px; place-items: center; padding: 0 4px; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: .68rem; }
-.social-options-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
-.social-options-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.social-options-heading h3 { margin: 0; color: var(--text); font-size: 1rem; }
-.social-options-heading p { margin: 2px 0 0; color: var(--text-soft); font-size: .76rem; }
-.social-refresh { flex: 0 0 auto; min-height: 32px; margin: 0; padding: 5px 9px; font-size: .75rem; }
-.social-feedback { margin: 0; padding: 9px 12px; border-radius: 8px; background: var(--surface-highlight); color: var(--text-soft); font-size: .85rem; }
-.social-feedback.is-error { background: var(--surface-highlight); color: var(--danger); }
-@media (max-width: 520px)
-{
-  .game-social { padding: 13px; }
-  .social-options-heading { align-items: flex-start; }
-}
-</style>

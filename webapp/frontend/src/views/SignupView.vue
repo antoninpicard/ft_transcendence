@@ -51,9 +51,9 @@ async function submitSignup()
 </script>
 
 <template>
-	<section class="auth-page">
+	<section class="panel [&_button]:w-full [&>p]:my-[18px] [&>p]:text-center">
 		<h1>{{ t("signup.title") }}</h1>
-		<form novalidate @submit.prevent="submitSignup">
+		<form class="grid gap-2.5" novalidate @submit.prevent="submitSignup">
 			<label for="username">{{ t("signup.username") }}</label>
 			<input id="username" v-model="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="20" required>
 			<label for="email">{{ t("signup.email") }}</label>
@@ -61,7 +61,7 @@ async function submitSignup()
 			<label for="password">{{ t("signup.password") }}</label>
 			<input id="password" v-model="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
 			<button type="submit" :disabled="loading">{{ loading ? t("signup.submitting") : t("signup.submit") }}</button>
-			<p v-if="error" class="form-message error-message" role="alert">{{ error }}</p>
+			<p v-if="error" class="form-message text-danger" role="alert">{{ error }}</p>
 		</form>
 		<p><RouterLink to="/login">{{ t("signup.haveAccount") }}</RouterLink></p>
 	</section>

@@ -8,7 +8,7 @@ const { t, locale } = useI18n();
 </script>
 
 <template>
-	<select class="language-switcher" :value="locale" :aria-label="t('language.label')" @change="setLanguage($event.target.value)">
+	<select class="min-h-9 w-auto cursor-pointer px-2.5 py-1.5":value="locale" :aria-label="t('language.label')" @change="setLanguage($event.target.value)">
 		<option v-for="lang in LANGUAGES" :key="lang" :value="lang" :lang="lang">{{ t("language." + lang) }}</option>
 	</select>
 </template>

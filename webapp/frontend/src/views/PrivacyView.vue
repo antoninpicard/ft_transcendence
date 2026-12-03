@@ -14,7 +14,7 @@ const updated = computed(() => UPDATED.toLocaleDateString(locale.value, { dateSt
 </script>
 
 <template>
-	<article class="content-panel">
+	<article class="panel panel-wide">
 		<h1>{{ t("privacy.title") }}</h1>
 		<p>{{ t("common.lastUpdate", { date: updated }) }}</p>
 

@@ -36,14 +36,14 @@ async function submitCode()
 </script>
 
 <template>
-	<section class="auth-page">
+	<section class="panel [&_button]:w-full [&>p]:my-[18px] [&>p]:text-center">
 		<h1>{{ t("twoFactor.title") }}</h1>
 		<p>{{ t("twoFactor.intro") }}</p>
-		<form novalidate @submit.prevent="submitCode">
+		<form class="grid gap-2.5" novalidate @submit.prevent="submitCode">
 			<label for="code">{{ t("common.code") }}</label>
 			<input id="code" v-model="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
 			<button type="submit" :disabled="loading">{{ loading ? t("twoFactor.submitting") : t("twoFactor.submit") }}</button>
-			<p v-if="error" class="form-message error-message" role="alert">{{ error }}</p>
+			<p v-if="error" class="form-message text-danger" role="alert">{{ error }}</p>
 		</form>
 		<p><RouterLink to="/login">{{ t("twoFactor.restart") }}</RouterLink></p>
 	</section>

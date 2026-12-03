@@ -1,52 +1,28 @@
 <script setup>
 // The key sequence to type: the done keys, the next one, the rest. Shared by solo and duels.
-defineProps({
+const props = defineProps({
 	sequence: { type: Array, required: true },
 	step: { type: Number, default: 0 }
 });
+
+// Tailwind colors of a key: green once typed, raised and highlighted for the next one, plain for the rest
+function keyClass(index)
+{
+	if (index < props.step)
+		return "border-success-border bg-success-bg text-success-text shadow-key-done";
+	if (index === props.step)
+		return "-translate-y-0.5 border-key-next-border bg-key-next-bg text-key-text shadow-key-next";
+	return "border-key-border bg-key-bg text-key-text shadow-key";
+}
 </script>
 
 <template>
-	<div class="qte-sequence">
+	<div class="flex flex-wrap justify-center gap-2 max-[620px]:gap-[7px] max-[380px]:gap-1.5">
 		<span
 			v-for="(key, index) in sequence"
 			:key="index"
-			class="qte-key"
-			:class="{ 'is-done': index < step, 'is-next': index === step }"
+			class="grid h-[42px] w-[38px] place-items-center rounded-[7px] border-2 text-base font-black max-[620px]:h-[38px] max-[620px]:w-[34px] max-[380px]:h-9 max-[380px]:w-[30px] max-[380px]:text-[0.9rem]"
+			:class="keyClass(index)"
 		>{{ key }}</span>
 	</div>
 </template>
-
-<style scoped>
-.qte-sequence {
-	display: flex;
-	justify-content: center;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-.qte-key {
-	display: grid;
-	width: 38px;
-	height: 42px;
-	place-items: center;
-	border: 2px solid var(--key-border);
-	border-radius: 7px;
-	background: var(--key-bg);
-	color: var(--key-text);
-	font-size: 1rem;
-	font-weight: 900;
-	box-shadow: 0 3px 0 var(--key-border);
-}
-.qte-key.is-next {
-	border-color: var(--key-next-border);
-	background: var(--key-next-bg);
-	transform: translateY(-2px);
-	box-shadow: 0 5px 0 var(--key-next-border);
-}
-.qte-key.is-done {
-	border-color: var(--success-border);
-	background: var(--success-bg);
-	color: var(--success-text);
-	box-shadow: 0 2px 0 var(--success-border);
-}
-</style>

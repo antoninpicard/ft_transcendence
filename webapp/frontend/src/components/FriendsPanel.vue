@@ -8,6 +8,13 @@ import { request, errorMessage } from "../api.js";
 // after each action the lists are loaded again.
 const SEARCH_DELAY_MS = 300;
 
+// Tailwind classes repeated in the four lists of the panel
+const LIST = "m-0 list-none p-0";
+const ROW = "flex flex-wrap items-center justify-between gap-2 border-t border-line-soft py-2";
+const NAME = "text-text [overflow-wrap:anywhere]";
+const ACTIONS = "flex flex-wrap items-center gap-2";
+const SMALL = "m-0 min-h-9 px-3 py-1.5 text-sm";
+
 const { t } = useI18n();
 
 const friends = ref([]);
@@ -110,37 +117,37 @@ onUnmounted(() => clearTimeout(searchTimer));
 </script>
 
 <template>
-	<section id="amis" class="home-card friends-panel" aria-labelledby="friends-title">
-		<h2 id="friends-title">{{ t("friends.title") }}</h2>
+	<section id="amis" class="card mt-5 [&_h3]:mt-2.5 [&_h3]:mb-0 [&_h3]:text-base [&_h3]:text-text" aria-labelledby="friends-title">
+		<h2 id="friends-title" class="m-0 text-accent-strong">{{ t("friends.title") }}</h2>
 
-		<label class="friends-search">
+		<label class="grid gap-1.5 text-sm text-text-soft">
 			<span>{{ t("friends.find") }}</span>
 			<input v-model="query" type="search" maxlength="32" :placeholder="t('friends.placeholder')" autocomplete="off" @input="onSearchInput">
 		</label>
-		<p v-if="searching" class="friends-empty">{{ t("friends.searching") }}</p>
-		<ul v-else-if="query.trim()" class="friends-list">
-			<li v-for="item in results" :key="item.user.id">
-				<RouterLink :to="'/profile/' + item.user.id"><strong>{{ item.user.username }}</strong></RouterLink>
-				<span class="friends-actions">
-					<span v-if="item.relation === 'friends'" class="friends-tag">{{ t("friends.friendTag") }}</span>
-					<button v-else-if="item.relation === 'none'" type="button" :disabled="pending.has(item.user.id)" @click="add(item.user)">{{ t("friends.add") }}</button>
-					<button v-else-if="item.relation === 'request-received'" type="button" :disabled="pending.has(item.user.id)" @click="accept(item.user)">{{ t("friends.accept") }}</button>
-					<button v-else type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">{{ t("friends.cancelRequest") }}</button>
+		<p v-if="searching" class="m-0 text-sm text-text-soft">{{ t("friends.searching") }}</p>
+		<ul v-else-if="query.trim()" :class="LIST">
+			<li v-for="item in results" :key="item.user.id" :class="ROW">
+				<RouterLink :to="'/profile/' + item.user.id"><strong :class="NAME">{{ item.user.username }}</strong></RouterLink>
+				<span :class="ACTIONS">
+					<span v-if="item.relation === 'friends'" class="text-sm font-bold text-text-soft">{{ t("friends.friendTag") }}</span>
+					<button v-else-if="item.relation === 'none'" type="button" :class="SMALL" :disabled="pending.has(item.user.id)" @click="add(item.user)">{{ t("friends.add") }}</button>
+					<button v-else-if="item.relation === 'request-received'" type="button" :class="SMALL" :disabled="pending.has(item.user.id)" @click="accept(item.user)">{{ t("friends.accept") }}</button>
+					<button v-else type="button" class="btn-secondary" :class="SMALL" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">{{ t("friends.cancelRequest") }}</button>
 				</span>
 			</li>
-			<li v-if="!results.length" class="friends-empty">{{ t("friends.noResult") }}</li>
+			<li v-if="!results.length" class="m-0 text-sm text-text-soft">{{ t("friends.noResult") }}</li>
 		</ul>
 
-		<p v-if="message" class="friends-message" :class="{ 'has-error': failed }" role="status">{{ message }}</p>
+		<p v-if="message" class="m-0 text-sm font-bold" :class="failed ? 'text-danger' : 'text-text-soft'" role="status">{{ message }}</p>
 
 		<template v-if="incoming.length">
 			<h3>{{ t("friends.incoming") }}</h3>
-			<ul class="friends-list">
-				<li v-for="item in incoming" :key="item.user.id">
-					<strong>{{ item.user.username }}</strong>
-					<span class="friends-actions">
-						<button type="button" :disabled="pending.has(item.user.id)" @click="accept(item.user)">{{ t("friends.accept") }}</button>
-						<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="decline(item.user)">{{ t("friends.decline") }}</button>
+			<ul :class="LIST">
+				<li v-for="item in incoming" :key="item.user.id" :class="ROW">
+					<strong :class="NAME">{{ item.user.username }}</strong>
+					<span :class="ACTIONS">
+						<button type="button" :class="SMALL" :disabled="pending.has(item.user.id)" @click="accept(item.user)">{{ t("friends.accept") }}</button>
+						<button type="button" class="btn-secondary" :class="SMALL" :disabled="pending.has(item.user.id)" @click="decline(item.user)">{{ t("friends.decline") }}</button>
 					</span>
 				</li>
 			</ul>
@@ -148,93 +155,26 @@ onUnmounted(() => clearTimeout(searchTimer));
 
 		<template v-if="outgoing.length">
 			<h3>{{ t("friends.outgoing") }}</h3>
-			<ul class="friends-list">
-				<li v-for="item in outgoing" :key="item.user.id">
-					<strong>{{ item.user.username }}</strong>
-					<span class="friends-actions">
-						<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">{{ t("friends.cancel") }}</button>
+			<ul :class="LIST">
+				<li v-for="item in outgoing" :key="item.user.id" :class="ROW">
+					<strong :class="NAME">{{ item.user.username }}</strong>
+					<span :class="ACTIONS">
+						<button type="button" class="btn-secondary" :class="SMALL" :disabled="pending.has(item.user.id)" @click="cancel(item.user)">{{ t("friends.cancel") }}</button>
 					</span>
 				</li>
 			</ul>
 		</template>
 
 		<h3>{{ t("friends.list", { count: friends.length }) }}</h3>
-		<ul v-if="friends.length" class="friends-list">
-			<li v-for="item in friends" :key="item.user.id">
-				<RouterLink :to="'/profile/' + item.user.id"><strong>{{ item.user.username }}</strong></RouterLink>
-				<span class="friends-actions">
-					<RouterLink class="action-link" :to="{ path: '/duels', query: { adversaire: item.user.id } }">{{ t("friends.challenge") }}</RouterLink>
-					<button type="button" class="secondary-button" :disabled="pending.has(item.user.id)" @click="remove(item.user)">{{ t("friends.remove") }}</button>
+		<ul v-if="friends.length" :class="LIST">
+			<li v-for="item in friends" :key="item.user.id" :class="ROW">
+				<RouterLink :to="'/profile/' + item.user.id"><strong :class="NAME">{{ item.user.username }}</strong></RouterLink>
+				<span :class="ACTIONS">
+					<RouterLink class="action-link" :class="SMALL" :to="{ path: '/duels', query: { adversaire: item.user.id } }">{{ t("friends.challenge") }}</RouterLink>
+					<button type="button" class="btn-secondary" :class="SMALL" :disabled="pending.has(item.user.id)" @click="remove(item.user)">{{ t("friends.remove") }}</button>
 				</span>
 			</li>
 		</ul>
-		<p v-else class="friends-empty">{{ t("friends.empty") }}</p>
+		<p v-else class="m-0 text-sm text-text-soft">{{ t("friends.empty") }}</p>
 	</section>
 </template>
-
-<style scoped>
-.friends-panel {
-	margin-top: 20px;
-}
-.friends-panel h3 {
-	margin: 10px 0 0;
-	color: var(--text);
-	font-size: 1rem;
-}
-.friends-search {
-	display: grid;
-	gap: 6px;
-	color: var(--text-soft);
-	font-size: .9rem;
-}
-.friends-list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.friends-list li {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 8px 0;
-	border-top: 1px solid var(--line-soft);
-}
-.friends-list strong {
-	color: var(--text);
-	overflow-wrap: anywhere;
-}
-.friends-actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-}
-.friends-actions button,
-.friends-actions .action-link {
-	min-height: 36px;
-	margin: 0;
-	padding: 6px 12px;
-	font-size: .85rem;
-}
-.friends-tag {
-	color: var(--text-soft);
-	font-size: .85rem;
-	font-weight: 700;
-}
-.friends-empty {
-	margin: 0;
-	color: var(--text-soft);
-	font-size: .9rem;
-}
-.friends-message {
-	margin: 0;
-	color: var(--text-soft);
-	font-size: .9rem;
-	font-weight: 700;
-}
-.friends-message.has-error {
-	color: var(--danger);
-}
-</style>

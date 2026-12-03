@@ -54,12 +54,12 @@ function statusText(value, onKey, offKey)
 	return t(offKey);
 }
 
-// CSS class of a security status: green when it is on
+// Tailwind classes of a security status: green when it is on, red otherwise
 function statusClass(value)
 {
 	if (value)
-		return "status-on";
-	return "status-off";
+		return "bg-success-bg text-success-text";
+	return "bg-surface-soft text-danger";
 }
 
 // On arrival: a first motivation quote and the security status of the account
@@ -73,34 +73,34 @@ onMounted(init);
 </script>
 
 <template>
-	<section class="home">
-		<p class="home-kicker" aria-hidden="true">♠ ♥ CLB PRIVATE CLUB ♦ ♣</p>
-		<h1 class="home-title">{{ t("home.welcome", { name: currentUser?.username }) }}</h1>
+	<section class="mx-auto my-5 w-full max-w-[900px]">
+		<p class="m-0 text-center text-sm font-bold tracking-[0.3em] text-accent-strong" aria-hidden="true">♠ ♥ CLB PRIVATE CLUB ♦ ♣</p>
+		<h1 class="mt-1.5 mb-[22px] text-center text-[clamp(1.8rem,5vw,2.6rem)]">{{ t("home.welcome", { name: currentUser?.username }) }}</h1>
 
-		<RouterLink class="home-card home-card-play" to="/game">
-			<span class="home-card-icon" aria-hidden="true">🎟</span>
-			<div class="home-play-text">
-				<h2>{{ t("home.playTitle") }}</h2>
-				<p>{{ t("home.playText") }}</p>
+		<RouterLink class="card mb-5 flex-row items-center gap-6 border-2 border-accent bg-linear-150 from-gradient-from to-hero-to p-[clamp(24px,5vw,40px)] max-[620px]:flex-col max-[620px]:text-center" to="/game">
+			<span class="text-[clamp(4rem,12vw,6.5rem)] leading-none" aria-hidden="true">🎟</span>
+			<div class="grid flex-1 gap-2">
+				<h2 class="m-0 text-[clamp(1.6rem,4vw,2.3rem)] text-text">{{ t("home.playTitle") }}</h2>
+				<p class="m-0 text-[1.05rem] text-text-soft">{{ t("home.playText") }}</p>
 			</div>
-			<span class="action-link home-play-button">{{ t("home.playButton") }}</span>
+			<span class="action-link self-center px-6 py-3.5 text-lg whitespace-nowrap max-[620px]:w-full max-[620px]:text-center">{{ t("home.playButton") }}</span>
 		</RouterLink>
 
-		<div class="home-row">
-			<figure class="home-card home-quote">
-				<p class="home-quote-label">{{ t("home.quoteLabel") }}</p>
-				<blockquote>{{ t("home.quote", { text: t("home.quotes." + quote.key) }) }}</blockquote>
-				<figcaption>— {{ quote.author }}</figcaption>
-				<button type="button" class="secondary-button" @click="newQuote">{{ t("home.quoteOther") }}</button>
+		<div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+			<figure class="card">
+				<p class="m-0 text-sm font-bold tracking-[0.05em] text-text-soft">{{ t("home.quoteLabel") }}</p>
+				<blockquote class="m-0 text-lg text-text italic">{{ t("home.quote", { text: t("home.quotes." + quote.key) }) }}</blockquote>
+				<figcaption class="font-bold text-accent-strong">— {{ quote.author }}</figcaption>
+				<button type="button" class="btn-secondary mt-auto self-start" @click="newQuote">{{ t("home.quoteOther") }}</button>
 			</figure>
 
-			<RouterLink class="home-card" to="/settings">
-				<h2>{{ t("home.securityTitle") }}</h2>
-				<ul class="status-list">
-					<li :class="statusClass(twoFactorOn)">{{ t("home.twoFactorStatus", { status: statusText(twoFactorOn, "home.twoFactorOn", "home.twoFactorOff") }) }}</li>
-					<li :class="statusClass(badgeLinked)">{{ t("home.badgeStatus", { status: statusText(badgeLinked, "home.badgeOn", "home.badgeOff") }) }}</li>
+			<RouterLink class="card" to="/settings">
+				<h2 class="m-0 text-accent-strong">{{ t("home.securityTitle") }}</h2>
+				<ul class="m-0 grid list-none gap-1.5 p-0">
+					<li class="rounded-lg px-2.5 py-1.5" :class="statusClass(twoFactorOn)">{{ t("home.twoFactorStatus", { status: statusText(twoFactorOn, "home.twoFactorOn", "home.twoFactorOff") }) }}</li>
+					<li class="rounded-lg px-2.5 py-1.5" :class="statusClass(badgeLinked)">{{ t("home.badgeStatus", { status: statusText(badgeLinked, "home.badgeOn", "home.badgeOff") }) }}</li>
 				</ul>
-				<span class="action-link">{{ t("home.manage") }}</span>
+				<span class="action-link mt-auto self-start">{{ t("home.manage") }}</span>
 			</RouterLink>
 		</div>
 

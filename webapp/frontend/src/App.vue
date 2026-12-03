@@ -28,14 +28,14 @@ watchEffect(() =>
 </script>
 
 <template>
-	<div class="app-shell">
-		<header class="site-header">
-			<RouterLink class="site-brand" to="/">CLB Private Club 🍪</RouterLink>
-			<div class="site-header-end">
-				<nav :aria-label="t('app.navLabel')">
+	<div class="mx-auto w-full max-w-[1180px]">
+		<header class="mx-auto mb-7 flex items-center justify-between gap-[18px] rounded-[15px] border border-line bg-surface px-5 py-3.5 max-[620px]:flex-col max-[620px]:items-start">
+			<RouterLink class="text-xl text-text no-underline" to="/">CLB Private Club 🍪</RouterLink>
+			<div class="flex flex-wrap items-center gap-4">
+				<nav class="flex flex-wrap items-center gap-4" :aria-label="t('app.navLabel')">
 					<button
 						type="button"
-						class="secondary-button theme-toggle"
+						class="btn-secondary m-0 min-h-9 min-w-10 px-2 py-1.5 leading-none"
 						:aria-label="isDark ? t('app.toLightTheme') : t('app.toDarkTheme')"
 						:title="isDark ? t('app.lightTheme') : t('app.darkTheme')"
 						@click="toggleDark"
@@ -46,7 +46,7 @@ watchEffect(() =>
 						<RouterLink to="/duels">{{ t("app.duels") }}</RouterLink>
 						<RouterLink :to="'/profile/' + currentUser.id">{{ t("app.profile") }}</RouterLink>
 						<RouterLink to="/settings">{{ t("app.settings") }}</RouterLink>
-						<button type="button" class="secondary-button" @click="logout">{{ t("app.logout") }}</button>
+						<button type="button" class="btn-secondary m-0 min-h-9 px-3 py-1.5" @click="logout">{{ t("app.logout") }}</button>
 					</template>
 					<template v-else>
 						<RouterLink to="/login">{{ t("app.login") }}</RouterLink>
@@ -61,7 +61,7 @@ watchEffect(() =>
 			<RouterView />
 		</main>
 
-		<footer class="site-footer">
+		<footer class="mt-8 flex justify-center gap-5 text-sm">
 			<RouterLink to="/privacy">{{ t("app.privacy") }}</RouterLink>
 			<RouterLink to="/terms">{{ t("app.terms") }}</RouterLink>
 		</footer>
