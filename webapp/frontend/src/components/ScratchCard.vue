@@ -17,81 +17,19 @@ const { t } = useI18n();
 </script>
 
 <template>
-	<div class="scratch-ticket" :class="{ 'is-small': small }">
-		<img class="ticket-art ticket-size" :src="image" :alt="t('game.ticketAlt', { name })">
-		<div v-if="revealed" class="revealed-prize">
-			<strong>{{ prize }}</strong>
-			<span>{{ label || t("game.prizeUnit") }}</span>
+	<div class="relative overflow-hidden rounded-[13px] bg-surface-soft" :class="small ? 'w-full max-w-40 shadow-ticket-small' : 'w-full max-w-[330px] shadow-ticket'">
+		<img class="invisible block h-auto w-full" :src="image" :alt="t('game.ticketAlt', { name })">
+		<div v-if="revealed" class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-prize-bg text-prize-text">
+			<strong class="leading-none font-black" :class="small ? 'text-[2.2rem]' : 'text-[clamp(3rem,10vw,5rem)]'">{{ prize }}</strong>
+			<span class="text-xs font-black tracking-[0.18em]">{{ label || t("game.prizeUnit") }}</span>
 		</div>
+		<!-- The cover is cut from the left as the keys are typed (clip-path follows the progress) -->
 		<img
-			class="ticket-art ticket-cover"
-			:class="{ 'is-scratched': revealed }"
+			class="pointer-events-none absolute inset-0 block size-full object-fill transition-[clip-path] duration-[160ms] ease-out [clip-path:inset(0_0_0_var(--scratch-progress,0%))]"
+			:class="{ invisible: revealed }"
 			:style="{ '--scratch-progress': progress + '%' }"
 			:src="image"
 			:alt="t('game.coverAlt', { name })"
 		>
 	</div>
 </template>
-
-<style scoped>
-.scratch-ticket {
-	position: relative;
-	width: min(100%, 330px);
-	overflow: hidden;
-	border-radius: 13px;
-	background: var(--surface-soft);
-	box-shadow: 0 13px 22px rgb(var(--shadow-rgb) / 0.24);
-}
-.scratch-ticket.is-small {
-	width: min(100%, 160px);
-	box-shadow: 0 6px 12px rgb(var(--shadow-rgb) / 0.2);
-}
-.ticket-art {
-	display: block;
-	width: 100%;
-	height: auto;
-}
-.ticket-size {
-	visibility: hidden;
-}
-.ticket-cover {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	object-fit: fill;
-	clip-path: inset(0 0 0 var(--scratch-progress, 0%));
-	transition: clip-path .16s ease-out;
-	pointer-events: none;
-}
-.ticket-cover.is-scratched {
-	visibility: hidden;
-}
-.revealed-prize {
-	position: absolute;
-	inset: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 5px;
-	color: var(--prize-text);
-	background: var(--prize-bg);
-}
-.revealed-prize strong {
-	font-size: clamp(3rem, 10vw, 5rem);
-	line-height: 1;
-	font-weight: 900;
-}
-.is-small .revealed-prize strong {
-	font-size: 2.2rem;
-}
-.revealed-prize span {
-	font-size: .8rem;
-	font-weight: 900;
-	letter-spacing: .18em;
-}
-@media (prefers-reduced-motion: reduce) {
-	.ticket-cover { transition: none; }
-}
-</style>

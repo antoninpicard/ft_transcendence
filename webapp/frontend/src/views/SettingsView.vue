@@ -76,15 +76,15 @@ onUnmounted(() => pairingSocket?.close());
 </script>
 
 <template>
-	<section class="content-panel">
+	<section class="panel panel-wide">
 		<h1>{{ t("settings.title") }}</h1>
 		<ThemeSettings />
 
 		<h2>{{ t("settings.badgeTitle") }}</h2>
 		<p class="form-message" role="status" aria-live="polite">{{ badgeStatus }}</p>
-		<div class="actions">
+		<div class="mt-6 flex flex-wrap gap-3 [&_button]:mt-0">
 			<button type="button" @click="startPairing">{{ t("settings.link") }}</button>
-			<button v-if="linked" type="button" class="secondary-button" @click="unlink">{{ t("settings.unlink") }}</button>
+			<button v-if="linked" type="button" class="btn-secondary" @click="unlink">{{ t("settings.unlink") }}</button>
 		</div>
 		<p v-if="pairingStatus" class="form-message" role="status" aria-live="polite">{{ pairingStatus }}</p>
 

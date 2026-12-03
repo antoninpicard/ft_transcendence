@@ -102,17 +102,17 @@ onMounted(refreshStatus);
 	<h2>{{ t("twoFactorSettings.title") }}</h2>
 	<p class="form-message" role="status" aria-live="polite">{{ status }}</p>
 
-	<div v-if="enabled === false && !qrImage" class="actions">
+	<div v-if="enabled === false && !qrImage" class="mt-6 flex flex-wrap gap-3 [&_button]:mt-0">
 		<button type="button" @click="startSetup">{{ t("twoFactorSettings.enable") }}</button>
 	</div>
 
-	<form v-if="enabled === false && qrImage" class="two-factor-setup" novalidate @submit.prevent="confirmEnable">
+	<form v-if="enabled === false && qrImage" class="mt-4 grid gap-2.5" novalidate @submit.prevent="confirmEnable">
 		<p>{{ t("twoFactorSettings.scan") }}</p>
-		<img :src="qrImage" :alt="t('twoFactorSettings.qrAlt')" width="200" height="200">
+		<img class="justify-self-center rounded-[9px] border border-line bg-white" :src="qrImage" :alt="t('twoFactorSettings.qrAlt')" width="200" height="200">
 		<i18n-t keypath="twoFactorSettings.manualKey" tag="p">
 			<template #secret><code>{{ secret }}</code></template>
 		</i18n-t>
-		<i18n-t keypath="twoFactorSettings.warning" tag="p" class="form-message warning-message" role="note">
+		<i18n-t keypath="twoFactorSettings.warning" tag="p" class="form-message border-l-4 border-accent-strong" role="note">
 			<template #label><strong>{{ t("twoFactorSettings.warningLabel") }}</strong></template>
 		</i18n-t>
 		<label for="enable-code">{{ t("common.code") }}</label>
@@ -120,11 +120,11 @@ onMounted(refreshStatus);
 		<button type="submit">{{ t("twoFactorSettings.confirm") }}</button>
 	</form>
 
-	<form v-if="enabled" class="two-factor-setup" novalidate @submit.prevent="disable">
-		<p class="form-message warning-message" role="note">{{ t("twoFactorSettings.disableWarning") }}</p>
+	<form v-if="enabled" class="mt-4 grid gap-2.5" novalidate @submit.prevent="disable">
+		<p class="form-message border-l-4 border-accent-strong" role="note">{{ t("twoFactorSettings.disableWarning") }}</p>
 		<label for="disable-code">{{ t("twoFactorSettings.currentCode") }}</label>
 		<input id="disable-code" v-model="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
-		<button type="submit" class="secondary-button">{{ t("twoFactorSettings.disable") }}</button>
+		<button type="submit" class="btn-secondary">{{ t("twoFactorSettings.disable") }}</button>
 	</form>
 
 	<p v-if="message" class="form-message" role="status" aria-live="polite">{{ message }}</p>

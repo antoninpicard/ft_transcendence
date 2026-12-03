@@ -178,11 +178,14 @@ Vault cannot be unsealed after a restart.
 
 - **Frontend:** **Vue 3** + Vue Router, built with **Vite** (`webapp/frontend/`), served
   by a small Express server (`webapp/frontend/server.js`, the `app` service). Styling
-  solution: **Tailwind CSS 4** (utility classes, `@tailwindcss/vite`, set up in
-  `src/tailwind.css`; used for example in `src/views/ProfileView.vue`), on top of shared
-  design tokens and component styles (`src/style.css`, `src/game.css`, scoped `<style>`
-  blocks). Tailwind's colors are mapped to the theme tokens (`@theme` in
-  `src/tailwind.css`), so a utility like `bg-surface` follows the chosen theme. Every
+  solution: **Tailwind CSS 4** for the whole front (`@tailwindcss/vite` in
+  `vite.config.js`). Every page and component is styled with utility classes in its
+  template (`flex`, `grid`, `gap-3`, `rounded-2xl`, `max-[620px]:flex-col`...); there is
+  no other stylesheet and no `<style>` block. `src/tailwind.css` is the only Tailwind
+  file: the theme (`@theme`: Tailwind's colors, shadows and animation are mapped to the
+  theme tokens, so a utility like `bg-surface` follows the chosen theme), the base layer
+  (default look of the buttons, fields and links, written with `@apply`) and a few
+  shared component classes (`panel`, `btn-secondary`, `choice`...). Every
   color is a token defined per theme in `src/themes.css`; `src/theme.js` lists the themes
   and applies the chosen one (`data-theme` on `<html>`). `npm run check:contrast` in
   `webapp/frontend` checks every theme against the WCAG 2.2 AA contrast guidelines
@@ -299,7 +302,8 @@ points, the maximum the subject counts (see [Bonus modules](#bonus-modules)).
 
 - **Frontend:** Vue 3 with Vue Router (`webapp/frontend/src`): single-file components,
   reactive state (`ref`), a route guard that checks the session before each page, and
-  a shared session state (`src/session.js`). Built with Vite.
+  a shared session state (`src/session.js`). Built with Vite, styled with Tailwind CSS 4
+  on every page (`src/tailwind.css`).
 - **Backend:** Express 5 (`webapp/backend/src`): routers, middlewares (authentication,
   validation with zod, rate limits, error handler), controllers and services.
 - **Why:** see the justification in the Technical Stack section.
@@ -691,7 +695,11 @@ all built on the duels: 1v1 matches between friends, played live on two computer
 - **anpicard**:
   - Login page, signup page, settings page and 2FA pages in Vue (`webapp/frontend`), and
     the `app` service that serves them.
-  - Profile page (`/profile/:id`) and the Tailwind CSS setup of the front.
+  - Profile page (`/profile/:id`), the Tailwind CSS setup of the front, and the move of
+    every page and component to Tailwind utility classes (`src/tailwind.css`).
+    Challenge: keeping the exact look of the site and the 5 color themes while removing
+    every hand-written stylesheet: Tailwind's colors are mapped to the theme tokens, and
+    the CSS layers (base, components, utilities) let a utility class always win.
   - 42 OAuth and badge reader, first in a standalone server, then ported into the team API
     with lucnavar (`webapp/backend`), who reviewed and hardened them.
   - 2FA (TOTP) in the API and in the front.
@@ -749,8 +757,8 @@ all built on the duels: 1v1 matches between friends, played live on two computer
     now computed from the state (`computed`) and translated again when the language
     changes.
 - **tmarion**: visual identity of the site (cream and chocolate theme, Georgia font,
-  layout and responsive design in `src/style.css`), the scratch-ticket game page
-  (`GameView.vue`, `src/game.css`, ticket images), the first Vue version of the front, and
+  layout and responsive design, first in CSS files, now in Tailwind classes), the
+  scratch-ticket game page (`GameView.vue`, ticket images), the first Vue version of the front, and
   the friends and messages panel of the game page (`src/components/social/`).
   - **Challenges:** moving the first static pages to Vue components while keeping the
     design, and making the layout work on small screens.
