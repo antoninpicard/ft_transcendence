@@ -72,7 +72,6 @@ function formatTime(value) {
           rows="2"
           maxlength="2000"
           :placeholder="t('social.messagePlaceholder')"
-          :disabled="sending"
           @keydown.enter.exact.prevent="submit"
         />
         <button type="submit" class="m-0 max-[520px]:self-end" :disabled="!draft.trim() || sending">
