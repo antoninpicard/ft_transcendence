@@ -448,6 +448,8 @@ export function useDuel({ onRevealed, onFinished } = {})
 
 	function start()
 	{
+		// The balance and the invites come from the API: do not wait for the socket, which can be down
+		refresh();
 		socket.open();
 	}
 

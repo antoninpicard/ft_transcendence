@@ -69,7 +69,8 @@ export const env = {
       ? '*'
       : corsOrigin
           .split(',')
-          .map((origin) => origin.trim())
+          // A browser sends its Origin without a trailing slash: "https://site/" would never match
+          .map((origin) => origin.trim().replace(/\/+$/, ''))
           .filter(Boolean),
   corsCredentials: corsOrigin !== '*',
 };
