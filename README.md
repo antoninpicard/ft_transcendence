@@ -695,11 +695,7 @@ all built on the duels: 1v1 matches between friends, played live on two computer
 - **anpicard**:
   - Login page, signup page, settings page and 2FA pages in Vue (`webapp/frontend`), and
     the `app` service that serves them.
-  - Profile page (`/profile/:id`), the Tailwind CSS setup of the front, and the move of
-    every page and component to Tailwind utility classes (`src/tailwind.css`).
-    Challenge: keeping the exact look of the site and the 5 color themes while removing
-    every hand-written stylesheet: Tailwind's colors are mapped to the theme tokens, and
-    the CSS layers (base, components, utilities) let a utility class always win.
+  - Profile page (`/profile/:id`) and the Tailwind CSS setup of the front.
   - 42 OAuth and badge reader, first in a standalone server, then ported into the team API
     with lucnavar (`webapp/backend`), who reviewed and hardened them.
   - 2FA (TOTP) in the API and in the front.
@@ -759,9 +755,13 @@ all built on the duels: 1v1 matches between friends, played live on two computer
 - **tmarion**: visual identity of the site (cream and chocolate theme, Georgia font,
   layout and responsive design, first in CSS files, now in Tailwind classes), the
   scratch-ticket game page (`GameView.vue`, ticket images), the first Vue version of the front, and
-  the friends and messages panel of the game page (`src/components/social/`).
+  the friends and messages panel of the game page (`src/components/social/`), and the
+  move of every page and component to Tailwind utility classes (`src/tailwind.css`).
   - **Challenges:** moving the first static pages to Vue components while keeping the
-    design, and making the layout work on small screens.
+    design, and making the layout work on small screens. For the Tailwind port: keeping
+    the exact look of the site and the color themes while removing every hand-written
+    stylesheet: Tailwind's colors are mapped to the theme tokens, and the CSS layers
+    (base, components, utilities) let a utility class always win.
 - **fdeleard**:
   - Server side of the game: the API draws each ticket's key sequence, checks it (with a
     minimum time per key) and pays the points (`/api/game`, `ticket_plays`), and the
