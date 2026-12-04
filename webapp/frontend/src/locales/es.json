@@ -343,6 +343,10 @@
 			"notFound": "Este jugador no existe.",
 			"conflict": "Este usuario o correo ya está en uso."
 		},
+		"profileEdit": {
+			"invalid": "Nombre de usuario o email no válido: revisa el formulario.",
+			"conflict": "Este nombre de usuario o email ya está en uso."
+		},
 		"apiKey": {
 			"conflict": "Has alcanzado el límite de 10 claves API.",
 			"notFound": "Esta clave API ya no existe."

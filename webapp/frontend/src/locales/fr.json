@@ -343,6 +343,10 @@
 			"notFound": "Ce joueur n’existe pas.",
 			"conflict": "Ce pseudo ou cet email est déjà utilisé."
 		},
+		"profileEdit": {
+			"invalid": "Pseudo ou email invalide : vérifie le formulaire.",
+			"conflict": "Ce pseudo ou cet email est déjà utilisé."
+		},
 		"apiKey": {
 			"conflict": "Tu as atteint la limite de 10 clés API.",
 			"notFound": "Cette clé API n'existe plus."

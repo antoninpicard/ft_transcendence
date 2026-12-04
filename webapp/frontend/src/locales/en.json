@@ -343,6 +343,10 @@
 			"notFound": "This player does not exist.",
 			"conflict": "This username or email is already used."
 		},
+		"profileEdit": {
+			"invalid": "Invalid username or email: check the form.",
+			"conflict": "This username or email is already used."
+		},
 		"apiKey": {
 			"conflict": "You have reached the limit of 10 API keys.",
 			"notFound": "This API key no longer exists."
