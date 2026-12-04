@@ -115,8 +115,8 @@ onMounted(refresh);
 </script>
 
 <template>
-	<section class="mt-8 border-t border-line-soft pt-6">
-		<h2 class="mt-0 text-[1.12rem] text-text">{{ t("apiKeySettings.title") }}</h2>
+	<section>
+		<h2>{{ t("apiKeySettings.title") }}</h2>
 		<p class="mb-4 text-sm text-text-soft">
 			{{ t("apiKeySettings.intro") }}
 		</p>
