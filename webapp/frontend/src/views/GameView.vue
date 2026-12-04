@@ -1,254 +1,172 @@
 <template>
-  <div class="game-page scratch-page">
-    <div class="game-shell">
-      <div class="game-layout">
-        <GameSocialPanel />
+  <div class="mx-auto w-full max-w-[1440px]">
+    <!-- Social on the left, ticket in the middle, picker and leaderboard on the right; two columns on a tablet, one on a phone -->
+    <div class="grid grid-cols-[minmax(300px,1.05fr)_minmax(320px,1.2fr)_minmax(245px,0.85fr)] items-start gap-[18px] max-[1100px]:grid-cols-[minmax(280px,1fr)_minmax(300px,1fr)] max-[1100px]:gap-4 max-[760px]:grid-cols-1 max-[760px]:gap-3.5">
+      <GameSocialPanel class="col-start-1 row-start-1 max-[1100px]:col-span-full max-[1100px]:row-start-2 max-[760px]:row-start-auto" />
 
-        <section class="game-center scratch-center">
-          <h2 class="game-title">{{ selected.name }}</h2>
+      <section class="col-start-2 row-start-1 min-h-[510px] min-w-0 rounded-[20px] border border-line bg-linear-160 from-gradient-from to-gradient-to p-7 text-center shadow-stage max-[1100px]:col-start-1 max-[760px]:row-start-auto max-[760px]:min-h-0 max-[620px]:px-[13px] max-[620px]:py-4 max-[380px]:px-2.5 max-[380px]:py-3.5">
+        <template v-if="game.ticket.value">
+          <h2 class="game-title">{{ ticketName(game.ticket.value) }}</h2>
           <div class="scratch-stage">
-            <div class="scratch-ticket">
-              <img class="ticket-art ticket-size" :src="selected.image" :alt="'Ticket à gratter ' + selected.name">
-              <div v-if="isRevealed" class="revealed-prize">
-                <strong>{{ selected.gain }}</strong>
-                <span>POINTS</span>
-              </div>
-              <img
-                class="ticket-art ticket-cover"
-                :class="{ 'is-scratched': isRevealed }"
-                :style="{ '--scratch-progress': scratchProgress + '%' }"
-                :src="selected.image"
-                :alt="'Couverture à gratter du ticket ' + selected.name"
-              >
-            </div>
+            <ScratchCard
+              :image="imageOf(game.ticket.value)"
+              :name="ticketName(game.ticket.value)"
+              :progress="game.progress.value"
+              :revealed="game.state.value === 'revealed'"
+              :prize="game.points.value ?? ''"
+            />
           </div>
-          <div v-if="!isRevealed" class="qte-panel" aria-live="polite">
-            <p class="qte-instruction">Qte2Fou</p>
-            <div class="qte-sequence">
-              <span v-for="(key, index) in qteSequence" :key="index" class="qte-key" :class="{ 'is-done': index < currentStep, 'is-next': index === currentStep }">{{ key }}</span>
-            </div>
-            <p class="qte-feedback" :class="{ 'has-error': qteError }">{{ qteError ? 'Raté ! Recommence la séquence.' : currentStep + ' / ' + qteSequence.length + ' touches' }}</p>
+
+          <div class="qte-panel" aria-live="polite">
+            <template v-if="game.state.value === 'starting' || game.state.value === 'scratching'">
+              <p class="qte-instruction">{{ t("game.qteTitle") }}</p>
+              <QteKeys :sequence="game.sequence.value" :step="game.step.value" />
+              <p class="qte-feedback" :class="{ 'text-danger': game.mistake.value }">{{ feedback }}</p>
+            </template>
+            <p v-else-if="game.state.value === 'revealing'" class="qte-instruction">{{ t("game.opening") }}</p>
+            <button v-else-if="game.state.value === 'revealed'" type="button" @click="game.start(game.ticket.value)">{{ t("game.replay") }} <kbd class="ml-1.5 text-[0.75em] opacity-85">{{ t("game.enterKey") }}</kbd></button>
+            <template v-else-if="game.state.value === 'error'">
+              <p class="game-error" role="alert">{{ game.error.value }}</p>
+              <button type="button" @click="game.retry()">{{ t("game.retry") }}</button>
+            </template>
           </div>
+        </template>
+        <p v-else-if="catalogError" class="game-error" role="alert">{{ catalogError }}</p>
+        <p v-else class="qte-instruction">{{ t("game.loadingTickets") }}</p>
+      </section>
+
+      <aside class="col-start-3 row-start-1 grid min-w-0 content-start gap-3.5 max-[1100px]:col-start-2 max-[760px]:col-start-1 max-[760px]:row-start-auto">
+        <section class="game-panel">
+          <h2 class="mt-0 mb-3.5 text-[1.12rem] text-text">{{ t("game.picker") }}</h2>
+          <section v-for="group in ticketGroups" :key="group.level" class="mt-3 border-t border-line-soft pt-3">
+            <h3 class="mt-0 mb-2 flex items-center justify-between text-base text-accent-strong">{{ group.level }} <span class="text-[0.68rem] font-normal text-text-muted">{{ t("game.keysCount", { count: group.keys }) }}</span></h3>
+            <a
+              v-for="ticket in group.tickets"
+              :key="ticket.id"
+              href="#"
+              class="mt-[7px] flex items-center gap-2.5 rounded-[10px] border p-2 font-normal text-text no-underline transition-[border-color,background-color,translate] duration-150 hover:translate-x-0.5 hover:bg-surface-soft hover:text-text"
+              :class="game.ticket.value?.id === ticket.id ? 'border-accent-strong bg-surface-soft' : 'border-transparent bg-surface-warm hover:border-line'"
+              @click.prevent="game.start(ticket)"
+            >
+              <img class="block h-[42px] w-[58px] shrink-0 rounded-[5px] object-cover" :src="imageOf(ticket)" :alt="t('game.previewAlt', { name: ticketName(ticket) })">
+              <span><strong class="block text-[0.82rem]">{{ ticketName(ticket) }}</strong><small class="mt-px block text-[0.7rem] text-text-soft">{{ t("game.toWin", { points: ticket.points }) }}</small></span>
+            </a>
+          </section>
         </section>
 
-        <aside class="game-right-column">
-          <section class="game-panel game-picker">
-            <h2 class="panel-heading">🎟 Choisir un jeu</h2>
-            <section v-for="group in ticketGroups" :key="group.price" class="ticket-level">
-              <h3>{{ group.price }} <span>{{ group.label }}</span></h3>
-              <a
-                v-for="ticket in group.tickets"
-                :key="ticket.name"
-                href="#"
-                :class="{ 'is-selected': selected.name === ticket.name }"
-                @click.prevent="selectTicket(ticket)"
-              >
-                <img class="mini-ticket-art" :src="ticket.image" :alt="'Aperçu ' + ticket.name">
-                <span><strong>{{ ticket.name }}</strong></span>
-              </a>
-            </section>
-          </section>
-
-          <section class="game-panel leaderboard">
-            <h2 class="panel-heading">🏆 Classement</h2>
-            <p class="leaderboard-kicker">Les plus chanceux du club</p>
-            <div v-for="player in leaderboard" :key="player.name" class="leader-row" :class="{ 'player-row': player.current }">
-              <span class="leader-rank">{{ player.rank }}</span><strong>{{ player.name }}</strong><span class="leader-score">{{ player.score }}</span>
-            </div>
-          </section>
-        </aside>
-      </div>
-      <p class="sample-note">Maquette visuelle uniquement — tickets, scores et gains fictifs. Aucun jeu ni paiement n'est activé.</p>
+        <section class="game-panel relative max-[760px]:grid max-[760px]:grid-cols-2 max-[760px]:gap-x-4 max-[620px]:grid-cols-1">
+          <h2 class="col-span-full mt-0 mb-3.5 text-[1.12rem] text-text">{{ t("game.leaderboard") }}</h2>
+          <p class="col-span-full -mt-2 mb-3.5 text-[0.82rem] text-text-soft">{{ t("game.leaderboardKicker") }}</p>
+          <div
+            v-for="player in leaderboardRows"
+            :key="player.key"
+            class="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2 border-t border-line-soft py-2.5 text-sm max-[1100px]:grid-cols-[24px_minmax(0,1fr)_auto] max-[1100px]:gap-1.5"
+            :class="{ '-mx-2 mt-2.5 -mb-1 rounded-[9px] bg-surface-highlight px-2': player.current }"
+          >
+            <span class="font-bold text-accent-strong">{{ player.rank }}</span><strong class="[overflow-wrap:anywhere]">{{ player.name }}</strong><span class="text-[0.82rem] font-bold whitespace-nowrap text-text-soft">{{ player.score }}</span>
+          </div>
+          <p v-if="leaderboard.error.value" class="game-error" role="alert">{{ leaderboard.error.value }}</p>
+        </section>
+      </aside>
     </div>
+    <p class="sample-note">{{ t("game.sampleNote") }}</p>
   </div>
 </template>
 
 <script setup>
-import GameSocialPanel from "../components/social/GameSocialPanel.vue";
+// This view only displays the solo game: the tickets come from the API (GET /api/game/catalog),
+// the ticket state machine lives in useScratchTicket, the scoreboard in useLeaderboard.
+// The duels have their own page (DuelView).
 import { computed, ref, onMounted, onUnmounted } from 'vue';
-import '../game.css';
-import ticket1 from '../assets/tickets/ticket_1.JPG';
-import ticket2 from '../assets/tickets/ticket_2.JPG';
-import ticket3 from '../assets/tickets/ticket_3.JPG';
+import { useI18n } from 'vue-i18n';
+import { request, errorMessage } from '../api.js';
+import { currentUser } from '../session.js';
+import { useScratchTicket } from '../game/useScratchTicket.js';
+import { useLeaderboard } from '../game/useLeaderboard.js';
+import { imageOf, ticketName, levelName } from '../game/tickets.js';
+import ScratchCard from '../components/ScratchCard.vue';
+import QteKeys from '../components/QteKeys.vue';
+import GameSocialPanel from '../components/social/GameSocialPanel.vue';
 
-const tickets = [
-  { name: 'ticket stionnable', group: '5 €', qteLength: 4, image: ticket1, gain: '10' },
-  { name: 'ticket résistible', group: '10 €', qteLength: 7, image: ticket2, gain: '25' },
-  { name: 'ticket stimable', group: '20 €', qteLength: 10, image: ticket3, gain: '50' }
-];
+const { t } = useI18n();
+const catalog = ref([]);
+const catalogError = ref('');
+const leaderboard = useLeaderboard();
+const game = useScratchTicket({ onRevealed: leaderboard.set });
 
-const selected = ref(tickets[2]);
-const isRevealed = ref(false);
-const qteKeys = ['A', 'S', 'D', 'F', 'J', 'K', 'L'];
-const qteSequence = ref(makeSequence(selected.value.qteLength));
-const currentStep = ref(0);
-const qteError = ref(false);
-const scratchProgress = computed(() => Math.round((currentStep.value / qteSequence.value.length) * 100));
-
-function makeSequence(length) {
-  return Array.from({ length }, () => qteKeys[Math.floor(Math.random() * qteKeys.length)]);
-}
-
-function resetQte() {
-  qteSequence.value = makeSequence(selected.value.qteLength);
-  currentStep.value = 0;
-  qteError.value = false;
-  isRevealed.value = false;
-}
-
-function handleQteKeydown(event) {
-  if (isRevealed.value || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-  const pressedKey = event.key.toUpperCase();
-  if (!qteKeys.includes(pressedKey)) return;
-
-  if (pressedKey === qteSequence.value[currentStep.value]) {
-    qteError.value = false;
-    currentStep.value += 1;
-    if (currentStep.value === qteSequence.value.length) {
-      isRevealed.value = true;
-        }
-  } else {
-    currentStep.value = 0;
-      qteError.value = true;
+async function loadCatalog() {
+  const response = await request('GET', '/api/game/catalog');
+  if (!response.ok) {
+    catalogError.value = errorMessage(response, 'game');
+    return;
   }
+  catalog.value = response.data.items;
+  game.setKeys(response.data.keys);
+  // Start with the most expensive ticket, as before
+  if (catalog.value.length) game.start(catalog.value[catalog.value.length - 1]);
 }
 
-function selectTicket(ticket) {
-  selected.value = ticket;
-  resetQte();
+// Tickets grouped by level, in catalog order (the club has no money: a ticket costs nothing, it only pays points).
+// The level is translated here, so the groups follow a language change.
+const ticketGroups = computed(() => {
+  const groups = [];
+  for (const ticket of catalog.value) {
+    const level = levelName(ticket);
+    let group = groups.find((g) => g.level === level);
+    if (!group) groups.push(group = { level, keys: ticket.keys, tickets: [] });
+    group.tickets.push(ticket);
+  }
+  return groups;
+});
+
+const feedback = computed(() => {
+  if (game.state.value === 'starting') return t('game.preparing');
+  if (game.mistake.value) return t('game.qteMissed');
+  return t('game.qteProgress', { done: game.step.value, total: game.sequence.value.length });
+});
+
+function handleKeydown(event) {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.key === 'Enter') return handleEnter(event);
+  if (game.press(event.key.toUpperCase())) event.preventDefault();
 }
 
-onMounted(() => window.addEventListener('keydown', handleQteKeydown));
-onUnmounted(() => window.removeEventListener('keydown', handleQteKeydown));
+// Enter replays the same ticket once it is revealed, so the hands stay on the keyboard.
+// On a focused button or link, Enter keeps its own meaning (it clicks it).
+function handleEnter(event) {
+  if (event.target instanceof HTMLElement && event.target.closest('button, a')) return;
+  if (game.state.value !== 'revealed') return;
+  event.preventDefault();
+  game.start(game.ticket.value);
+}
 
-const ticketGroups = computed(() => [
-  { price: '5 €', label: 'Débutant', tickets: tickets.filter(t => t.group === '5 €') },
-  { price: '10 €', label: 'Classique', tickets: tickets.filter(t => t.group === '10 €') },
-  { price: '20 €', label: 'Chaperonné', tickets: tickets.filter(t => t.group === '20 €') }
-]);
+const MEDALS = ['🥇', '🥈', '🥉'];
+const rankLabel = (rank) => (rank === null ? '—' : MEDALS[rank - 1] ?? String(rank));
 
-const leaderboard = [
-  { rank: '🥇', name: '', score: ' pts' },
-  { rank: '🥈', name: '', score: ' pts' },
-  { rank: '🥉', name: '', score: ' pts' },
-  { rank: '4', name: '', score: ' pts' },
-  { rank: '5', name: '', score: ' pts' },
-  { rank: '6', name: 'vous', score: ' pts', current: true }
-];
+const leaderboardRows = computed(() => {
+  const myId = currentUser.value?.id;
+  const { top, me } = leaderboard.board.value;
+  const rows = top.map((entry) => ({
+    key: entry.user.id,
+    rank: rankLabel(entry.rank),
+    name: entry.user.id === myId ? t('game.youName', { name: entry.user.username }) : entry.user.username,
+    score: t('game.points', { score: entry.score }),
+    current: entry.user.id === myId,
+  }));
+  if (!rows.some((row) => row.current)) {
+    rows.push({ key: 'me', rank: rankLabel(me.rank), name: t('game.you'), score: t('game.points', { score: me.score }), current: true });
+  }
+  return rows;
+});
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown);
+  loadCatalog();
+  leaderboard.startPolling();
+});
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown);
+  leaderboard.stopPolling();
+});
 </script>
-
-<style scoped>
-.scratch-ticket {
-  position: relative;
-  width: min(100%, 330px);
-  overflow: hidden;
-  border-radius: 13px;
-  background: #f5e8ce;
-  box-shadow: 0 13px 22px rgba(75, 45, 32, .24);
-}
-.ticket-art {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.ticket-size {
-  visibility: hidden;
-}
-.ticket-cover {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  clip-path: inset(0 0 0 var(--scratch-progress, 0%));
-  transition: clip-path .16s ease-out;
-  pointer-events: none;
-}
-.ticket-cover.is-scratched {
-  visibility: hidden;
-}
-.revealed-prize {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: #7b2f18;
-  background: #fff4d9;
-  opacity: 1;
-}
-.revealed-prize strong {
-  font-size: clamp(3rem, 10vw, 5rem);
-  line-height: 1;
-  font-weight: 900;
-}
-.revealed-prize span {
-  font-size: .8rem;
-  font-weight: 900;
-  letter-spacing: .18em;
-}
-.mini-ticket-art {
-  display: block;
-  width: 58px;
-  height: 42px;
-  flex: 0 0 58px;
-  object-fit: cover;
-  border-radius: 5px;
-}
-.qte-panel {
-  margin: 18px auto 8px;
-  text-align: center;
-}
-.qte-instruction {
-  margin: 0 0 10px;
-  color: var(--ink, #49372c);
-  font-weight: 700;
-}
-.qte-sequence {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.qte-key {
-  display: grid;
-  width: 38px;
-  height: 42px;
-  place-items: center;
-  border: 2px solid #c9b99e;
-  border-radius: 7px;
-  background: #fffaf0;
-  color: #5d4938;
-  font-size: 1rem;
-  font-weight: 900;
-  box-shadow: 0 3px 0 #c9b99e;
-}
-.qte-key.is-next {
-  border-color: var(--caramel, #b9783f);
-  background: #f7dfb9;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 #b9783f;
-}
-.qte-key.is-done {
-  border-color: #64865c;
-  background: #e1efd9;
-  color: #365b32;
-  box-shadow: 0 2px 0 #64865c;
-}
-.qte-feedback {
-  margin: 12px 0 0;
-  color: #64865c;
-  font-size: .9rem;
-  font-weight: 700;
-}
-.qte-feedback.has-error {
-  color: #b33b2e;
-}
-.ticket-level a.is-selected { border-color: var(--caramel); background: var(--cream-deep); }
-@media (prefers-reduced-motion: reduce) {
-  .ticket-cover { transition: none; }
-}
-</style>

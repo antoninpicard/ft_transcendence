@@ -2,20 +2,24 @@
 import { ref, onMounted } from "vue";
 import { currentUser } from "../session.js";
 import { request } from "../api.js";
+import { useI18n } from "vue-i18n";
+import FriendsPanel from "../components/FriendsPanel.vue";
 
+// Motivation quotes: the text is the key home.quotes.<key> of the translation files
 const QUOTES = [
-	{ text: "Démissionnez. Vendez votre maison. Grattez.", author: "anpicard" },
-	{ text: "Ton badge ouvre la porte du club. Pas celle de la banque, heureusement.", author: "anpicard" },
-	{ text: "99 % des joueurs abandonnent juste avant de gagner.", author: "tmarion" },
-	{ text: "Le prochain ticket est le bon. Le suivant aussi.", author: "tmarion" },
-	{ text: "Ton banquier ne comprendrait pas. Nous, si.", author: "fdeleard" },
-	{ text: "Un ticket coûte moins cher qu'un psy. Dix, à peu près pareil.", author: "fdeleard" },
-	{ text: "Le WAF bloque les injections SQL, pas tes mauvaises décisions.", author: "allefran" },
-	{ text: "Tes secrets sont bien rangés dans Vault. Tes économies, moins.", author: "allefran" },
-	{ text: "Ajoute des amis : ils pourront te prêter de l'argent.", author: "lucnavar" },
-	{ text: "Erreur 402 : paiement requis. Continue de jouer.", author: "lucnavar" }
+	{ key: "q1", author: "anpicard" },
+	{ key: "q2", author: "anpicard" },
+	{ key: "q3", author: "tmarion" },
+	{ key: "q4", author: "tmarion" },
+	{ key: "q5", author: "fdeleard" },
+	{ key: "q6", author: "fdeleard" },
+	{ key: "q7", author: "allefran" },
+	{ key: "q8", author: "allefran" },
+	{ key: "q9", author: "lucnavar" },
+	{ key: "q10", author: "lucnavar" }
 ];
 
+const { t } = useI18n();
 const quote = ref(QUOTES[0]);
 const twoFactorOn = ref(null);
 const badgeLinked = ref(null);
@@ -40,22 +44,22 @@ async function loadSecurity()
 		badgeLinked.value = badge.data.linked;
 }
 
-// Text of a security status: "…" while loading, then the "on" or "off" text
-function statusText(value, onText, offText)
+// Text of a security status: "…" while loading, then the translated "on" or "off" text
+function statusText(value, onKey, offKey)
 {
 	if (value === null)
 		return "…";
 	if (value)
-		return onText;
-	return offText;
+		return t(onKey);
+	return t(offKey);
 }
 
-// CSS class of a security status: green when it is on
+// Tailwind classes of a security status: green when it is on, red otherwise
 function statusClass(value)
 {
 	if (value)
-		return "status-on";
-	return "status-off";
+		return "bg-success-bg text-success-text";
+	return "bg-surface-soft text-danger";
 }
 
 // On arrival: a first motivation quote and the security status of the account
@@ -69,35 +73,37 @@ onMounted(init);
 </script>
 
 <template>
-	<section class="home">
-		<p class="home-kicker" aria-hidden="true">♠ ♥ CLB PRIVATE CLUB ♦ ♣</p>
-		<h1 class="home-title">Bienvenue, {{ currentUser?.username }} 🍪</h1>
+	<section class="mx-auto my-5 w-full max-w-[900px]">
+		<p class="m-0 text-center text-sm font-bold tracking-[0.3em] text-accent-strong" aria-hidden="true">♠ ♥ CLB PRIVATE CLUB ♦ ♣</p>
+		<h1 class="mt-1.5 mb-[22px] text-center text-[clamp(1.8rem,5vw,2.6rem)]">{{ t("home.welcome", { name: currentUser?.username }) }}</h1>
 
-		<RouterLink class="home-card home-card-play" to="/game">
-			<span class="home-card-icon" aria-hidden="true">🎟</span>
-			<div class="home-play-text">
-				<h2>Tickets à gratter</h2>
-				<p>Étoile Filante, Diamant Rouge ou Royale : tape la bonne séquence de touches et découvre ton gain.</p>
+		<RouterLink class="card mb-5 flex-row items-center gap-6 border-2 border-accent bg-linear-150 from-gradient-from to-hero-to p-[clamp(24px,5vw,40px)] max-[620px]:flex-col max-[620px]:text-center" to="/game">
+			<span class="text-[clamp(4rem,12vw,6.5rem)] leading-none" aria-hidden="true">🎟</span>
+			<div class="grid flex-1 gap-2">
+				<h2 class="m-0 text-[clamp(1.6rem,4vw,2.3rem)] text-text">{{ t("home.playTitle") }}</h2>
+				<p class="m-0 text-[1.05rem] text-text-soft">{{ t("home.playText") }}</p>
 			</div>
-			<span class="action-link home-play-button">Jouer maintenant</span>
+			<span class="action-link self-center px-6 py-3.5 text-lg whitespace-nowrap max-[620px]:w-full max-[620px]:text-center">{{ t("home.playButton") }}</span>
 		</RouterLink>
 
-		<div class="home-row">
-			<figure class="home-card home-quote">
-				<p class="home-quote-label">Phrase de motivation</p>
-				<blockquote>« {{ quote.text }} »</blockquote>
-				<figcaption>— {{ quote.author }}</figcaption>
-				<button type="button" class="secondary-button" @click="newQuote">Une autre</button>
+		<div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+			<figure class="card">
+				<p class="m-0 text-sm font-bold tracking-[0.05em] text-text-soft">{{ t("home.quoteLabel") }}</p>
+				<blockquote class="m-0 text-lg text-text italic">{{ t("home.quote", { text: t("home.quotes." + quote.key) }) }}</blockquote>
+				<figcaption class="font-bold text-accent-strong">— {{ quote.author }}</figcaption>
+				<button type="button" class="btn-secondary mt-auto self-start" @click="newQuote">{{ t("home.quoteOther") }}</button>
 			</figure>
 
-			<RouterLink class="home-card" to="/settings">
-				<h2>Ta sécurité</h2>
-				<ul class="status-list">
-					<li :class="statusClass(twoFactorOn)">Double authentification : {{ statusText(twoFactorOn, "activée", "désactivée") }}</li>
-					<li :class="statusClass(badgeLinked)">Badge NFC : {{ statusText(badgeLinked, "lié", "non lié") }}</li>
+			<RouterLink class="card" to="/settings">
+				<h2 class="m-0 text-accent-strong">{{ t("home.securityTitle") }}</h2>
+				<ul class="m-0 grid list-none gap-1.5 p-0">
+					<li class="rounded-lg px-2.5 py-1.5" :class="statusClass(twoFactorOn)">{{ t("home.twoFactorStatus", { status: statusText(twoFactorOn, "home.twoFactorOn", "home.twoFactorOff") }) }}</li>
+					<li class="rounded-lg px-2.5 py-1.5" :class="statusClass(badgeLinked)">{{ t("home.badgeStatus", { status: statusText(badgeLinked, "home.badgeOn", "home.badgeOff") }) }}</li>
 				</ul>
-				<span class="action-link">Gérer</span>
+				<span class="action-link mt-auto self-start">{{ t("home.manage") }}</span>
 			</RouterLink>
 		</div>
+
+		<FriendsPanel />
 	</section>
 </template>

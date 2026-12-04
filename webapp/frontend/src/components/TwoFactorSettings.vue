@@ -1,35 +1,47 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import QRCode from "qrcode";
-import { request } from "../api.js";
+import { request, errorMessage } from "../api.js";
 
 const CODE_PATTERN = /^[0-9]{6}$/;
 
-const enabled = ref(false);
-const status = ref("Chargement...");
+const { t } = useI18n();
+const enabled = ref(null);
+const statusError = ref(null);
 const qrImage = ref("");
 const secret = ref("");
 const code = ref("");
 const message = ref("");
 
-// Fetch whether 2FA is on for this account and show it
+// 2FA status in the current language: the error of the last fetch, "loading" until the first answer, then on or off
+const status = computed(() =>
+{
+	if (statusError.value)
+		return errorMessage(statusError.value, "twoFactorSettings");
+	if (enabled.value === null)
+		return t("common.loading");
+	return enabled.value ? t("twoFactorSettings.on") : t("twoFactorSettings.off");
+});
+
+// Fetch whether 2FA is on for this account (status shows it)
 async function refreshStatus()
 {
 	const response = await request("GET", "/api/auth/2fa");
 	if (!response.ok)
 	{
-		status.value = response.error;
+		statusError.value = response;
 		return;
 	}
+	statusError.value = null;
 	enabled.value = response.data.enabled;
-	status.value = enabled.value ? "Double authentification activée." : "Double authentification désactivée.";
 }
 
 // Return an error message if the typed code is not 6 digits, or ""
 function codeProblem()
 {
 	if (!CODE_PATTERN.test(code.value))
-		return "Le code fait 6 chiffres.";
+		return t("common.codeFormat");
 	return "";
 }
 
@@ -40,7 +52,7 @@ async function startSetup()
 	const response = await request("POST", "/api/auth/2fa/setup");
 	if (!response.ok)
 	{
-		message.value = response.error;
+		message.value = errorMessage(response, "twoFactorSettings");
 		return;
 	}
 	secret.value = response.data.secret;
@@ -57,12 +69,12 @@ async function confirmEnable()
 	code.value = "";
 	if (!response.ok)
 	{
-		message.value = response.error;
+		message.value = errorMessage(response, "twoFactorSettings");
 		return;
 	}
 	qrImage.value = "";
 	secret.value = "";
-	message.value = "Double authentification activée !";
+	message.value = t("twoFactorSettings.enabled");
 	refreshStatus();
 }
 
@@ -76,10 +88,10 @@ async function disable()
 	code.value = "";
 	if (!response.ok)
 	{
-		message.value = response.error;
+		message.value = errorMessage(response, "twoFactorSettings");
 		return;
 	}
-	message.value = "Double authentification désactivée.";
+	message.value = t("twoFactorSettings.off");
 	refreshStatus();
 }
 
@@ -87,28 +99,32 @@ onMounted(refreshStatus);
 </script>
 
 <template>
-	<h2>Double authentification</h2>
+	<h2>{{ t("twoFactorSettings.title") }}</h2>
 	<p class="form-message" role="status" aria-live="polite">{{ status }}</p>
 
-	<div v-if="!enabled && !qrImage" class="actions">
-		<button type="button" @click="startSetup">Activer la double authentification</button>
+	<div v-if="enabled === false && !qrImage" class="mt-6 flex flex-wrap gap-3 [&_button]:mt-0">
+		<button type="button" @click="startSetup">{{ t("twoFactorSettings.enable") }}</button>
 	</div>
 
-	<form v-if="!enabled && qrImage" class="two-factor-setup" novalidate @submit.prevent="confirmEnable">
-		<p>Scanne ce QR code avec une application d'authentification (Google Authenticator, FreeOTP...), puis entre le code qu'elle affiche.</p>
-		<img :src="qrImage" alt="QR code à scanner avec l'application d'authentification" width="200" height="200">
-		<p>Ou saisis cette clé à la main : <code>{{ secret }}</code></p>
-		<p class="form-message warning-message" role="note"><strong>Important :</strong> garde ce compte dans ton application tant que la double authentification est activée. Sans les codes de l'application, tu ne pourras plus te connecter ni la désactiver. Pour l'enlever, désactive-la d'abord ici, puis supprime-la de l'application.</p>
-		<label for="enable-code">Code</label>
+	<form v-if="enabled === false && qrImage" class="mt-4 grid gap-2.5" novalidate @submit.prevent="confirmEnable">
+		<p>{{ t("twoFactorSettings.scan") }}</p>
+		<img class="justify-self-center rounded-[9px] border border-line bg-white" :src="qrImage" :alt="t('twoFactorSettings.qrAlt')" width="200" height="200">
+		<i18n-t keypath="twoFactorSettings.manualKey" tag="p">
+			<template #secret><code>{{ secret }}</code></template>
+		</i18n-t>
+		<i18n-t keypath="twoFactorSettings.warning" tag="p" class="form-message border-l-4 border-accent-strong" role="note">
+			<template #label><strong>{{ t("twoFactorSettings.warningLabel") }}</strong></template>
+		</i18n-t>
+		<label for="enable-code">{{ t("common.code") }}</label>
 		<input id="enable-code" v-model="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
-		<button type="submit">Confirmer l'activation</button>
+		<button type="submit">{{ t("twoFactorSettings.confirm") }}</button>
 	</form>
 
-	<form v-if="enabled" class="two-factor-setup" novalidate @submit.prevent="disable">
-		<p class="form-message warning-message" role="note">Désactive la double authentification ici avant de supprimer le compte de ton application : il faut un de ses codes.</p>
-		<label for="disable-code">Code actuel de ton application</label>
+	<form v-if="enabled" class="mt-4 grid gap-2.5" novalidate @submit.prevent="disable">
+		<p class="form-message border-l-4 border-accent-strong" role="note">{{ t("twoFactorSettings.disableWarning") }}</p>
+		<label for="disable-code">{{ t("twoFactorSettings.currentCode") }}</label>
 		<input id="disable-code" v-model="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
-		<button type="submit" class="secondary-button">Désactiver la double authentification</button>
+		<button type="submit" class="btn-secondary">{{ t("twoFactorSettings.disable") }}</button>
 	</form>
 
 	<p v-if="message" class="form-message" role="status" aria-live="polite">{{ message }}</p>

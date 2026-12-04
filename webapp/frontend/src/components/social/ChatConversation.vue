@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch, nextTick } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   friend: { type: Object, default: null },
@@ -10,6 +11,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["send"]);
+const { t, locale } = useI18n();
 const draft = ref("");
 const messageList = ref(null);
 
@@ -30,71 +32,53 @@ function submit() {
 }
 
 function formatTime(value) {
-  return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale.value, { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 }
 </script>
 
 <template>
-  <section class="chat-card">
-    <header class="chat-heading">
+  <section class="flex min-h-[470px] min-w-0 flex-col rounded-[14px] border border-line bg-surface p-4 max-[520px]:min-h-[400px] max-[520px]:p-3">
+    <header class="flex items-center justify-between gap-2.5 border-b border-line pb-3">
       <div>
-        <h3>{{ friend ? 'Conversation avec ' + friend.username : 'Messages privés' }}</h3>
-        <p>{{ friend ? 'Échange uniquement avec tes amis.' : 'Sélectionne un ami pour discuter.' }}</p>
+        <h3 class="m-0 text-[1.05rem] text-text [overflow-wrap:anywhere]">{{ friend ? t('social.conversationWith', { name: friend.username }) : t('social.privateMessages') }}</h3>
+        <p class="mt-1 mb-0 text-xs text-text-soft">{{ friend ? t('social.friendsOnly') : t('social.selectFriend') }}</p>
       </div>
-      <span v-if="friend" class="chat-lock" title="Conversation réservée aux amis">🔒</span>
+      <span v-if="friend" class="text-xl" :title="t('social.lockTitle')">🔒</span>
     </header>
 
-    <div v-if="!friend" class="chat-empty">Choisis un ami dans la liste pour ouvrir la conversation.</div>
+    <div v-if="!friend" class="m-auto text-center text-sm text-text-soft">{{ t("social.chooseFriend") }}</div>
     <template v-else>
-      <div ref="messageList" class="message-list" aria-live="polite" aria-label="Historique des messages">
-        <p v-if="loading && messages.length === 0" class="chat-hint">Chargement des messages…</p>
-        <p v-else-if="messages.length === 0" class="chat-hint">Pas encore de message. Lance la conversation !</p>
+      <div ref="messageList" class="flex max-h-[430px] min-h-[280px] flex-1 flex-col gap-2 overflow-y-auto px-[3px] py-3.5" aria-live="polite" :aria-label="t('social.historyLabel')">
+        <p v-if="loading && messages.length === 0" class="m-auto text-center text-sm text-text-soft">{{ t("social.loadingMessages") }}</p>
+        <p v-else-if="messages.length === 0" class="m-auto text-center text-sm text-text-soft">{{ t("social.noMessages") }}</p>
         <article
           v-for="message in messages"
           :key="message.id"
-          class="chat-message"
-          :class="{ 'is-mine': message.senderId === currentUserId }"
+          class="max-w-[min(85%,520px)] border px-3 py-2 [overflow-wrap:anywhere]"
+          :class="message.senderId === currentUserId
+            ? 'self-end rounded-[12px_12px_3px_12px] border-line-strong bg-surface-soft'
+            : 'self-start rounded-[12px_12px_12px_3px] border-line bg-surface-warm'"
         >
-          <p>{{ message.body }}</p>
-          <time :datetime="message.createdAt">{{ formatTime(message.createdAt) }}</time>
+          <p class="m-0 whitespace-pre-wrap">{{ message.body }}</p>
+          <time class="mt-1 block text-right text-[0.68rem] text-text-soft" :datetime="message.createdAt">{{ formatTime(message.createdAt) }}</time>
         </article>
       </div>
-      <form class="chat-composer" @submit.prevent="submit">
-        <label class="visually-hidden" for="chat-message">Ton message</label>
+      <form class="flex items-end gap-2 border-t border-line pt-2.5 max-[520px]:flex-col max-[520px]:items-stretch" @submit.prevent="submit">
+        <label class="sr-only" for="chat-message">{{ t("social.messageLabel") }}</label>
         <textarea
           id="chat-message"
           v-model="draft"
+          class="min-w-0 flex-1 resize-y border-line p-2.5"
           rows="2"
           maxlength="2000"
-          placeholder="Écris un message…"
-          :disabled="sending"
+          :placeholder="t('social.messagePlaceholder')"
           @keydown.enter.exact.prevent="submit"
         />
-        <button type="submit" :disabled="!draft.trim() || sending">
-          {{ sending ? "Envoi…" : "Envoyer" }}
+        <button type="submit" class="m-0 max-[520px]:self-end" :disabled="!draft.trim() || sending">
+          {{ sending ? t("social.sending") : t("social.send") }}
         </button>
       </form>
-      <p class="chat-footnote">2000 caractères maximum · Les nouveaux messages sont actualisés automatiquement.</p>
+      <p class="mt-2 mb-0 text-[0.7rem] text-text-soft">{{ t("social.footnote") }}</p>
     </template>
   </section>
 </template>
-
-<style scoped>
-.chat-card { display: flex; flex-direction: column; min-width: 0; min-height: 470px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,253,247,.96); }
-.chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.chat-heading h3 { margin: 0; color: var(--chocolate); font-size: 1.05rem; overflow-wrap: anywhere; }
-.chat-heading p { margin: 3px 0 0; color: var(--chocolate-soft); font-size: .8rem; }
-.chat-lock { font-size: 1.2rem; }
-.message-list { display: flex; flex: 1; flex-direction: column; gap: 9px; min-height: 280px; max-height: 430px; overflow-y: auto; padding: 14px 3px; }
-.chat-message { align-self: flex-start; max-width: min(85%, 520px); padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; background: #fff8e9; overflow-wrap: anywhere; }
-.chat-message.is-mine { align-self: flex-end; border-color: #d7b889; border-radius: 12px 12px 3px 12px; background: #f4e5c9; }
-.chat-message p { margin: 0; white-space: pre-wrap; }
-.chat-message time { display: block; margin-top: 4px; color: var(--chocolate-soft); font-size: .68rem; text-align: right; }
-.chat-hint, .chat-empty { margin: auto; color: var(--chocolate-soft); font-size: .9rem; text-align: center; }
-.chat-composer { display: flex; align-items: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
-.chat-composer textarea { flex: 1; min-width: 0; resize: vertical; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fffdf8; color: var(--chocolate); font: inherit; }
-.chat-composer button { margin: 0; }
-.chat-footnote { margin: 7px 0 0; color: var(--chocolate-soft); font-size: .7rem; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-@media (max-width: 520px) { .chat-card { min-height: 400px; padding: 12px; } .chat-composer { flex-direction: column; align-items: stretch; } .chat-composer button { align-self: flex-end; } }
-</style>
