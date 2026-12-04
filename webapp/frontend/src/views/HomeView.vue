@@ -75,7 +75,7 @@ onMounted(init);
 <template>
 	<section class="mx-auto my-5 w-full max-w-[900px]">
 		<p class="m-0 text-center text-sm font-bold tracking-[0.3em] text-accent-strong" aria-hidden="true">♠ ♥ CLB PRIVATE CLUB ♦ ♣</p>
-		<h1 class="mt-1.5 mb-[22px] text-center text-[clamp(1.8rem,5vw,2.6rem)]">{{ t("home.welcome", { name: currentUser?.username }) }}</h1>
+		<h1 class="mt-1.5 mb-[22px] text-center text-[clamp(1.8rem,5vw,2.6rem)] [overflow-wrap:anywhere]">{{ t("home.welcome", { name: currentUser?.username }) }}</h1>
 
 		<RouterLink class="card mb-5 flex-row items-center gap-6 border-2 border-accent bg-linear-150 from-gradient-from to-hero-to p-[clamp(24px,5vw,40px)] max-[620px]:flex-col max-[620px]:text-center" to="/game">
 			<span class="text-[clamp(4rem,12vw,6.5rem)] leading-none" aria-hidden="true">🎟</span>
