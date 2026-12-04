@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { request, startBadgeAction, stopBadgeAction, errorMessage } from "../api.js";
 import TwoFactorSettings from "../components/TwoFactorSettings.vue";
 import ThemeSettings from "../components/ThemeSettings.vue";
+import ApiKeySettings from "../components/ApiKeySettings.vue";
 
 const { t } = useI18n();
 const linked = ref(null);
@@ -91,6 +92,7 @@ onUnmounted(() => stopBadgeAction(pairingSocket));
 		</div>
 		<p v-if="pairingStatus" class="form-message" role="status" aria-live="polite">{{ pairingStatus }}</p>
 
+		<ApiKeySettings />
 		<TwoFactorSettings />
 	</section>
 </template>
