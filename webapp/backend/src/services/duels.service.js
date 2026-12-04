@@ -136,6 +136,10 @@ export async function acceptDuel(userId, duelId) {
     if (!duel) throw AppError.notFound('Duel introuvable');
     if (duel.status !== 'pending') throw AppError.conflict("Ce duel n'est plus en attente");
     if (!duel.fresh) throw AppError.notFound('Invitation expirée');
+    // The friendship may have ended since the invite was sent
+    if (!(await areFriends(userId, duel.challengerId))) {
+      throw AppError.forbidden("Vous n'êtes plus amis");
+    }
 
     await seat(client, userId, duelId);
     // Both players are seated: their scores cannot drop until this duel is over
