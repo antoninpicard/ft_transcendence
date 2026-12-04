@@ -267,14 +267,14 @@ its sessions, badge, API keys, friendships, messages, tickets and duels.
 | Badge login | anpicard, lucnavar | Login page: tap a linked badge at the kiosk (`/api/badge/login`), then the 2FA code if enabled. |
 | Real-time feedback | anpicard, lucnavar | WebSocket `/ws` bound to a pending badge action by its random code. |
 | Badge reader | anpicard | ESP32 + MFRC522 over USB (`firmware/`), USB bridge on the kiosk PC (`webapp/badge-bridge`), `/api/hello` and `/api/scan` protected by `DEVICE_TOKEN`. |
-| Scratch-ticket game | tmarion (page), fdeleard (server side) | Ticket choice, key sequence to scratch, revealed prize and live leaderboard (`/game`). The server draws the sequence, checks it and pays the points (`/api/game`). |
+| Scratch-ticket game | tmarion (page), fdeleard (server side) | Ticket choice, key sequence to scratch, revealed prize and live leaderboard (`/game`). On touch screens, on-screen keys replace the keyboard (solo and duels). The server draws the sequence, checks it and pays the points (`/api/game`). |
 | Color themes | fdeleard | Five themes chosen in Settings (Automatique, Biscuit, Chocolat noir, Menthe, Casino) and a light/dark switch in the header; saved on the account (`PATCH /api/users/:id`), applied before the first paint. |
 | Profiles and user directory | lucnavar | Public profile of any user and paginated list of accounts; the owner edits their username and email (`/api/users`, `/api/users/:id`). A profile shows how the viewer stands with that user (`relation`). |
 | Friends | lucnavar (API), fdeleard and tmarion (front) | Send, accept, decline or cancel a friend request, remove a friend, list friends and pending requests (`/api/friends`). Home page panel and the Friends tab of the game page. |
 | Direct messages | lucnavar (API), tmarion (front) | Messages between friends, conversation list, history paginated by cursor (`/api/messages`). Chat tab of the game page. |
 | Profile page | anpicard (front), lucnavar (API) | `/profile/:id`: username, date of arrival and friendship with that member (add, accept, challenge); on your own profile, edit your username and email. Written with Tailwind CSS. |
 | Duels | fdeleard | 1v1 against a friend (`/duels`): race (same ticket, the first to open it wins the stake) or rush (30 seconds, the highest total wins). Live invitations, countdown and progress of the opponent through `/ws/game`; leaving the page for 10 seconds is a forfeit (`/api/game/duels`). |
-| Public API and API keys | lucnavar | Personal API keys for scripts, created and revoked from the session, rate limited, documented in `webapp/backend/README.md` (`/api/keys`). |
+| Public API and API keys | lucnavar (API), tmarion (Settings section) | Personal API keys for scripts, created and revoked from the session, rate limited, documented in `webapp/backend/README.md` (`/api/keys`). The Settings page generates a key, shows it once with a copy button, and deletes it. |
 | WAF and Vault | allefran | See the Cybersecurity module below. |
 | Languages | allefran | French, English and Spanish, language switcher in the header, choice remembered in the browser (see the module below). |
 
@@ -755,7 +755,8 @@ all built on the duels: 1v1 matches between friends, played live on two computer
 - **tmarion**: visual identity of the site (cream and chocolate theme, Georgia font,
   layout and responsive design, first in CSS files, now in Tailwind classes), the
   scratch-ticket game page (`GameView.vue`, ticket images), the first Vue version of the front, and
-  the friends and messages panel of the game page (`src/components/social/`), and the
+  the friends and messages panel of the game page (`src/components/social/`), the
+  private API key section of the Settings page (`ApiKeySettings.vue`), and the
   move of every page and component to Tailwind utility classes (`src/tailwind.css`).
   - **Challenges:** moving the first static pages to Vue components while keeping the
     design, and making the layout work on small screens. For the Tailwind port: keeping
