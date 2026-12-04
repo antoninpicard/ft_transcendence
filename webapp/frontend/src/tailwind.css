@@ -85,6 +85,14 @@
 		box-sizing: border-box;
 	}
 
+	/* A long username (20 letters, no space) breaks inside a title instead of widening the page on a phone */
+	h1,
+	h2,
+	h3,
+	strong {
+		@apply [overflow-wrap:anywhere];
+	}
+
 	body {
 		@apply m-0 min-h-screen bg-bg px-[clamp(14px,3vw,40px)] pt-7 pb-12 font-serif text-base/[1.6] text-text max-[620px]:px-3 max-[620px]:pt-4 max-[620px]:pb-8;
 		background-image:

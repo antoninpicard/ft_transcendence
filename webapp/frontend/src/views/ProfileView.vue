@@ -94,7 +94,7 @@ watch(() => route.params.id, (id) =>
 				</span>
 				<div class="min-w-0">
 					<p class="m-0 text-xs font-bold tracking-[0.16em] text-accent-strong uppercase">{{ t("profile.title") }}</p>
-					<h1 class="m-0 break-words text-3xl text-text">{{ user.username }}</h1>
+					<h1 class="m-0 text-3xl text-text [overflow-wrap:anywhere]">{{ user.username }}</h1>
 					<p class="m-0 text-text-soft">{{ t("profile.memberSince", { date: memberSince }) }}</p>
 				</div>
 			</header>

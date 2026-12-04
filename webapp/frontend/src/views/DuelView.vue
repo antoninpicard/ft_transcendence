@@ -40,7 +40,7 @@
       <button type="button" class="btn-ghost m-0" @click="duel.cancel(duel.duel.value.id)">{{ t("duel.cancel") }}</button>
     </section>
 
-    <section v-if="inDuel" class="duel-card text-center">
+    <section v-if="inDuel" class="duel-card min-w-0 text-center [overflow-wrap:anywhere]">
       <template v-if="duel.mode.value === 'rush'">
         <h2 class="game-title">{{ t("duel.rushTitle", { name: duel.opponent.value?.username }) }}</h2>
         <p :class="STAKE_LINE">{{ t("duel.rushStake", { stake: duel.duel.value.stake, seconds: rushSeconds }) }}</p>
@@ -143,7 +143,7 @@
       </template>
     </section>
 
-    <form v-else-if="!duel.busy.value" class="duel-card grid gap-[26px]" @submit.prevent="sendChallenge">
+    <form v-else-if="!duel.busy.value" class="duel-card grid grid-cols-[minmax(0,1fr)] gap-[26px]" @submit.prevent="sendChallenge">
       <div :class="STEP">
         <h2 :class="STEP_TITLE"><span :class="STEP_NUMBER">1</span> {{ t("duel.step1") }}</h2>
         <div class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3" role="radiogroup" :aria-label="t('duel.modeLabel')">
@@ -174,7 +174,7 @@
             :key="friend.user.id"
             type="button"
             role="radio"
-            class="choice inline-flex min-h-[42px] items-center gap-2 rounded-full py-1.5 pr-3.5 pl-1.5 font-bold"
+            class="choice inline-flex min-h-[42px] max-w-full items-center gap-2 rounded-full py-1.5 pr-3.5 pl-1.5 font-bold [overflow-wrap:anywhere]"
             :aria-checked="challengeFriend === friend.user.id"
             @click="challengeFriend = friend.user.id"
           >
@@ -250,7 +250,7 @@
       </div>
 
       <footer class="flex flex-wrap items-center justify-between gap-3.5 border-t border-line-soft pt-5">
-        <p class="m-0 flex-[1_1_260px]" :class="canChallenge ? 'font-bold text-text' : 'font-normal text-text-soft'">{{ challengeSummary }}</p>
+        <p class="m-0 min-w-0 flex-[1_1_260px] [overflow-wrap:anywhere]" :class="canChallenge ? 'font-bold text-text' : 'font-normal text-text-soft'">{{ challengeSummary }}</p>
         <button type="submit" :class="CTA" :disabled="!canChallenge">{{ t("duel.submit") }}</button>
       </footer>
       <p class="-mt-3 mb-0 text-xs text-text-soft">{{ t("duel.leaveWarning") }}</p>
@@ -275,8 +275,8 @@ import QteKeys from '../components/QteKeys.vue';
 const { t } = useI18n();
 
 // Tailwind classes repeated on the page
-const INVITE = 'flex flex-wrap items-center gap-3.5 border-accent-strong bg-surface-highlight';
-const INVITE_TEXT = 'grid flex-[1_1_200px] gap-0.5 text-sm text-text-soft';
+const INVITE = 'flex min-w-0 flex-wrap items-center gap-3.5 border-accent-strong bg-surface-highlight [overflow-wrap:anywhere]';
+const INVITE_TEXT = 'grid min-w-0 flex-[1_1_200px] gap-0.5 text-sm text-text-soft [overflow-wrap:anywhere]';
 const AVATAR = 'grid size-11 shrink-0 place-items-center rounded-full bg-accent font-black text-on-accent';
 const STAKE_CHIP = 'rounded-full border border-line bg-surface-solid px-3 py-1.5 font-black whitespace-nowrap text-text tabular-nums';
 const STAKE_LINE = '-mt-1.5 mb-0 text-center text-sm text-text-soft';

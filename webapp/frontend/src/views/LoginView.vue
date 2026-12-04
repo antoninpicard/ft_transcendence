@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { request, startBadgeAction, errorMessage } from "../api.js";
+import { request, startBadgeAction, stopBadgeAction, errorMessage } from "../api.js";
 
 
 const router = useRouter();
@@ -66,7 +66,6 @@ function loginWith42()
 // Start badge login and confirm it once the server sends a login token
 async function startBadgeLogin()
 {
-	badgeSocket?.close();
 	const start = await startBadgeAction("/api/badge/login", async (message) =>
 	{
 		if (message.status === "login-ready")
@@ -79,8 +78,12 @@ async function startBadgeLogin()
 		}
 		else if (message.status === "unknown-badge")
 			badgeStatus.value = t("login.errors.unknownBadge");
+		else if (message.status === "expired")
+			badgeStatus.value = t("common.badgeExpired");
 	});
 
+	if (start.ignored)
+		return;
 	if (!start.ok)
 	{
 		badgeStatus.value = errorMessage(start, "badgeLogin");
@@ -99,7 +102,7 @@ function showOauthError()
 }
 
 onMounted(showOauthError);
-onUnmounted(() => badgeSocket?.close());
+onUnmounted(() => stopBadgeAction(badgeSocket));
 </script>
 
 <template>

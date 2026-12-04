@@ -40,12 +40,13 @@
 		"code": "Código",
 		"codeFormat": "El código tiene 6 cifras.",
 		"scanBadge": "Escanea tu tarjeta en los próximos 10 segundos...",
+		"badgeExpired": "Tiempo agotado: no se escaneó ninguna tarjeta. Inténtalo de nuevo.",
 		"lastUpdate": "Última actualización: {date}"
 	},
 	"home": {
 		"welcome": "Bienvenido, {name} 🍪",
 		"playTitle": "Rasca y gana",
-		"playText": "Estrella Fugaz, Diamante Rojo o Royale: teclea la secuencia correcta y descubre tu premio.",
+		"playText": "5 boletos, de la Estrella Fugaz a la Leyenda Astral: teclea la secuencia correcta y descubre tu premio.",
 		"playButton": "Jugar ahora",
 		"quoteLabel": "Frase de motivación",
 		"quote": "« {text} »",
