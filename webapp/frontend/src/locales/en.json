@@ -1,0 +1,516 @@
+{
+	"language": {
+		"label": "Language",
+		"fr": "Français",
+		"en": "English",
+		"es": "Español"
+	},
+	"app": {
+		"navLabel": "Main navigation",
+		"home": "Home",
+		"game": "Games",
+		"settings": "Settings",
+		"logout": "Log out",
+		"login": "Log in",
+		"signup": "Sign up",
+		"privacy": "Privacy Policy",
+		"terms": "Terms of Service",
+		"documentTitle": "{page} — CLB Private Club",
+		"duels": "Duels",
+		"toLightTheme": "Switch to the light theme",
+		"toDarkTheme": "Switch to the dark theme",
+		"lightTheme": "Light theme",
+		"darkTheme": "Dark theme",
+		"profile": "Profile"
+	},
+	"titles": {
+		"login": "Log in",
+		"twoFactor": "Security code",
+		"signup": "Sign up",
+		"home": "Home",
+		"settings": "Settings",
+		"game": "Games",
+		"privacy": "Privacy Policy",
+		"terms": "Terms of Service",
+		"duels": "Duels",
+		"profile": "Profile"
+	},
+	"common": {
+		"loading": "Loading...",
+		"code": "Code",
+		"codeFormat": "The code has 6 digits.",
+		"scanBadge": "Scan your badge within 10 seconds...",
+		"lastUpdate": "Last updated: {date}"
+	},
+	"home": {
+		"welcome": "Welcome, {name} 🍪",
+		"playTitle": "Scratch cards",
+		"playText": "Shooting Star, Red Diamond or Royale: type the right key sequence and reveal your prize.",
+		"playButton": "Play now",
+		"quoteLabel": "Motivation quote",
+		"quote": "“{text}”",
+		"quoteOther": "Another one",
+		"securityTitle": "Your security",
+		"twoFactorStatus": "Two-factor authentication: {status}",
+		"twoFactorOn": "on",
+		"twoFactorOff": "off",
+		"badgeStatus": "NFC badge: {status}",
+		"badgeOn": "linked",
+		"badgeOff": "not linked",
+		"manage": "Manage",
+		"quotes": {
+			"q1": "Quit your job. Sell your house. Scratch.",
+			"q2": "Your badge opens the club's door. Not the bank's, luckily.",
+			"q3": "99% of players give up right before they win.",
+			"q4": "The next ticket is the one. So is the one after.",
+			"q5": "Your banker wouldn't understand. We do.",
+			"q6": "A ticket costs less than a therapist. Ten, about the same.",
+			"q7": "The WAF blocks SQL injections, not your bad decisions.",
+			"q8": "Your secrets are safely stored in Vault. Your savings, less so.",
+			"q9": "Add friends: they can lend you money.",
+			"q10": "Error 402: payment required. Keep playing."
+		}
+	},
+	"login": {
+		"title": "Log in",
+		"identifier": "Email or username",
+		"password": "Password",
+		"submit": "Log in",
+		"submitting": "Logging in…",
+		"noAccount": "No account? Sign up",
+		"with42": "Log in with 42",
+		"withBadge": "Log in with my badge",
+		"errors": {
+			"identifierEmpty": "Enter your email or username.",
+			"identifierTooLong": "Email or username too long.",
+			"passwordEmpty": "Enter your password.",
+			"unknownBadge": "This badge is not linked to any account."
+		},
+		"oauth": {
+			"oauth_state": "The 42 login expired, try again.",
+			"oauth_denied": "You refused the login on the 42 intranet.",
+			"oauth_email_taken": "The email of your 42 account is already used by another account.",
+			"oauth_unavailable": "The 42 login is unavailable for now."
+		}
+	},
+	"signup": {
+		"title": "Sign up",
+		"username": "Username",
+		"email": "Email",
+		"password": "Password (at least 8 characters)",
+		"submit": "Create an account",
+		"submitting": "Creating…",
+		"haveAccount": "Already have an account? Log in",
+		"errors": {
+			"username": "Invalid username: 3 to 20 characters, letters, digits, _ or -",
+			"email": "Invalid email.",
+			"passwordShort": "The password must have at least 8 characters.",
+			"passwordLong": "The password must have at most 128 characters."
+		}
+	},
+	"twoFactor": {
+		"title": "Security code",
+		"intro": "Your account is protected by two-factor authentication. Enter the 6-digit code shown by your app.",
+		"submit": "Confirm",
+		"submitting": "Checking…",
+		"restart": "Start the login again"
+	},
+	"settings": {
+		"title": "Settings",
+		"badgeTitle": "NFC badge",
+		"badgeLinked": "Badge linked to this account.",
+		"badgeNone": "No badge linked.",
+		"link": "Link my badge",
+		"unlink": "Unlink my badge",
+		"paired": "Badge linked!",
+		"alreadyLinked": "This badge is already linked to an account.",
+		"unlinked": "Badge unlinked."
+	},
+	"twoFactorSettings": {
+		"title": "Two-factor authentication",
+		"on": "Two-factor authentication is on.",
+		"off": "Two-factor authentication is off.",
+		"enable": "Turn on two-factor authentication",
+		"scan": "Scan this QR code with an authenticator app (Google Authenticator, FreeOTP...), then enter the code it shows.",
+		"qrAlt": "QR code to scan with the authenticator app",
+		"manualKey": "Or type this key by hand: {secret}",
+		"warningLabel": "Important:",
+		"warning": "{label} keep this account in your app as long as two-factor authentication is on. Without the codes of the app, you will no longer be able to log in or turn it off. To remove it, first turn it off here, then delete it from the app.",
+		"confirm": "Confirm activation",
+		"enabled": "Two-factor authentication turned on!",
+		"disableWarning": "Turn off two-factor authentication here before deleting the account from your app: you need one of its codes.",
+		"currentCode": "Current code of your app",
+		"disable": "Turn off two-factor authentication"
+	},
+	"game": {
+		"leaderboard": "🏆 Leaderboard",
+		"leaderboardKicker": "The luckiest members of the club",
+		"you": "you",
+		"youName": "{name} (you)",
+		"points": "{score} pts",
+		"ticketAlt": "{name} scratch card",
+		"coverAlt": "Scratch-off cover of the {name} card",
+		"prizeUnit": "POINTS",
+		"qteTitle": "Qte2Fou",
+		"qteMissed": "Missed! Start the sequence again.",
+		"qteProgress": "{done} / {total} keys",
+		"picker": "🎟 Choose a game",
+		"previewAlt": "{name} preview",
+		"sampleNote": "Fictional points: no payment is active.",
+		"preparing": "Preparing the card…",
+		"opening": "Opening the card…",
+		"replay": "Play again",
+		"enterKey": "Enter",
+		"retry": "Try again",
+		"loadingTickets": "Loading the cards…",
+		"keysCount": "{count} keys",
+		"toWin": "{points} points to win",
+		"levels": {
+			"beginner": "Beginner",
+			"classic": "Classic",
+			"chaperoned": "Chaperoned",
+			"expert": "Expert",
+			"legendary": "Legendary"
+		},
+		"tickets": {
+			"shootingStar": "Shooting Star",
+			"redDiamond": "Red Diamond",
+			"royale": "Royale",
+			"solarEclipse": "Solar Eclipse",
+			"astralLegend": "Astral Legend"
+		}
+	},
+	"privacy": {
+		"title": "Privacy Policy",
+		"intro": "CLB Private Club is a student project made as part of the 42 school curriculum. This page explains what data we collect, why, and what you can do about it.",
+		"item": "{label}: {text}",
+		"collectTitle": "Data we collect",
+		"collect": {
+			"identity": {
+				"label": "Username and email address",
+				"text": "they identify your account and let you log in."
+			},
+			"password": {
+				"label": "Password",
+				"text": "never stored in plain text. We only keep a salted hash (argon2id) that cannot be turned back into the password."
+			},
+			"id42": {
+				"label": "42 identifier",
+				"text": "if you log in with 42, we get your identifier, your login and your email from the 42 intranet API. We never receive your 42 password."
+			},
+			"badge": {
+				"label": "NFC badge",
+				"text": "if you link a badge, we store a hash of its identifier (HMAC-SHA-256 with a secret key of the server), never the identifier itself."
+			},
+			"friends": {
+				"label": "Friends and messages",
+				"text": "friend requests and the messages you exchange with your friends."
+			},
+			"apiKeys": {
+				"label": "API keys",
+				"text": "if you create some, we only keep their hash."
+			},
+			"sessions": {
+				"label": "Sessions",
+				"text": "the login and expiry date of each open session."
+			},
+			"game": {
+				"label": "Game and duels",
+				"text": "the cards you open, your points, your duels (opponent, stake, result) and the theme you chose. Your username and score are visible to other members in the leaderboard."
+			}
+		},
+		"whyTitle": "Why",
+		"why": "This data is only used to run your account: log you in (password, 42 account or NFC badge), show your profile, your friends and your messages. It is never sold, shared or used for advertising.",
+		"cookiesTitle": "Cookies",
+		"cookieSid": "keeps your session open for 7 days at most. It is deleted when you log out.",
+		"cookieOauth": "only present during a login with 42, for 10 minutes at most. It protects this login against request forgery attacks.",
+		"cookiesNote": "These cookies are strictly necessary for the site to work, out of reach of JavaScript ({httpOnly}) and only sent over HTTPS ({secure}). No tracking or advertising cookies.",
+		"securityTitle": "Security",
+		"security": {
+			"https": "All communication with the server goes over HTTPS.",
+			"bruteForce": "Login attempts that come too close together are blocked to limit brute-force attacks.",
+			"badge": "An NFC badge can be copied: it is a login shortcut, not an absolute proof of identity."
+		},
+		"thirdPartyTitle": "Third-party services",
+		"thirdParty": "42 intranet (api.intra.42.fr), only if you choose to log in with 42. The site loads no resource from any other service.",
+		"retentionTitle": "Retention",
+		"retention": "Your data is kept as long as your account exists. Deleting your account also deletes your sessions, your badge, your friends and your messages. You can unlink your badge at any time from the Settings page, which deletes its hash.",
+		"rightsTitle": "Your rights",
+		"rights": "Under the GDPR, you can ask to access, correct or delete your data by contacting the project team.",
+		"cookieTwoFactor": "only present during a login with two-factor authentication, 5 minutes at most. It ties the six-digit code to the login in progress.",
+		"storageNote": "Your language and theme are also kept in the browser’s local storage (localStorage), so they apply as soon as the page opens. They are not cookies and never leave your device."
+	},
+	"terms": {
+		"title": "Terms of Service",
+		"intro": "By using CLB Private Club, you accept the terms below. If you do not agree, do not use the site.",
+		"serviceTitle": "The service",
+		"service": "CLB Private Club is a student project of the 42 school. No real money is involved: there are no deposits, no bets and no real winnings. The scores and rewards shown are fictional.",
+		"accountTitle": "Your account",
+		"account": {
+			"required": "You must provide a username, a valid email address and a password of at least 8 characters.",
+			"secret": "You are responsible for keeping your password and your NFC badge private.",
+			"lostBadge": "If you lose your badge, unlink it from the Settings page.",
+			"personal": "An account is personal: do not use someone else's."
+		},
+		"useTitle": "Acceptable use",
+		"use": {
+			"accounts": "No attempts to access other players' accounts.",
+			"attacks": "No attacks on the service (brute force, overload, exploiting vulnerabilities).",
+			"messages": "No insulting, hateful or illegal messages sent to other players.",
+			"automation": "No automated use of the site without an API key."
+		},
+		"suspend": "We may suspend an account that does not follow these rules.",
+		"availabilityTitle": "Availability",
+		"availability": "The service is provided as is, for educational purposes. It may be interrupted, changed or removed at any time, with no guarantee of availability.",
+		"responsibleTitle": "Responsible gaming",
+		"responsible": "Even without real money, gambling can become a problem. If you or someone close to you is affected, you can contact Joueurs Info Service (France) at 09 74 75 13 13 (standard rate call) or on joueurs-info-service.fr.",
+		"dataTitle": "Personal data",
+		"data": "How your data is handled is described in our {link}."
+	},
+	"errors": {
+		"unreachable": "Server unreachable, check your connection.",
+		"invalid": "Invalid data, check the form.",
+		"unauthorized": "Your session expired, log in again.",
+		"forbidden": "Request refused by the server.",
+		"conflict": "This action is not possible right now, reload the page.",
+		"tooMany": "Too many attempts, wait a moment.",
+		"unavailable": "Service unavailable for now, try again later.",
+		"unknown": "Server error, try again later.",
+		"login": {
+			"unauthorized": "Wrong username or password."
+		},
+		"signup": {
+			"conflict": "This username or email is already used."
+		},
+		"twoFactorLogin": {
+			"unauthorized": "Invalid code or expired login: try again, or start the login again."
+		},
+		"twoFactorSettings": {
+			"invalid": "Invalid code.",
+			"conflict": "Two-factor authentication is already on."
+		},
+		"badge": {
+			"conflict": "A badge action is already in progress, try again in a few seconds.",
+			"unavailable": "The badge reader is unavailable for now."
+		},
+		"badgeLogin": {
+			"unauthorized": "The badge could not be validated, scan it again.",
+			"forbidden": "Badge login only works from the club's kiosk.",
+			"conflict": "A badge action is already in progress, try again in a few seconds.",
+			"unavailable": "Badge login is unavailable for now."
+		},
+		"notFound": "Not found: reload the page.",
+		"game": {
+			"invalid": "Sequence refused: scratch a little slower.",
+			"notFound": "This card has expired, take a new one.",
+			"conflict": "This card is already open."
+		},
+		"duel": {
+			"invalid": "Action refused: check your stake, or scratch a little slower.",
+			"forbidden": "You can only challenge your friends.",
+			"notFound": "This duel no longer exists or has expired.",
+			"conflict": "You or your opponent are already in a duel, or this duel is over."
+		},
+		"friends": {
+			"notFound": "This player no longer exists.",
+			"conflict": "A request already exists with this player."
+		},
+		"profile": {
+			"invalid": "This player does not exist.",
+			"notFound": "This player does not exist.",
+			"conflict": "This username or email is already used."
+		}
+	},
+	"duel": {
+		"eyebrow": "1 versus 1",
+		"title": "Duels",
+		"tagline": "Challenge a friend: the winner takes the loser’s stake.",
+		"balance": "Your balance",
+		"points": "points",
+		"invitesLabel": "Invitations received",
+		"challengesYou": "{name} challenges you",
+		"accept": "Accept",
+		"decline": "Decline",
+		"cancel": "Cancel",
+		"waitingFor": "Waiting for {name}…",
+		"inviteExpires": "{mode} · the invitation expires after one minute",
+		"stakePts": "{stake} pts",
+		"you": "You",
+		"go": "Go!",
+		"end": "Over",
+		"seconds": "{seconds} s",
+		"rushTitle": "Rush against {name}",
+		"rushStake": "stake {stake} pts · {seconds} s to open as many cards as possible · the highest total wins",
+		"ticketPicker": "Card to scratch",
+		"ticketOption": "{points} pts · {keys} keys",
+		"timeUp": "Time is up! Computing the result…",
+		"nextTicket": "Next card…",
+		"newDuel": "New duel",
+		"raceTitle": "Duel against {name}",
+		"raceStake": "{ticket} · stake {stake} pts · the first to open their card wins",
+		"opponentProgress": "Progress of {name}",
+		"opening": "Opening the card…",
+		"retry": "Try again",
+		"step1": "Choose the mode",
+		"modeLabel": "Mode",
+		"step2": "Choose your opponent",
+		"noFriends": "You have no friends to challenge yet.",
+		"findPlayer": "Find a player",
+		"opponentLabel": "Opponent",
+		"step3Ticket": "Choose the card",
+		"ticketLabel": "Card",
+		"ticketStake": "Stake {points} pts · {keys} keys",
+		"step3Stake": "Choose the stake",
+		"stakeLabel": "Stake",
+		"other": "Other",
+		"stakeAmount": "Stake amount",
+		"stakePoints": "{stake} points",
+		"wholeBalance": "{max} · your whole balance",
+		"submit": "Send the challenge",
+		"leaveWarning": "Stay on this page during a duel: leaving it for more than 10 seconds counts as a forfeit.",
+		"yourOpponent": "your opponent",
+		"modes": {
+			"race": "Race",
+			"raceText": "The same card for both of you: the first to open it wins.",
+			"raceWith": "Race · {ticket}",
+			"rush": "Rush {seconds} s",
+			"rushText": "As many cards as possible before time runs out: the highest total wins."
+		},
+		"summary": {
+			"addFriend": "Add a friend to start a duel.",
+			"chooseOpponent": "Choose an opponent.",
+			"chooseTicket": "Choose a card.",
+			"ticketTooHigh": "Not enough points for this card.",
+			"race": "Race against {name} on {ticket} · stake {stake} pts",
+			"stakeRange": "The stake must be a whole number between {min} and {max}.",
+			"stakeTooHigh": "Not enough points for this stake.",
+			"rush": "Rush against {name} · stake {stake} pts"
+		},
+		"result": {
+			"draw": "Draw {mine} to {theirs}: no points move.",
+			"rushWon": "Victory {mine} to {theirs}! {delta} pts",
+			"rushLost": "Defeat {mine} to {theirs}: {delta} pts",
+			"wonForfeit": "{name} forfeited, you win! {delta} pts",
+			"won": "Victory! {delta} pts",
+			"wonIn": "Victory in {time} s! {delta} pts",
+			"lostForfeit": "Defeat by forfeit: {delta} pts",
+			"lost": "{name} was faster: {delta} pts",
+			"lostIn": "{name} was faster, in {time} s: {delta} pts"
+		},
+		"closed": {
+			"declined": "{name} declined the duel.",
+			"cancelled": "{name} cancelled their invitation.",
+			"expired": "The duel expired, no points moved."
+		}
+	},
+	"friends": {
+		"title": "Your friends",
+		"find": "Find a player",
+		"placeholder": "Username",
+		"searching": "Searching…",
+		"friendTag": "Friend ✓",
+		"add": "Add",
+		"accept": "Accept",
+		"decline": "Decline",
+		"cancelRequest": "Cancel the request",
+		"cancel": "Cancel",
+		"noResult": "No player found.",
+		"incoming": "Requests received",
+		"outgoing": "Requests sent",
+		"list": "Friends ({count})",
+		"challenge": "Challenge",
+		"remove": "Remove",
+		"empty": "No friends yet: search for a player by username.",
+		"sent": "Request sent to {name}.",
+		"accepted": "{name} is now your friend.",
+		"declined": "Request from {name} declined.",
+		"cancelled": "Request to {name} cancelled.",
+		"requestDeleted": "Request deleted.",
+		"confirmRemove": "Remove {name} from your friends?",
+		"removed": "{name} was removed from your friends."
+	},
+	"social": {
+		"kicker": "CLUB LIFE",
+		"title": "Friends and messages",
+		"tabsLabel": "Messages and friends",
+		"chat": "Chat",
+		"friends": "Friends",
+		"contactsTitle": "Contacts",
+		"contactsText": "Find your friends and manage your requests.",
+		"refresh": "Refresh",
+		"noFriends": "You have no friends yet. Search for members to get started.",
+		"viewProfile": "View the profile of {name}",
+		"noIncoming": "No pending request.",
+		"noOutgoing": "No request sent.",
+		"addTitle": "Add a friend",
+		"searchLabel": "Search a member by username",
+		"searchPlaceholder": "Search a username…",
+		"noMember": "No member found.",
+		"typeHint": "Type a username to find a club member.",
+		"loadMore": "Load more members",
+		"loading": "Loading…",
+		"searchingMembers": "Searching members…",
+		"conversationWith": "Conversation with {name}",
+		"privateMessages": "Private messages",
+		"friendsOnly": "Only with your friends.",
+		"selectFriend": "Select a friend to chat.",
+		"lockTitle": "Conversation for friends only",
+		"chooseFriend": "Choose a friend in the Friends tab to open the conversation.",
+		"historyLabel": "Message history",
+		"loadingMessages": "Loading messages…",
+		"noMessages": "No message yet. Start the conversation!",
+		"messageLabel": "Your message",
+		"messagePlaceholder": "Write a message…",
+		"sending": "Sending…",
+		"send": "Send",
+		"footnote": "2000 characters maximum · New messages show up automatically."
+	},
+	"theme": {
+		"title": "Appearance",
+		"legend": "Choose the theme of the site",
+		"saved": "Theme saved.",
+		"names": {
+			"auto": {
+				"name": "Automatic",
+				"description": "Biscuit or Dark chocolate, following the light/dark setting of your device"
+			},
+			"biscuit": {
+				"name": "Biscuit",
+				"description": "Light: cream, caramel and chocolate"
+			},
+			"chocolat": {
+				"name": "Dark chocolate",
+				"description": "Dark: dark chocolate and caramel"
+			},
+			"menthe": {
+				"name": "Mint",
+				"description": "Light: fresh mint green"
+			},
+			"casino": {
+				"name": "Casino",
+				"description": "Dark: green felt and gold"
+			}
+		}
+	},
+	"profile": {
+		"title": "Profile",
+		"loading": "Loading the profile…",
+		"memberSince": "Member since {date}",
+		"mine": "This is your profile.",
+		"friend": "You are friends.",
+		"requestSent": "Friend request sent, waiting for an answer.",
+		"requestReceived": "{name} sent you a friend request.",
+		"notFriend": "You are not friends yet.",
+		"addFriend": "Add as a friend",
+		"accept": "Accept the request",
+		"challenge": "Challenge to a duel",
+		"editTitle": "Edit my profile",
+		"username": "Username",
+		"email": "Email",
+		"save": "Save",
+		"saving": "Saving…",
+		"saved": "Profile saved.",
+		"requestDone": "Request sent.",
+		"acceptDone": "You are now friends."
+	}
+}

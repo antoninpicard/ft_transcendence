@@ -1,0 +1,248 @@
+/* The whole look of the site, with Tailwind CSS. The pages are styled with utility classes in their
+   templates (flex, grid, gap-4, rounded-2xl, bg-surface...). This file only holds:
+   - the theme: every color, shadow and animation of the utilities is a token of themes.css, so
+     every utility follows the chosen theme (bg-surface, text-accent-strong, shadow-card...);
+   - the base layer: the default look of the HTML elements (body, links, fields, buttons);
+   - the components layer: a few classes shared by many pages (panel, btn-secondary...).
+   The layers are ordered: a utility class always wins over the base and component rules.
+   No Preflight reset: the browser defaults (heading sizes, list bullets) are kept on purpose. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* "inline": a utility writes var(--surface) itself, so data-theme on any element repaints it */
+@theme inline {
+	--color-bg: var(--bg);
+	--color-surface: var(--surface);
+	--color-surface-solid: var(--surface-solid);
+	--color-surface-soft: var(--surface-soft);
+	--color-surface-warm: var(--surface-warm);
+	--color-surface-highlight: var(--surface-highlight);
+	--color-gradient-from: var(--gradient-from);
+	--color-gradient-to: var(--gradient-to);
+	--color-hero-to: var(--hero-to);
+	--color-text: var(--text);
+	--color-text-soft: var(--text-soft);
+	--color-text-muted: var(--text-muted);
+	--color-accent: var(--accent);
+	--color-accent-strong: var(--accent-strong);
+	--color-accent-border: var(--accent-border);
+	--color-accent-hover: var(--accent-hover);
+	--color-on-accent: var(--on-accent);
+	--color-secondary: var(--secondary);
+	--color-secondary-border: var(--secondary-border);
+	--color-secondary-hover: var(--secondary-hover);
+	--color-on-secondary: var(--on-secondary);
+	--color-line: var(--line);
+	--color-line-soft: var(--line-soft);
+	--color-line-strong: var(--line-strong);
+	--color-input-border: var(--input-border);
+	--color-danger: var(--danger);
+	--color-success-bg: var(--success-bg);
+	--color-success-text: var(--success-text);
+	--color-success-border: var(--success-border);
+	--color-key-bg: var(--key-bg);
+	--color-key-text: var(--key-text);
+	--color-key-border: var(--key-border);
+	--color-key-next-bg: var(--key-next-bg);
+	--color-key-next-border: var(--key-next-border);
+	--color-prize-bg: var(--prize-bg);
+	--color-prize-text: var(--prize-text);
+
+	--font-serif: Georgia, "Times New Roman", serif;
+
+	--shadow-card: 0 12px 30px rgb(var(--shadow-rgb) / 0.09);
+	--shadow-card-hover: 0 16px 34px rgb(var(--shadow-rgb) / 0.14);
+	--shadow-panel: 0 10px 26px rgb(var(--shadow-rgb) / 0.07);
+	--shadow-stage: 0 14px 34px rgb(var(--shadow-rgb) / 0.08);
+	--shadow-lift: 0 8px 18px rgb(var(--shadow-rgb) / 0.1);
+	--shadow-tab: 0 2px 6px rgb(var(--shadow-rgb) / 0.08);
+	--shadow-ticket: 0 13px 22px rgb(var(--shadow-rgb) / 0.24);
+	--shadow-ticket-small: 0 6px 12px rgb(var(--shadow-rgb) / 0.2);
+	--shadow-thumb: 0 2px 6px rgb(var(--shadow-rgb) / 0.3);
+	--shadow-focus: 0 0 0 3px var(--focus-ring);
+	--shadow-button: 0 3px 0 var(--accent-border);
+	--shadow-button-hover: 0 4px 0 var(--accent-shadow);
+	--shadow-button-active: 0 1px 0 var(--accent-shadow);
+	--shadow-secondary: 0 3px 0 var(--secondary-border);
+	--shadow-key: 0 3px 0 var(--key-border);
+	--shadow-key-next: 0 5px 0 var(--key-next-border);
+	--shadow-key-done: 0 2px 0 var(--success-border);
+
+	--animate-waiting: waiting 1.4s ease-in-out infinite;
+
+	@keyframes waiting {
+		0%, 100% { box-shadow: 0 0 0 0 rgb(var(--shadow-rgb) / 0.25); opacity: 1; }
+		50% { box-shadow: 0 0 0 10px rgb(var(--shadow-rgb) / 0); opacity: 0.6; }
+	}
+}
+
+/* Default look of the HTML elements, written with Tailwind utilities (@apply) */
+@layer base {
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+	}
+
+	body {
+		@apply m-0 min-h-screen bg-bg px-[clamp(14px,3vw,40px)] pt-7 pb-12 font-serif text-base/[1.6] text-text max-[620px]:px-3 max-[620px]:pt-4 max-[620px]:pb-8;
+		background-image:
+			radial-gradient(circle at 12% 18%, var(--bg-dot-1) 0 3px, transparent 4px),
+			radial-gradient(circle at 88% 78%, var(--bg-dot-2) 0 4px, transparent 5px);
+	}
+
+	label {
+		@apply mt-1 font-bold text-text-soft;
+	}
+
+	input,
+	select,
+	textarea {
+		@apply min-h-[46px] w-full rounded-[9px] border border-input-border bg-surface-solid px-[13px] py-2.5 text-text outline-none transition-[border-color,box-shadow] duration-150 focus:border-accent-strong focus:shadow-focus;
+		font: inherit;
+	}
+
+	button {
+		@apply mt-3 min-h-11 cursor-pointer rounded-[10px] border border-accent-border bg-accent px-[18px] py-2.5 font-serif text-[0.98rem]/[1.3] font-bold text-on-accent shadow-button transition-[background-color,translate,box-shadow] duration-150 hover:-translate-y-px hover:bg-accent-hover hover:shadow-button-hover active:translate-y-0.5 active:shadow-button-active disabled:translate-y-0 disabled:cursor-wait disabled:opacity-65;
+	}
+
+	a {
+		@apply font-bold text-accent-strong decoration-1 underline-offset-[3px] hover:text-text;
+	}
+
+	kbd {
+		@apply rounded-sm border border-current px-1.5 text-[0.8em];
+		font: inherit;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after {
+			transition-duration: 0.01ms !important;
+			animation: none !important;
+		}
+	}
+}
+
+/* Classes shared by many pages */
+@layer components {
+	/* White card in the middle of the page: login, signup, settings, privacy... */
+	.panel {
+		@apply mx-auto my-[30px] w-full max-w-[560px] rounded-[18px] border border-line bg-surface p-[clamp(20px,4vw,34px)] shadow-card max-[620px]:my-3.5;
+
+		& > h1 {
+			@apply mt-0 mb-6 border-b-2 border-line pb-3.5 text-center text-[clamp(2rem,5vw,2.6rem)]/[1.2];
+		}
+	}
+
+	/* Bigger card for long texts; its titles and paragraphs take the theme colors */
+	.panel-wide {
+		@apply max-w-[760px] [&_h2]:text-accent-strong [&_li]:text-text-soft [&_p]:text-text-soft;
+	}
+
+	/* Card of the home page and of the game panels */
+	.card {
+		@apply m-0 flex flex-col gap-2.5 rounded-[18px] border border-line bg-surface p-[22px] font-normal text-text no-underline shadow-card transition-[translate,rotate,box-shadow] duration-150;
+	}
+
+	a.card {
+		@apply hover:-translate-y-1 hover:-rotate-[0.6deg] hover:text-text hover:shadow-card-hover;
+	}
+
+	/* Second choice next to the main button: dark brown */
+	.btn-secondary {
+		@apply border-secondary-border bg-secondary text-on-secondary shadow-secondary hover:bg-secondary-hover;
+	}
+
+	/* Quiet button with only a border */
+	.btn-ghost {
+		@apply border-secondary-border bg-transparent text-text shadow-none hover:bg-surface-solid hover:shadow-none;
+	}
+
+	/* Button without the button look (tabs, chips, text links): the utilities give its look */
+	.btn-plain {
+		@apply m-0 min-h-0 border-transparent bg-transparent p-0 font-normal text-inherit shadow-none hover:translate-y-0 hover:bg-transparent hover:shadow-none active:translate-y-0 active:shadow-none;
+	}
+
+	/* Small red text button: remove, cancel */
+	.text-action {
+		@apply m-0 min-h-[30px] border-0 bg-transparent px-2 py-1 text-xs text-danger shadow-none hover:translate-y-0 hover:bg-transparent hover:text-danger hover:underline hover:shadow-none;
+	}
+
+	/* Link that looks like the main button */
+	.action-link {
+		@apply inline-block rounded-[10px] border border-accent-border bg-accent px-4 py-[11px] text-on-accent no-underline shadow-button hover:bg-accent-hover hover:text-on-accent;
+	}
+
+	/* Status or error line under a form */
+	.form-message {
+		@apply rounded-[9px] bg-surface-soft px-3.5 py-2.5 text-text-soft;
+	}
+
+	/* Card of the social panel (friends, requests, search) */
+	.social-card {
+		@apply min-w-0 rounded-xl border border-line bg-surface-solid p-3.5 [&_h3]:mt-0 [&_h3]:mb-2.5 [&_h3]:text-base [&_h3]:text-text;
+	}
+
+	/* Small round counter next to a title */
+	.count-badge {
+		@apply ml-1 inline-grid h-[22px] min-w-[22px] place-items-center rounded-full bg-surface-highlight text-xs;
+	}
+
+	/* Panel of the game pages */
+	.game-panel {
+		@apply min-w-0 rounded-2xl border border-line bg-surface p-[18px] shadow-panel max-[1100px]:p-[15px] max-[620px]:px-[13px] max-[620px]:py-4 max-[380px]:px-2.5 max-[380px]:py-3.5;
+	}
+
+	/* Dashed box in the middle of the game where the ticket is scratched */
+	.scratch-stage {
+		@apply my-[18px] mb-3 grid min-h-[290px] place-items-center rounded-2xl border border-dashed border-line-strong bg-surface-warm p-5 max-[620px]:my-3.5 max-[620px]:mb-2.5 max-[620px]:min-h-0 max-[620px]:px-2.5 max-[620px]:py-3.5;
+		background-image: radial-gradient(circle, var(--stage-glow), transparent 65%);
+	}
+
+	/* Texts of the game pages, shared by the solo game and the duels */
+	.game-title {
+		@apply m-0 text-[clamp(1.7rem,4vw,2.5rem)] text-text;
+	}
+
+	.qte-panel {
+		@apply mx-auto mt-[18px] mb-2 text-center max-[620px]:w-full;
+	}
+
+	.qte-instruction {
+		@apply mt-0 mb-2.5 font-bold text-text;
+	}
+
+	.qte-feedback {
+		@apply mt-3 mb-0 text-sm font-bold text-success-text;
+	}
+
+	.game-error {
+		@apply mt-2.5 mb-0 text-sm font-bold text-danger;
+	}
+
+	.sample-note {
+		@apply mt-5 mb-0 text-center text-xs text-text-muted;
+	}
+
+	/* Card of the duels page */
+	.duel-card {
+		@apply rounded-[20px] border border-line bg-surface p-[clamp(18px,3vw,28px)] shadow-stage;
+	}
+
+	/* Selectable card, chip or pill of the duel form: the chosen one has aria-checked="true" */
+	.choice {
+		@apply relative m-0 border-2 border-line bg-surface-solid text-left font-normal text-text shadow-none transition-[translate,box-shadow,border-color] hover:not-disabled:-translate-y-0.5 hover:not-disabled:border-accent-strong hover:not-disabled:bg-surface-solid hover:not-disabled:shadow-lift active:translate-y-0 active:shadow-none aria-checked:border-accent-strong aria-checked:bg-surface-highlight aria-checked:hover:bg-surface-highlight disabled:cursor-not-allowed disabled:bg-surface-solid disabled:opacity-45 disabled:shadow-none;
+	}
+
+	/* Big choice card (duel mode, ticket), used with .choice: the chosen one gets a check mark in its corner */
+	.choice-card {
+		@apply grid content-start gap-1.5 rounded-2xl p-4;
+
+		&[aria-checked="true"]::after {
+			@apply absolute top-3 right-3 grid size-[22px] place-items-center rounded-full bg-accent text-xs font-black text-on-accent content-['✓'];
+		}
+	}
+}

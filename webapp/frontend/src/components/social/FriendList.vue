@@ -1,46 +1,34 @@
 <script setup>
+import { useI18n } from "vue-i18n";
+
 defineProps({
   friends: { type: Array, default: () => [] },
   selectedFriendId: { type: String, default: "" }
 });
 
 defineEmits(["select", "remove"]);
+
+const { t } = useI18n();
 </script>
 
 <template>
   <section class="social-card">
-    <h3>Amis <span class="social-count">{{ friends.length }}</span></h3>
-    <p v-if="friends.length === 0" class="social-muted">Tu n'as pas encore d'amis. Recherche des membres pour commencer.</p>
-    <ul v-else class="social-list">
-      <li v-for="friendship in friends" :key="friendship.user.id">
+    <h3>{{ t("social.friends") }} <span class="count-badge">{{ friends.length }}</span></h3>
+    <p v-if="friends.length === 0" class="m-0 text-sm text-text-soft">{{ t("social.noFriends") }}</p>
+    <ul v-else class="m-0 grid list-none gap-1 p-0">
+      <li v-for="friendship in friends" :key="friendship.user.id" class="flex min-w-0 items-center gap-1.5">
         <button
           type="button"
-          class="friend-choice"
-          :class="{ 'is-active': selectedFriendId === friendship.user.id }"
+          class="btn-plain flex min-w-0 flex-1 items-center gap-2 rounded-[10px] border p-[7px] text-left text-text hover:border-line hover:bg-surface-soft"
+          :class="selectedFriendId === friendship.user.id ? 'border-line bg-surface-soft' : 'border-transparent'"
           @click="$emit('select', friendship.user)"
         >
-          <span class="friend-avatar">{{ friendship.user.username?.slice(0, 1).toUpperCase() }}</span>
-          <span class="friend-name">{{ friendship.user.username }}</span>
-          <span class="friend-online" aria-label="Aucun statut de présence disponible">•</span>
+          <span class="grid size-[30px] shrink-0 place-items-center rounded-full bg-surface-highlight text-text">{{ friendship.user.username?.slice(0, 1).toUpperCase() }}</span>
+          <span class="truncate">{{ friendship.user.username }}</span>
         </button>
-        <button type="button" class="text-action" @click="$emit('remove', friendship.user)">Retirer</button>
+        <RouterLink class="text-action" :to="'/profile/' + friendship.user.id" :aria-label="t('social.viewProfile', { name: friendship.user.username })">{{ t("app.profile") }}</RouterLink>
+        <button type="button" class="text-action" @click="$emit('remove', friendship.user)">{{ t("friends.remove") }}</button>
       </li>
     </ul>
   </section>
 </template>
-
-<style scoped>
-.social-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf7; }
-.social-card h3 { margin: 0 0 10px; color: var(--chocolate); font-size: 1rem; }
-.social-count { display: inline-grid; min-width: 22px; height: 22px; place-items: center; margin-left: 5px; border-radius: 20px; background: var(--cream-deep); font-size: .75rem; }
-.social-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.social-list li { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.friend-choice { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 7px; border: 1px solid transparent; background: transparent; box-shadow: none; color: var(--chocolate); text-align: left; }
-.friend-choice:hover, .friend-choice.is-active { border-color: var(--line); background: var(--cream); color: var(--chocolate); box-shadow: none; transform: none; }
-.friend-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: var(--cream-deep); color: var(--chocolate); }
-.friend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.friend-online { margin-left: auto; color: #8b9b70; }
-.text-action { min-height: 30px; margin: 0; padding: 4px 7px; border: 0; background: transparent; box-shadow: none; color: var(--danger); font-size: .75rem; }
-.text-action:hover { background: transparent; box-shadow: none; color: var(--danger); transform: none; text-decoration: underline; }
-.social-muted { margin: 0; color: var(--chocolate-soft); font-size: .85rem; }
-</style>

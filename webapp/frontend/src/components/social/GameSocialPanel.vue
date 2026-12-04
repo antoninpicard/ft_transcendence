@@ -1,12 +1,17 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { currentUser } from "../../session.js";
-import { request } from "../../api.js";
+import { request, errorMessage } from "../../api.js";
 import FriendList from "./FriendList.vue";
 import FriendRequests from "./FriendRequests.vue";
 import UserSearch from "./UserSearch.vue";
 import ChatConversation from "./ChatConversation.vue";
 
+// The two tabs of the panel; each one is also its translation key (social.chat, social.friends)
+const TABS = ["chat", "friends"];
+
+const { t, locale } = useI18n();
 const friends = ref([]);
 const incoming = ref([]);
 const outgoing = ref([]);
@@ -34,11 +39,11 @@ const excludedUserIds = computed(() => new Set([
 
 const matchingUsers = computed(() =>
 {
-  const query = searchQuery.value.trim().toLocaleLowerCase("fr");
+  const query = searchQuery.value.trim().toLocaleLowerCase(locale.value);
   if (!query) return [];
 
   return users.value.filter(user =>
-    user.username.toLocaleLowerCase("fr").includes(query) &&
+    user.username.toLocaleLowerCase(locale.value).includes(query) &&
     !excludedUserIds.value.has(user.id)
   );
 });
@@ -53,9 +58,9 @@ async function loadFriendsAndRequests()
   ]);
 
   if (!friendResponse.ok)
-    throw new Error(friendResponse.error || "Impossible de charger les amis.");
+    throw new Error(errorMessage(friendResponse, "friends"));
   if (!requestResponse.ok)
-    throw new Error(requestResponse.error || "Impossible de charger les demandes.");
+    throw new Error(errorMessage(requestResponse, "friends"));
 
   friends.value = friendResponse.data.items || [];
   incoming.value = requestResponse.data.incoming || [];
@@ -83,7 +88,7 @@ async function loadUsers(reset = false)
     usersOffset.value = offset + (response.data.items || []).length;
   }
   else
-    error.value = response.error || "Impossible de charger les membres.";
+    error.value = errorMessage(response, "friends");
 
   loadingUsers.value = false;
 }
@@ -98,7 +103,7 @@ async function loadConversation({ silent = false } = {})
   if (response.ok)
     messages.value = response.data.items || [];
   else if (!silent)
-    error.value = response.error || "Impossible de charger la conversation.";
+    error.value = errorMessage(response, "friends");
 
   if (!silent) loading.value = false;
 }
@@ -134,9 +139,9 @@ async function sendFriendRequest(user)
   const response = await request("POST", "/api/friends/requests", { userId: user.id });
 
   if (!response.ok)
-    error.value = response.error || "La demande n'a pas pu être envoyée.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = response.data.status === "accepted" ? user.username + " est maintenant ton ami." : "Demande envoyée à " + user.username + ".";
+    notice.value = t(response.data.status === "accepted" ? "friends.accepted" : "friends.sent", { name: user.username });
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -150,9 +155,9 @@ async function acceptRequest(user)
   const response = await request("POST", `/api/friends/requests/${user.id}/accept`);
 
   if (!response.ok)
-    error.value = response.error || "Impossible d'accepter cette demande.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = user.username + " a été ajouté à tes amis.";
+    notice.value = t("friends.accepted", { name: user.username });
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -166,9 +171,9 @@ async function cancelRequest(user)
   const response = await request("DELETE", `/api/friends/requests/${user.id}`);
 
   if (!response.ok)
-    error.value = response.error || "Impossible de supprimer cette demande.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = "Demande supprimée.";
+    notice.value = t("friends.requestDeleted");
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -176,7 +181,7 @@ async function cancelRequest(user)
 
 async function removeFriend(user)
 {
-  if (!window.confirm(`Retirer ${user.username} de tes amis ?`)) return;
+  if (!window.confirm(t("friends.confirmRemove", { name: user.username }))) return;
 
   busyUserId.value = user.id;
   error.value = "";
@@ -184,9 +189,9 @@ async function removeFriend(user)
   const response = await request("DELETE", `/api/friends/${user.id}`);
 
   if (!response.ok)
-    error.value = response.error || "Impossible de retirer cet ami.";
+    error.value = errorMessage(response, "friends");
   else
-    notice.value = user.username + " a été retiré de tes amis.";
+    notice.value = t("friends.removed", { name: user.username });
 
   await refreshSocialData();
   busyUserId.value = "";
@@ -202,7 +207,7 @@ async function sendMessage(body)
   const response = await request("POST", `/api/messages/${selectedFriend.value.id}`, { body });
 
   if (!response.ok)
-    error.value = response.error || "Le message n'a pas pu être envoyé.";
+    error.value = errorMessage(response, "friends");
   else
     messages.value = [...messages.value, response.data];
 
@@ -238,36 +243,31 @@ onUnmounted(() =>
 </script>
 
 <template>
-  <section class="game-social">
-    <header class="social-heading">
+  <section class="flex min-h-0 min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-linear-145 from-gradient-from to-gradient-to p-4 shadow-panel max-[520px]:p-[13px]">
+    <header>
       <div>
-        <p class="social-kicker">LA VIE DU CLUB</p>
-        <h2>Amis &amp; messages</h2>
+        <p class="mt-0 mb-1 text-[0.7rem] font-bold tracking-[0.16em] text-accent-strong">{{ t("social.kicker") }}</p>
+        <h2 class="m-0 text-[clamp(1.2rem,2vw,1.55rem)] text-text">{{ t("social.title") }}</h2>
       </div>
     </header>
 
-    <nav class="social-tabs" aria-label="Messagerie et amis">
+    <nav class="grid grid-cols-2 gap-1.5 rounded-[11px] border border-line bg-surface p-[5px]" :aria-label="t('social.tabsLabel')">
       <button
+        v-for="tab in TABS"
+        :key="tab"
         type="button"
-        class="social-tab"
-        :class="{ 'is-active': activeTab === 'chat' }"
-        :aria-pressed="activeTab === 'chat'"
-        @click="activeTab = 'chat'"
-      >Chat</button>
-      <button
-        type="button"
-        class="social-tab"
-        :class="{ 'is-active': activeTab === 'friends' }"
-        :aria-pressed="activeTab === 'friends'"
-        @click="activeTab = 'friends'"
+        class="btn-plain flex min-h-[38px] items-center justify-center gap-2 rounded-lg border px-2.5 py-[7px] text-sm"
+        :class="activeTab === tab ? 'border-line bg-surface-solid text-text shadow-tab hover:bg-surface-solid hover:shadow-tab' : 'border-transparent text-text-soft hover:bg-surface-soft hover:text-text'"
+        :aria-pressed="activeTab === tab"
+        @click="activeTab = tab"
       >
-        Amis
-        <span v-if="incoming.length" class="social-tab-count">{{ incoming.length }}</span>
+        {{ t("social." + tab) }}
+        <span v-if="tab === 'friends' && incoming.length" class="inline-grid h-[19px] min-w-[19px] place-items-center rounded-full bg-accent px-1 text-[0.68rem] text-on-accent">{{ incoming.length }}</span>
       </button>
     </nav>
 
-    <p v-if="error" class="social-feedback is-error" role="alert">{{ error }}</p>
-    <p v-if="notice" class="social-feedback" role="status">{{ notice }}</p>
+    <p v-if="error" class="m-0 rounded-lg bg-surface-highlight px-3 py-2 text-sm text-danger" role="alert">{{ error }}</p>
+    <p v-if="notice" class="m-0 rounded-lg bg-surface-highlight px-3 py-2 text-sm text-text-soft" role="status">{{ notice }}</p>
 
     <ChatConversation
       v-if="activeTab === 'chat'"
@@ -279,13 +279,13 @@ onUnmounted(() =>
       @send="sendMessage"
     />
 
-    <div v-else class="social-options-layout">
-      <div class="social-options-heading">
+    <div v-else class="grid grid-cols-1 items-start gap-3">
+      <div class="flex items-center justify-between gap-2 max-[520px]:items-start">
         <div>
-          <h3>Gestion des contacts</h3>
-          <p>Retrouve tes amis et gère tes demandes.</p>
+          <h3 class="m-0 text-base text-text">{{ t("social.contactsTitle") }}</h3>
+          <p class="mt-0.5 mb-0 text-xs text-text-soft">{{ t("social.contactsText") }}</p>
         </div>
-        <button type="button" class="social-refresh" :disabled="loading" @click="refreshSocialData">Actualiser</button>
+        <button type="button" class="m-0 min-h-8 shrink-0 px-2 py-1 text-xs" :disabled="loading" @click="refreshSocialData">{{ t("social.refresh") }}</button>
       </div>
       <FriendList
         :friends="friends"
@@ -312,26 +312,3 @@ onUnmounted(() =>
     </div>
   </section>
 </template>
-
-<style scoped>
-.game-social { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, #fffdf8, #f8ecd8); box-shadow: 0 10px 26px rgba(75,45,32,.07); }
-.social-heading h2 { margin: 0; color: var(--chocolate); font-size: clamp(1.2rem, 2vw, 1.55rem); }
-.social-kicker { margin: 0 0 3px; color: var(--caramel); font-size: .7rem; font-weight: 700; letter-spacing: .16em; }
-.social-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,253,247,.8); }
-.social-tab { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; margin: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; box-shadow: none; color: var(--chocolate-soft); font-size: .88rem; }
-.social-tab:hover { transform: none; background: var(--cream); box-shadow: none; color: var(--chocolate); }
-.social-tab.is-active { border-color: var(--line); background: #fffdf8; box-shadow: 0 2px 6px rgba(75,45,32,.08); color: var(--chocolate); }
-.social-tab-count { display: inline-grid; min-width: 19px; height: 19px; place-items: center; padding: 0 4px; border-radius: 20px; background: var(--caramel); color: white; font-size: .68rem; }
-.social-options-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
-.social-options-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.social-options-heading h3 { margin: 0; color: var(--chocolate); font-size: 1rem; }
-.social-options-heading p { margin: 2px 0 0; color: var(--chocolate-soft); font-size: .76rem; }
-.social-refresh { flex: 0 0 auto; min-height: 32px; margin: 0; padding: 5px 9px; font-size: .75rem; }
-.social-feedback { margin: 0; padding: 9px 12px; border-radius: 8px; background: var(--cream-deep); color: var(--chocolate-soft); font-size: .85rem; }
-.social-feedback.is-error { background: #f8e5e0; color: var(--danger); }
-@media (max-width: 520px)
-{
-  .game-social { padding: 13px; }
-  .social-options-heading { align-items: flex-start; }
-}
-</style>
