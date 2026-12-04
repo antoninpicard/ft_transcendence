@@ -21,6 +21,7 @@
             <template v-if="game.state.value === 'starting' || game.state.value === 'scratching'">
               <p class="qte-instruction">{{ t("game.qteTitle") }}</p>
               <QteKeys :sequence="game.sequence.value" :step="game.step.value" />
+              <QteKeypad :keys="gameKeys" @press="game.press" />
               <p class="qte-feedback" :class="{ 'text-danger': game.mistake.value }">{{ feedback }}</p>
             </template>
             <p v-else-if="game.state.value === 'revealing'" class="qte-instruction">{{ t("game.opening") }}</p>
@@ -86,11 +87,13 @@ import { useLeaderboard } from '../game/useLeaderboard.js';
 import { imageOf, ticketName, levelName } from '../game/tickets.js';
 import ScratchCard from '../components/ScratchCard.vue';
 import QteKeys from '../components/QteKeys.vue';
+import QteKeypad from '../components/QteKeypad.vue';
 import GameSocialPanel from '../components/social/GameSocialPanel.vue';
 
 const { t } = useI18n();
 const catalog = ref([]);
 const catalogError = ref('');
+const gameKeys = ref([]);
 const leaderboard = useLeaderboard();
 const game = useScratchTicket({ onRevealed: leaderboard.set });
 
@@ -102,6 +105,7 @@ async function loadCatalog() {
   }
   catalog.value = response.data.items;
   game.setKeys(response.data.keys);
+  gameKeys.value = response.data.keys;
   // Start with the most expensive ticket, as before
   if (catalog.value.length) game.start(catalog.value[catalog.value.length - 1]);
 }

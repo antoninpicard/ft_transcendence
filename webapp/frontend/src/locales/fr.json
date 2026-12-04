@@ -200,7 +200,8 @@
 			"royale": "Royale",
 			"solarEclipse": "Éclipse Solaire",
 			"astralLegend": "Légende Astrale"
-		}
+		},
+		"keypadLabel": "Touches du jeu"
 	},
 	"privacy": {
 		"title": "Politique de confidentialité",
