@@ -82,6 +82,7 @@
             <p v-if="duel.rushOver.value" class="qte-instruction">{{ t("duel.timeUp") }}</p>
             <template v-else-if="duel.rushPlay.value">
               <QteKeys :sequence="duel.sequence.value" :step="duel.step.value" />
+              <QteKeypad :keys="gameKeys" @press="duel.press" />
               <p class="qte-feedback" :class="{ 'text-danger': duel.mistake.value }">{{ duelFeedback }}</p>
             </template>
             <p v-else class="qte-instruction">{{ t("duel.nextTicket") }}</p>
@@ -128,6 +129,7 @@
           <template v-else-if="duel.state.value === 'playing'">
             <p class="qte-instruction">{{ t("game.qteTitle") }}</p>
             <QteKeys :sequence="duel.sequence.value" :step="duel.step.value" />
+            <QteKeypad :keys="gameKeys" @press="duel.press" />
             <p class="qte-feedback" :class="{ 'text-danger': duel.mistake.value }">{{ duelFeedback }}</p>
           </template>
           <p v-else-if="duel.state.value === 'revealing'" class="qte-instruction">{{ t("duel.opening") }}</p>
@@ -271,6 +273,7 @@ import { useDuel } from '../game/useDuel.js';
 import { imageOf, ticketName } from '../game/tickets.js';
 import ScratchCard from '../components/ScratchCard.vue';
 import QteKeys from '../components/QteKeys.vue';
+import QteKeypad from '../components/QteKeypad.vue';
 
 const { t } = useI18n();
 
@@ -290,6 +293,7 @@ const CARD_TEXT = 'text-[0.86rem] leading-[1.4] text-text-soft';
 const CHIP_ROW = 'flex flex-wrap gap-2.5';
 const STAKE_PILL = 'choice min-h-[42px] min-w-[84px] rounded-full px-4 py-2 text-center font-black tabular-nums';
 const catalog = ref([]);
+const gameKeys = ref([]);
 const duel = useDuel();
 
 // While a duel is on screen, the keys go to it
@@ -415,6 +419,7 @@ async function loadCatalog() {
   if (!response.ok) return;
   catalog.value = response.data.items;
   duel.setCatalog(response.data.keys, response.data.items);
+  gameKeys.value = response.data.keys;
   if (response.data.duels) rushConfig.value = response.data.duels;
   if (catalog.value.length) challengeTicket.value = catalog.value[0].id;
   // The first stake the balance covers, rather than one that is greyed out

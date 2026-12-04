@@ -200,7 +200,8 @@
 			"royale": "Royale",
 			"solarEclipse": "Éclipse Solaire",
 			"astralLegend": "Légende Astrale"
-		}
+		},
+		"keypadLabel": "Touches du jeu"
 	},
 	"privacy": {
 		"title": "Politique de confidentialité",
@@ -340,6 +341,10 @@
 		"profile": {
 			"invalid": "Ce joueur n’existe pas.",
 			"notFound": "Ce joueur n’existe pas.",
+			"conflict": "Ce pseudo ou cet email est déjà utilisé."
+		},
+		"profileEdit": {
+			"invalid": "Pseudo ou email invalide : vérifie le formulaire.",
 			"conflict": "Ce pseudo ou cet email est déjà utilisé."
 		},
 		"apiKey": {

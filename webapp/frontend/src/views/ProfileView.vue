@@ -9,6 +9,11 @@ import { request, errorMessage } from "../api.js";
 // Anyone logged in sees the username and the date of arrival; the page also shows the friendship
 // with that member (the "relation" sent by GET /api/users/:id) and its action.
 // On your own profile, a form changes your username and email.
+
+// Same rules as the signup page and the API
+const USERNAME_PATTERN = /^[a-zA-Z0-9_-]{3,20}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const route = useRoute();
 const { t, locale } = useI18n();
 
@@ -38,11 +43,21 @@ async function load(id)
 		form.value = { username: currentUser.value.username, email: currentUser.value.email ?? "" };
 }
 
-// Show the result of an action: the success text, or the error of the failed request
-function say(response, successKey)
+// Show the result of an action: the success text, or the error of the failed request in its context
+function say(response, successKey, context = "profile")
 {
 	failed.value = !response.ok;
-	message.value = response.ok ? t(successKey) : errorMessage(response, "profile");
+	message.value = response.ok ? t(successKey) : errorMessage(response, context);
+}
+
+// First wrong field of the edit form, or "" when both are valid
+function formError()
+{
+	if (!USERNAME_PATTERN.test(form.value.username.trim()))
+		return t("signup.errors.username");
+	if (!EMAIL_PATTERN.test(form.value.email.trim()) || form.value.email.trim().length > 254)
+		return t("signup.errors.email");
+	return "";
 }
 
 // Send a friend request, or accept the one this member sent
@@ -60,6 +75,13 @@ async function befriend()
 // Save the new username and email of your own account
 async function save()
 {
+	const invalid = formError();
+	if (invalid)
+	{
+		failed.value = true;
+		message.value = invalid;
+		return;
+	}
 	busy.value = true;
 	const response = await request("PATCH", "/api/users/" + user.value.id, { username: form.value.username.trim(), email: form.value.email.trim() });
 	if (response.ok)
@@ -67,7 +89,7 @@ async function save()
 		currentUser.value = { ...currentUser.value, ...response.data };
 		user.value = { ...user.value, username: response.data.username };
 	}
-	say(response, "profile.saved");
+	say(response, "profile.saved", "profileEdit");
 	busy.value = false;
 }
 
@@ -111,13 +133,13 @@ watch(() => route.params.id, (id) =>
 				<button v-else-if="relation === 'request-received'" type="button" class="m-0" :disabled="busy" @click="befriend">{{ t("profile.accept") }}</button>
 			</div>
 
-			<form v-else class="grid gap-3" @submit.prevent="save">
+			<form v-else class="grid gap-3" novalidate @submit.prevent="save">
 				<p class="m-0 text-text-soft">{{ t("profile.mine") }}</p>
 				<h2 class="m-0 text-xl text-text">{{ t("profile.editTitle") }}</h2>
 				<label class="grid gap-1" for="profile-username">{{ t("profile.username") }}</label>
-				<input id="profile-username" v-model="form.username" type="text" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_\-]+" autocomplete="username">
+				<input id="profile-username" v-model="form.username" type="text" maxlength="20" autocomplete="username">
 				<label class="grid gap-1" for="profile-email">{{ t("profile.email") }}</label>
-				<input id="profile-email" v-model="form.email" type="email" required maxlength="254" autocomplete="email">
+				<input id="profile-email" v-model="form.email" type="email" maxlength="254" autocomplete="email">
 				<button type="submit" class="justify-self-start" :disabled="busy">{{ busy ? t("profile.saving") : t("profile.save") }}</button>
 			</form>
 
