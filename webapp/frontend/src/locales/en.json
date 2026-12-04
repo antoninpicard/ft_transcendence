@@ -143,6 +143,27 @@
 		"currentCode": "Current code of your app",
 		"disable": "Turn off two-factor authentication"
 	},
+	"apiKeySettings": {
+		"title": "Private API key",
+		"intro": "This key authenticates your API requests. Keep it secret and do not share it.",
+		"loading": "Checking your API key…",
+		"warning": "Careful, this is the last time you will see your key!",
+		"label": "Your private key",
+		"copy": "Copy",
+		"copied": "Copied ✓",
+		"copiedStatus": "Key copied to the clipboard.",
+		"copyFailed": "Copying is not possible in this browser. Select the key to copy it by hand.",
+		"exists": "An API key already exists on your account. For security reasons, it can no longer be shown.",
+		"delete": "Delete my API key",
+		"deleting": "Deleting…",
+		"deleted": "API key deleted. You can generate a new one.",
+		"deletedOther": "API key deleted. Another key still exists on your account.",
+		"none": "You do not have a personal API key yet.",
+		"generate": "Generate my private API key",
+		"generating": "Generating…",
+		"missing": "The key was created, but the server did not send it back. It can no longer be shown.",
+		"defaultName": "Personal API key"
+	},
 	"game": {
 		"leaderboard": "🏆 Leaderboard",
 		"leaderboardKicker": "The luckiest members of the club",
@@ -320,6 +341,10 @@
 			"invalid": "This player does not exist.",
 			"notFound": "This player does not exist.",
 			"conflict": "This username or email is already used."
+		},
+		"apiKey": {
+			"conflict": "You have reached the limit of 10 API keys.",
+			"notFound": "This API key no longer exists."
 		}
 	},
 	"duel": {

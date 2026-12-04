@@ -143,6 +143,27 @@
 		"currentCode": "Code actuel de ton application",
 		"disable": "Désactiver la double authentification"
 	},
+	"apiKeySettings": {
+		"title": "Clé API privée",
+		"intro": "Cette clé permet d'authentifier tes requêtes API. Garde-la secrète et ne la partage pas.",
+		"loading": "Vérification de ta clé API…",
+		"warning": "Attention, c'est la dernière fois que tu verras ta clé !",
+		"label": "Ta clé privée",
+		"copy": "Copier",
+		"copied": "Copiée ✓",
+		"copiedStatus": "Clé copiée dans le presse-papiers.",
+		"copyFailed": "Copie impossible dans ce navigateur. Sélectionne la clé pour la copier à la main.",
+		"exists": "Une clé API existe déjà sur ton compte. Pour des raisons de sécurité, elle ne peut plus être affichée.",
+		"delete": "Supprimer ma clé API",
+		"deleting": "Suppression…",
+		"deleted": "Clé API supprimée. Tu peux en générer une nouvelle.",
+		"deletedOther": "Clé API supprimée. Une autre clé existe encore sur ton compte.",
+		"none": "Tu n'as pas encore de clé API personnelle.",
+		"generate": "Générer ma clé API privée",
+		"generating": "Génération…",
+		"missing": "La clé a été créée, mais le serveur ne l'a pas renvoyée. Elle ne pourra plus être affichée.",
+		"defaultName": "Clé API personnelle"
+	},
 	"game": {
 		"leaderboard": "🏆 Classement",
 		"leaderboardKicker": "Les plus chanceux du club",
@@ -320,6 +341,10 @@
 			"invalid": "Ce joueur n’existe pas.",
 			"notFound": "Ce joueur n’existe pas.",
 			"conflict": "Ce pseudo ou cet email est déjà utilisé."
+		},
+		"apiKey": {
+			"conflict": "Tu as atteint la limite de 10 clés API.",
+			"notFound": "Cette clé API n'existe plus."
 		}
 	},
 	"duel": {

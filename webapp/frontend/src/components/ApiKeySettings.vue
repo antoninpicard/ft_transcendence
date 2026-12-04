@@ -1,6 +1,9 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { request, errorMessage } from "../api.js";
+
+const { t } = useI18n();
 
 const keyRecord = ref(null);
 const secretKey = ref("");
@@ -41,7 +44,7 @@ async function generate()
 	status.value = "";
 	failed.value = false;
 
-	const response = await request("POST", "/api/keys", { name: "Clé API personnelle" });
+	const response = await request("POST", "/api/keys", { name: t("apiKeySettings.defaultName") });
 	generating.value = false;
 
 	if (!response.ok)
@@ -56,7 +59,7 @@ async function generate()
 	if (!secretKey.value)
 	{
 		failed.value = true;
-		status.value = "La clé a été créée, mais le serveur ne l'a pas renvoyée. Elle ne pourra plus être affichée.";
+		status.value = t("apiKeySettings.missing");
 		return;
 	}
 	status.value = "";
@@ -72,13 +75,13 @@ async function copy()
 		await navigator.clipboard.writeText(secretKey.value);
 		copied.value = true;
 		failed.value = false;
-		status.value = "Clé copiée dans le presse-papiers.";
+		status.value = t("apiKeySettings.copiedStatus");
 	}
 	catch
 	{
 		copied.value = false;
 		failed.value = true;
-		status.value = "Copie impossible dans ce navigateur. Sélectionne la clé pour la copier manuellement.";
+		status.value = t("apiKeySettings.copyFailed");
 	}
 }
 
@@ -104,8 +107,8 @@ async function remove()
 	await refresh();
 	if (!failed.value)
 		status.value = keyRecord.value
-			? "Clé API supprimée. Une autre clé existe encore sur ton compte."
-			: "Clé API supprimée. Tu peux en générer une nouvelle.";
+			? t("apiKeySettings.deletedOther")
+			: t("apiKeySettings.deleted");
 }
 
 onMounted(refresh);
@@ -113,19 +116,19 @@ onMounted(refresh);
 
 <template>
 	<section class="mt-8 border-t border-line-soft pt-6">
-		<h2 class="mt-0 text-[1.12rem] text-text">Clé API privée</h2>
+		<h2 class="mt-0 text-[1.12rem] text-text">{{ t("apiKeySettings.title") }}</h2>
 		<p class="mb-4 text-sm text-text-soft">
-			Cette clé permet d'authentifier tes requêtes API. Garde-la secrète et ne la partage pas.
+			{{ t("apiKeySettings.intro") }}
 		</p>
 
-		<p v-if="loading" class="form-message" role="status" aria-live="polite">Vérification de ta clé API…</p>
+		<p v-if="loading" class="form-message" role="status" aria-live="polite">{{ t("apiKeySettings.loading") }}</p>
 
 		<template v-else-if="keyRecord">
 			<div v-if="secretKey" class="grid gap-3">
 				<p class="rounded-lg border border-danger/40 bg-danger/5 px-3 py-3 text-sm font-semibold text-danger" role="alert">
-					Attention, c'est la dernière fois que tu verras ta clé !
+					{{ t("apiKeySettings.warning") }}
 				</p>
-				<label for="private-api-key" class="block text-sm font-medium text-text">Ta clé privée</label>
+				<label for="private-api-key" class="block text-sm font-medium text-text">{{ t("apiKeySettings.label") }}</label>
 				<div class="flex flex-col gap-2 min-[480px]:flex-row">
 					<input
 						id="private-api-key"
@@ -136,22 +139,22 @@ onMounted(refresh);
 						spellcheck="false"
 						class="min-w-0 flex-1 rounded-lg border border-line bg-surface-warm px-3 py-2.5 font-mono text-sm text-text"
 					>
-					<button type="button" class="mt-0 shrink-0" @click="copy">{{ copied ? "Copiée ✓" : "Copier" }}</button>
+					<button type="button" class="mt-0 shrink-0" @click="copy">{{ copied ? t("apiKeySettings.copied") : t("apiKeySettings.copy") }}</button>
 				</div>
 			</div>
 			<p v-else class="form-message" role="status">
-				Une clé API existe déjà sur ton compte. Pour des raisons de sécurité, elle ne peut plus être affichée.
+				{{ t("apiKeySettings.exists") }}
 			</p>
 
 			<button type="button" class="btn-secondary mt-3" :disabled="deleting" @click="remove">
-				{{ deleting ? "Suppression…" : "Supprimer ma clé API" }}
+				{{ deleting ? t("apiKeySettings.deleting") : t("apiKeySettings.delete") }}
 			</button>
 		</template>
 
 		<template v-else>
-			<p class="mb-3 text-sm text-text-soft">Tu n'as pas encore de clé API personnelle.</p>
+			<p class="mb-3 text-sm text-text-soft">{{ t("apiKeySettings.none") }}</p>
 			<button type="button" class="mt-0" :disabled="generating" @click="generate">
-				{{ generating ? "Génération…" : "Générer ma clé API privée" }}
+				{{ generating ? t("apiKeySettings.generating") : t("apiKeySettings.generate") }}
 			</button>
 		</template>
 
