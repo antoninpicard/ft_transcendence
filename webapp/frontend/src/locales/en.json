@@ -46,7 +46,7 @@
 	"home": {
 		"welcome": "Welcome, {name} 🍪",
 		"playTitle": "Scratch cards",
-		"playText": "Shooting Star, Red Diamond or Royale: type the right key sequence and reveal your prize.",
+		"playText": "5 tickets, from Shooting Star to Astral Legend: type the right key sequence and reveal your prize.",
 		"playButton": "Play now",
 		"quoteLabel": "Motivation quote",
 		"quote": "“{text}”",

@@ -46,7 +46,7 @@
 	"home": {
 		"welcome": "Bienvenido, {name} 🍪",
 		"playTitle": "Rasca y gana",
-		"playText": "Estrella Fugaz, Diamante Rojo o Royale: teclea la secuencia correcta y descubre tu premio.",
+		"playText": "5 boletos, de la Estrella Fugaz a la Leyenda Astral: teclea la secuencia correcta y descubre tu premio.",
 		"playButton": "Jugar ahora",
 		"quoteLabel": "Frase de motivación",
 		"quote": "« {text} »",
