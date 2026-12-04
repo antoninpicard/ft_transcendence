@@ -228,10 +228,11 @@ onMounted(async () =>
   }
 
   loading.value = false;
+  // Every 5 s: new friends, new requests and new messages show up without clicking "Refresh"
   refreshTimer = window.setInterval(() =>
   {
-    if (selectedFriend.value && !sending.value)
-      loadConversation({ silent: true });
+    if (!sending.value && !busyUserId.value)
+      refreshSocialData();
   }, 5000);
 });
 

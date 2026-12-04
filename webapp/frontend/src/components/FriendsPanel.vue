@@ -7,6 +7,7 @@ import { request, errorMessage } from "../api.js";
 // request, and remove a friend. The server holds every rule (routes /api/friends/...);
 // after each action the lists are loaded again.
 const SEARCH_DELAY_MS = 300;
+const REFRESH_MS = 5000;
 
 // Tailwind classes repeated in the four lists of the panel
 const LIST = "m-0 list-none p-0";
@@ -112,8 +113,22 @@ function remove(user)
 	act(user.id, "DELETE", "/api/friends/" + user.id, undefined, t("friends.removed", { name: user.username }));
 }
 
-onMounted(load);
-onUnmounted(() => clearTimeout(searchTimer));
+// Load the lists, then again every 5 s so that a request or a new friend shows up without reloading the page
+let refreshTimer = null;
+onMounted(() =>
+{
+	load();
+	refreshTimer = setInterval(() =>
+	{
+		if (pending.value.size === 0)
+			load();
+	}, REFRESH_MS);
+});
+onUnmounted(() =>
+{
+	clearTimeout(searchTimer);
+	clearInterval(refreshTimer);
+});
 </script>
 
 <template>
