@@ -40,6 +40,7 @@
 		"code": "Código",
 		"codeFormat": "El código tiene 6 cifras.",
 		"scanBadge": "Escanea tu tarjeta en los próximos 10 segundos...",
+		"badgeExpired": "Tiempo agotado: no se escaneó ninguna tarjeta. Inténtalo de nuevo.",
 		"lastUpdate": "Última actualización: {date}"
 	},
 	"home": {

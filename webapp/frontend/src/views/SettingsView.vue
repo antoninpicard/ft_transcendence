@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
-import { request, startBadgeAction, errorMessage } from "../api.js";
+import { request, startBadgeAction, stopBadgeAction, errorMessage } from "../api.js";
 import TwoFactorSettings from "../components/TwoFactorSettings.vue";
 import ThemeSettings from "../components/ThemeSettings.vue";
 
@@ -37,7 +37,6 @@ async function refreshBadgeStatus()
 // Start badge pairing and show the live pairing status
 async function startPairing()
 {
-	pairingSocket?.close();
 	const start = await startBadgeAction("/api/badge/pairing", (message) =>
 	{
 		if (message.status === "paired")
@@ -47,8 +46,12 @@ async function startPairing()
 		}
 		else if (message.status === "already-linked")
 			pairingStatus.value = t("settings.alreadyLinked");
+		else if (message.status === "expired")
+			pairingStatus.value = t("common.badgeExpired");
 	});
 
+	if (start.ignored)
+		return;
 	if (!start.ok)
 	{
 		pairingStatus.value = errorMessage(start, "badge");
@@ -72,7 +75,7 @@ async function unlink()
 }
 
 onMounted(refreshBadgeStatus);
-onUnmounted(() => pairingSocket?.close());
+onUnmounted(() => stopBadgeAction(pairingSocket));
 </script>
 
 <template>

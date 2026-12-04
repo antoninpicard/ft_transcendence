@@ -48,13 +48,32 @@ export function errorMessage(response, context)
 	return t("errors." + name);
 }
 
-// Open a WebSocket, start a badge action, and bind the socket to it with the returned code
+// True while a badge action waits for its badge: a second click must not cancel it
+let badgeActionRunning = false;
+
+// Sockets the page closed itself (page left): their closing is not a timeout
+const stoppedSockets = new WeakSet();
+
+// Open a WebSocket, start a badge action, and bind the socket to it with the returned code; { ignored: true } if one is already running
 export async function startBadgeAction(startUrl, onMessage)
 {
+	if (badgeActionRunning)
+		return { ok: false, ignored: true };
+	badgeActionRunning = true;
 	const wsProtocol = window.location.protocol === "https:" ? "wss://" : "ws://";
 	const socket = new WebSocket(wsProtocol + window.location.host + "/ws");
+	socket.addEventListener("close", () =>
+	{
+		badgeActionRunning = false;
+	});
 
-	await new Promise((resolve) => socket.addEventListener("open", resolve, { once: true }));
+	await new Promise((resolve) =>
+	{
+		socket.addEventListener("open", resolve, { once: true });
+		socket.addEventListener("close", resolve, { once: true });
+	});
+	if (socket.readyState !== WebSocket.OPEN)
+		return { socket: null, ok: false, status: 0, data: {} };
 
 	const response = await request("POST", startUrl);
 	if (!response.ok)
@@ -63,7 +82,27 @@ export async function startBadgeAction(startUrl, onMessage)
 		return { socket: null, ...response };
 	}
 
+	let answered = false;
 	socket.send(JSON.stringify({ code: response.data.code }));
-	socket.addEventListener("message", (event) => onMessage(JSON.parse(event.data)));
+	socket.addEventListener("message", (event) =>
+	{
+		answered = true;
+		onMessage(JSON.parse(event.data));
+	});
+	// The server closes the socket once the 10 seconds are over: tell the page when no badge was scanned
+	socket.addEventListener("close", () =>
+	{
+		if (!answered && !stoppedSockets.has(socket))
+			onMessage({ status: "expired" });
+	});
 	return { socket, ...response };
+}
+
+// Stop a badge action when the page is left, without showing the "time is up" message
+export function stopBadgeAction(socket)
+{
+	if (!socket)
+		return;
+	stoppedSockets.add(socket);
+	socket.close();
 }

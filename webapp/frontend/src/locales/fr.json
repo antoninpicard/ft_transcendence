@@ -40,6 +40,7 @@
 		"code": "Code",
 		"codeFormat": "Le code fait 6 chiffres.",
 		"scanBadge": "Scanne ton badge dans les 10 secondes...",
+		"badgeExpired": "Temps écoulé : aucun badge scanné. Réessaie.",
 		"lastUpdate": "Dernière mise à jour : {date}"
 	},
 	"home": {
